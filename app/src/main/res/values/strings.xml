@@ -1,3 +1,24 @@
 <resources>
-    <string name="app_name">Mobile-Dev-Project</string>
+    <string name="app_name">Book Reading App</string>
+
+    <!-- Home Screen Strings -->
+    <string name="app_logo_description">Book Reading App Logo</string>
+    <string name="app_description">Welcome to your personal book reading app with Text-to-Speech functionality. Download and read books from Project Gutenberg and other sources.</string>
+    <string name="my_bookshelf">My Bookshelf</string>
+    <string name="no_books_message">No books in your library yet. Add your first book!</string>
+    <string name="add_new_book">Add New Book</string>
+    <string name="last_accessed">Last read: %1$s</string>
+
+    <!-- Download Screen Strings -->
+    <string name="download_screen_title">Download Book</string>
+    <string name="navigate_back">Navigate Back</string>
+    <string name="download_instructions">Enter the URL of an HTML-formatted book to download it to your library:</string>
+    <string name="url_input_label">Book URL</string>
+    <string name="url_input_placeholder">https://www.gutenberg.org/...</string>
+    <string name="download_button">Download Book</string>
+    <string name="download_help_text">Supported formats: HTML books from Project Gutenberg and similar sources</string>
+
+    <!-- Navigation Strings -->
+    <string name="home_tab">Home</string>
+    <string name="download_tab">Download</string>
 </resources>

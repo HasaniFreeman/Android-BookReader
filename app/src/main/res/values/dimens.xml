@@ -1,0 +1,17 @@
+<resources>
+    <!-- Padding and Margins -->
+    <dimen name="padding_small">8dp</dimen>
+    <dimen name="padding_medium">16dp</dimen>
+    <dimen name="padding_large">24dp</dimen>
+
+    <!-- Surface Elevations -->
+    <dimen name="surface_elevation">4dp</dimen>
+    <dimen name="card_elevation">2dp</dimen>
+
+    <!-- Component Sizes -->
+    <dimen name="logo_size">120dp</dimen>
+    <dimen name="book_card_width">150dp</dimen>
+    <dimen name="book_card_height">220dp</dimen>
+    <dimen name="book_cover_size">100dp</dimen>
+    <dimen name="progress_indicator_size">20dp</dimen>
+</resources>
