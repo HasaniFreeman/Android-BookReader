@@ -17,8 +17,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
+import com.example.mobile_dev_project.ui.theme.AppTheme
 
-@OptIn(ExperimentalMaterial3Api::class) // Something compose told me to add for TopAppBar
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DownloadScreen(
     onNavigateBack: () -> Unit,
@@ -28,12 +29,22 @@ fun DownloadScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(id = R.string.download_screen_title)) },
+                title = {
+                    Text(
+                        text = stringResource(id = R.string.download_screen_title),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                ),
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.Filled.ArrowBack,
-                            contentDescription = stringResource(id = R.string.navigate_back)
+                            contentDescription = stringResource(id = R.string.navigate_back),
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -52,6 +63,8 @@ fun DownloadScreen(
             // Instructions text
             Text(
                 text = stringResource(id = R.string.download_instructions),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(bottom = dimensionResource(id = R.dimen.padding_medium))
             )
 
@@ -59,8 +72,24 @@ fun DownloadScreen(
             OutlinedTextField(
                 value = downloadViewModel.urlInput,
                 onValueChange = { downloadViewModel.updateUrlInput(it) },
-                label = { Text(stringResource(id = R.string.url_input_label)) },
-                placeholder = { Text(stringResource(id = R.string.url_input_placeholder)) },
+                label = {
+                    Text(
+                        text = stringResource(id = R.string.url_input_label),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                },
+                placeholder = {
+                    Text(
+                        text = stringResource(id = R.string.url_input_placeholder),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                ),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -69,24 +98,39 @@ fun DownloadScreen(
             Button(
                 onClick = { downloadViewModel.downloadBook() },
                 enabled = !downloadViewModel.isDownloading && downloadViewModel.urlInput.isNotBlank(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (downloadViewModel.isDownloading) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(dimensionResource(id = R.dimen.progress_indicator_size))
+                        modifier = Modifier.size(dimensionResource(id = R.dimen.progress_indicator_size)),
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text(stringResource(id = R.string.download_button))
+                    Text(
+                        text = stringResource(id = R.string.download_button),
+                        style = MaterialTheme.typography.labelLarge
+                    )
                 }
             }
 
             // Download Status Message
             if (downloadViewModel.downloadMessage.isNotEmpty()) {
                 Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = downloadViewModel.downloadMessage,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_medium))
                     )
                 }
@@ -101,6 +145,8 @@ fun DownloadScreen(
             // Helper text
             Text(
                 text = stringResource(id = R.string.download_help_text),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = dimensionResource(id = R.dimen.padding_large))
             )
         }
@@ -110,7 +156,9 @@ fun DownloadScreen(
 @Preview(showBackground = true)
 @Composable
 fun DownloadScreenPreview() {
-    DownloadScreen(
-        onNavigateBack = { }
-    )
+    AppTheme {
+        DownloadScreen(
+            onNavigateBack = { }
+        )
+    }
 }

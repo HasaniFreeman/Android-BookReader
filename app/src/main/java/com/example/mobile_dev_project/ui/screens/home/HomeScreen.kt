@@ -20,6 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 import com.example.mobile_dev_project.ui.viewmodel.Book
+import com.example.mobile_dev_project.ui.theme.AppTheme
 
 @Composable
 fun HomeScreen(
@@ -43,9 +44,11 @@ fun HomeScreen(
             contentScale = ContentScale.Fit
         )
 
-        // App Description - using Text composable
+        // App Description - using Text composable with theme typography
         Text(
             text = stringResource(id = R.string.app_description),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = dimensionResource(id = R.dimen.padding_large))
         )
@@ -53,6 +56,8 @@ fun HomeScreen(
         // Bookshelf Section
         Text(
             text = stringResource(id = R.string.my_bookshelf),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(bottom = dimensionResource(id = R.dimen.padding_medium))
         )
 
@@ -60,6 +65,8 @@ fun HomeScreen(
         if (homeViewModel.bookList.isEmpty()) {
             Text(
                 text = stringResource(id = R.string.no_books_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_large))
             )
         } else {
@@ -73,14 +80,21 @@ fun HomeScreen(
             }
         }
 
-        // Add New Book Button - using Button composable from Week 2 labs
+        // Add New Book Button - using Button composable with theme colors
         Button(
             onClick = onNavigateToDownload,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = dimensionResource(id = R.dimen.padding_medium))
         ) {
-            Text(text = stringResource(id = R.string.add_new_book))
+            Text(
+                text = stringResource(id = R.string.add_new_book),
+                style = MaterialTheme.typography.labelLarge
+            )
         }
     }
 }
@@ -88,6 +102,9 @@ fun HomeScreen(
 @Composable
 fun BookCard(book: Book) {
     Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
         modifier = Modifier
             .width(dimensionResource(id = R.dimen.book_card_width))
             .height(dimensionResource(id = R.dimen.book_card_height))
@@ -109,6 +126,8 @@ fun BookCard(book: Book) {
             // Book Title
             Text(
                 text = book.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 maxLines = 2
             )
@@ -116,6 +135,8 @@ fun BookCard(book: Book) {
             // Last Accessed Date
             Text(
                 text = stringResource(id = R.string.last_accessed, book.lastAccessedDate),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
         }
@@ -125,7 +146,9 @@ fun BookCard(book: Book) {
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen(
-        onNavigateToDownload = { }
-    )
+    AppTheme {
+        HomeScreen(
+            onNavigateToDownload = { }
+        )
+    }
 }
