@@ -16,13 +16,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.viewmodel.DownloadViewModel
+import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 
 @OptIn(ExperimentalMaterial3Api::class) // Something compose told me to add for TopAppBar
 @Composable
 fun DownloadScreen(
     onNavigateBack: () -> Unit,
-    downloadViewModel: DownloadViewModel = viewModel()
+    downloadViewModel: BookReaderViewModel = viewModel()
 ) {
     // Scaffold with TopAppBar for back navigation - Week 4 Navigation lab
     Scaffold(
