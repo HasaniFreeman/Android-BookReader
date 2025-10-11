@@ -20,3 +20,15 @@ import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.AppTheme
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 import com.example.mobile_dev_project.ui.viewmodel.Chapter
+
+
+/**
+ * Table of Contents Screen FOR MILESTONE 1
+ * - Lists chapters of the selected book
+ * - Allows navigation to Reading screen (HAS TO BE IMPLEMENTED)
+ * - Implements immersive mode toggle on tap
+ *
+ * Source: Week 4 Navigation lab, Material 3 documentation
+ * Immersive mode reference: https://developer.android.com/develop/ui/views/layout/immersive
+ */
+
