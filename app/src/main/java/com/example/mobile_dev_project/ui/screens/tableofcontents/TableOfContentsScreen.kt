@@ -92,5 +92,13 @@ fun TableOfContentScreen(
     ) { paddingValues ->
         // Bos should handle tap for immersive mode
         // When tapped app should enter immersive mode
-
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(if (!isImmersive) paddingValues else PaddingValues())
+                .clickable {
+                    // Toggles immersive mode on top
+                    tocViewModel.toggleTocImmersiveMode()
+                }
+        )
 }
