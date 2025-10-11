@@ -89,8 +89,31 @@ fun SearchScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                 },
-
+                trailingIcon = {
+                    if (searchViewModel.searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchViewModel.clearSearch() }) {
+                            Icon(
+                                imageVector = Icons.Filled.Clear,
+                                contentDescription = stringResource(id = R.string.clear_search),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester),
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium
             )
+
+            Button
         }
     }
 
