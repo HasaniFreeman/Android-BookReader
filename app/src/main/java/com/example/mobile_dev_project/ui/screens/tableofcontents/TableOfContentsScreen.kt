@@ -31,4 +31,31 @@ import com.example.mobile_dev_project.ui.viewmodel.Chapter
  * Source: Week 4 Navigation lab, Material 3 documentation
  * Immersive mode reference: https://developer.android.com/develop/ui/views/layout/immersive
  */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TableOfContentScreen(
+    bookId: Int,
+    onNavigateBack: () -> Unit,
+    onNavigateToReading: (chapterId: Int) -> Unit,
+    tocViewModel: BookReaderViewModel = viewModel()
+) {
+    // Sets the selected book
+    LaunchedEffect(bookId) {
+        tocViewModel.selectedBook(bookId)
+    }
 
+    val chapters = remember(bookId) {
+        tocViewModel.getChaptersForBook(bookId)
+    }
+
+    val book = remember(bookId) {
+        tocViewModel.getBookById(bookId)
+    }
+
+    // Immersive mode state
+    val isImmersive = tocViewModel.isTocImmersiveMode
+
+
+
+
+}
