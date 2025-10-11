@@ -64,7 +64,33 @@ fun SearchScreen(
                 .padding(paddingValues)
                 .padding(dimensionResource(id = R.dimen.padding_medium))
         ) {
+            // Search a TextField
+            // Contains a TextField that allows a user to search for content
+            // Within the currently displayed book
+            OutlinedTextField(
+                value = searchViewModel.searchQuery,
+                onValueChange = { searchViewModel.updateSearchQuery(it) },
+                label = {
+                    Text(
+                        text = stringResource(id = R.string.search_title),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                },
+                placeholder = {
+                    Text(
+                        text = stringResource(id = R.string.search_placeholder),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = stringResource(id = R.string.search_button),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                },
 
+            )
         }
     }
 
