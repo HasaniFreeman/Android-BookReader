@@ -146,6 +146,27 @@ fun TableOfContentScreen(
                     }
                 }
             }
+
+            // Immersive mode hint, to show when not in immersive mode
+            if (!isImmersive && chapters.isNotEmpty()) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(dimensionResource(id = R.dimen.padding_medium))
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.immersive_mode_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(
+                            horizontal = dimensionResource(id = R.dimen.padding_medium),
+                            vertical = dimensionResource(id = R.dimen.padding_small)
+                        )
+                    )
+                }
+
+            }
         }
     }
 }
