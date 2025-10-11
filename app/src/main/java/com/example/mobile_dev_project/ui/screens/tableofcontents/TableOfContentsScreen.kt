@@ -55,7 +55,42 @@ fun TableOfContentScreen(
     // Immersive mode state
     val isImmersive = tocViewModel.isTocImmersiveMode
 
+    Scaffold(
+        topBar = {
+            // Hide top bar in immersive mode - Milestone 1 Requirement III
+            if (!isImmersive) {
+                TopAppBar(
+                    // Title if null defaults to just Table of Contents, should be 1 line only
+                    title = {
+                        Text(
+                            text = book?.title
+                                ?: stringResource(id = R.string.table_of_contents_title),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        // Sets the color to the main surface color of my theme
+                        containerColor = MaterialTheme.colorScheme.surface,
 
-
+                        // Anything on top of surfaces like text icons, on a surface colored background
+                        titleContentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    navigationIcon = {
+                        // Navigates back on Click
+                        IconButton(onClick = onNavigateBack) {
+                            Icon(
+                                imageVector = Icons.Filled.ArrowBack,
+                                contentDescription = stringResource(id = R.string.navigate_back),
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                )
+            }
+        }
+    ) { paddingValues ->
+        // Bos should handle tap for immersive mode
+        // When tapped app should enter immersive mode
 
 }
