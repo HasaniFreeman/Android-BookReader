@@ -132,8 +132,20 @@ fun TableOfContentScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(dimensionResource(id = R.dimen.padding_medium)),
-                    verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small)
-                )
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small))
+                ) {
+                    items(chapters) { chapter ->
+                        ChapterItem(
+                            chapter = chapter,
+                            onChapterClick = {
+                                // Navigates to reading screen where the chapter is tapped
+                                // Reading screen needs to be implemented
+                                onNavigateToReading(chapter.id)
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 }
