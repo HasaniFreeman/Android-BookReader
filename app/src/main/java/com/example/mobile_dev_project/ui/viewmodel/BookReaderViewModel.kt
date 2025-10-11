@@ -29,7 +29,7 @@ data class Chapter(
 data class SearchResult(
     val chapterId: Int,
     val chapterTitle: String,
-    val snipper: String,
+    val snippet: String,
     val position: Int
 )
 
@@ -69,12 +69,17 @@ class BookReaderViewModel : ViewModel() {
         private set
 
 
-
     init {
         // Load sample books for milestone 1
         bookList = listOf(
             Book(1, "Pride and Prejudice", "Jane Austen", R.drawable.default_book, "2025-10-01"),
-            Book(2, "The Great Gatsby", "F. Scott Fitzgerald", R.drawable.default_book, "2025-09-28"),
+            Book(
+                2,
+                "The Great Gatsby",
+                "F. Scott Fitzgerald",
+                R.drawable.default_book,
+                "2025-09-28"
+            ),
             Book(3, "To Kill a Mockingbird", "Harper Lee", R.drawable.default_book, "2025-09-25")
         )
 
@@ -119,8 +124,8 @@ class BookReaderViewModel : ViewModel() {
     }
 
     // Useful methods for Table of Contents
-    fun getChaptersByBook(bookId: Int): List<Chapter> {
-        return chaptersList.filter {it.bookId == bookId}
+    fun getChaptersForBook(bookId: Int): List<Chapter> {
+        return chaptersList.filter { it.bookId == bookId }
     }
 
     fun selectedBook(bookId: Int) {
@@ -140,5 +145,47 @@ class BookReaderViewModel : ViewModel() {
         searchQuery = query
     }
 
+    fun performSearch() {
+        if (searchQuery.isNotBlank()) {
+            searchResults = emptyList()
+            return
+        }
 
+        isSearching = true
+
+        // In milestone 1 we have to mock the search results
+        // Future milestones this method will search actual book contents from a databse I suppose
+        val query = searchQuery.lowercase()
+        val results = mutableListOf<SearchResult>()
+
+        selectedBookId?.let { bookId ->
+            val chapters = getChaptersForBook(bookId)
+            chapters.forEach { chapter ->
+                // Mock Search, checks if the query appears in the chapter title
+                if (chapter.title.lowercase().contains(query)) {
+                    results.add(
+                        SearchResult(
+                            chapterId = chapter.id,
+                            chapterTitle = chapter.title,
+                            snippet = "...${chapter.title}...",
+                            position = chapter.chapterNumber
+                        )
+                    )
+                }
+            }
+        }
+
+        searchResults = results
+        isSearching = false
+    }
+
+    fun clearSearch() {
+        searchQuery = ""
+        searchResults = emptyList()
+    }
+
+    // Get a book by ID
+    fun getBookById(bookId: Int): Book? {
+        return bookList.find { it.id == bookId}
+    }
 }
