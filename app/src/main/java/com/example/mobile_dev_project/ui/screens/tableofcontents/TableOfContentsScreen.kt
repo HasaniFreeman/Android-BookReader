@@ -95,10 +95,45 @@ fun TableOfContentScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                // If not immersive applys the padding from Scaffold otherwise applies empty padding values
+                // to compensate for the hidden system bars for the box to fill the entire screen
                 .padding(if (!isImmersive) paddingValues else PaddingValues())
                 .clickable {
                     // Toggles immersive mode on top
                     tocViewModel.toggleTocImmersiveMode()
                 }
-        )
+        ) {
+            if (chapters.isEmpty()) {
+                // Empty state
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(dimensionResource(id = R.dimen.padding_large)),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.MenuBook,
+                        contentDescription = null,
+                        modifier = Modifier.size(dimensionResource(id = R.dimen.icon_size_large)),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_medium)))
+
+                    Text(
+                        text = stringResource(id = R.string.no_chapters_message),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                // Chapter list with Lazy Column
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(dimensionResource(id = R.dimen.padding_medium)),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small)
+                )
+        }
+    }
 }
