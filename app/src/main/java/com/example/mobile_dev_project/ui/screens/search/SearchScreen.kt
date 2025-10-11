@@ -23,3 +23,49 @@ import com.example.mobile_dev_project.ui.theme.AppTheme
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 import com.example.mobile_dev_project.ui.viewmodel.SearchResult
 
+/**
+ * Search screen
+ * -Contains a TextField for searching content within a currently displayed book
+ * - Displays the search results
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchScreen(
+    searchViewModel: BookReaderViewModel = viewModel(),
+    onNavigateToChapter: (chapterId: Int) -> Unit = {}
+) {
+    // Triggers focus on an specific element
+    //Reference for focus requester: https://developer.android.com/develop/ui/compose/touch-input/focus/change-focus-behavior#:~:text=kt-,Request%20keyboard%20focus%20with%20FocusRequester,it%20%7D%2C%20modifier%20=%20Modifier.
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(id = R.string.search_title),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                )
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(dimensionResource(id = R.dimen.padding_medium))
+        ) {
+
+        }
+    }
+
+}
