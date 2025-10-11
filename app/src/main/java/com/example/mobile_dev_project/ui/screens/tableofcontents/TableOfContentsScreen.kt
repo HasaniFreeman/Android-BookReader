@@ -193,6 +193,50 @@ fun ChapterItem(
             .fillMaxWidth()
             .height(dimensionResource(id = R.dimen.chapter_item_height))
     ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(dimensionResource(id = R.dimen.padding_medium)),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Chapter number badge in emphasis
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = MaterialTheme.shapes.small,
+                tonalElevation = dimensionResource(id = R.dimen.surface_elevation)
+            ) {
+                Text(
+                    text = chapter.chapterNumber.toString(),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(
+                        horizontal = dimensionResource(id = R.dimen.padding_medium),
+                        vertical = dimensionResource(id = R.dimen.padding_small)
+                    )
+                )
+            }
 
+            Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.padding_medium)))
+
+            // Chapter title
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = chapter.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(id = R.string.tap_to_read),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
+
+
