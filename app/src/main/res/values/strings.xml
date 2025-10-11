@@ -21,4 +21,31 @@
     <!-- Navigation Strings -->
     <string name="home_tab">Home</string>
     <string name="download_tab">Download</string>
+
+    <!-- Table of Contents String -->
+    <string name="table_of_contents_title"> Table of Contents </string>
+    <string name="toc_tab"> Contents </string>
+    <string name="no_chapters_message"> No chapters available for this book </string>
+    <string name="chapter_prefix"> Chapter %1%d </string>
+    <string name="tap_to_read"> Tap to read </string>
+
+    <!-- Search Screen Strings -->
+    <string name="search_title"> Search </string>
+    <string name="search_tab"> Search </string>
+    <string name="search_placeholder"> Search within book</string>
+    <string name="search_button"> Search </string>
+    <string name="clear_search"> Clear search </string>
+    <string name="no_results"> No results found </string>
+    <string name="search_results"> %1%d result(s) found </string>
+    <string name="searching"> Searching </string>
+
+    <!-- Reading Screen Strings for Hasani  -->
+    <string name="reading_title"> Reading </string>
+
+    <!-- Immersive Mode -->
+    <string name="immersive_mode_hint"> Tap to toggle full screen </string>
+
+    <!-- General Strings -->
+    <string name="loading"> Loading </string>
+    <string name="error"> Error </string>
 </resources>
