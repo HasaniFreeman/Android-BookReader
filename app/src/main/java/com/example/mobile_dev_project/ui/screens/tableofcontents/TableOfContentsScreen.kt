@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.*
+import androidx.compose.material3.AlertDialogDefaults.containerColor
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -165,8 +166,33 @@ fun TableOfContentScreen(
                         )
                     )
                 }
-
             }
         }
+    }
+}
+
+/**
+ * Individual chapter item in table of contents
+ * Uses Card with Surface
+ * Source: Material 3 Card documentation
+ */
+@Composable
+fun ChapterItem(
+    chapter: Chapter,
+    onChapterClick: () -> Unit
+) {
+    Card(
+        onClick = onChapterClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(id = R.dimen.surface_elevation)
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(dimensionResource(id = R.dimen.chapter_item_height))
+    ) {
+
     }
 }
