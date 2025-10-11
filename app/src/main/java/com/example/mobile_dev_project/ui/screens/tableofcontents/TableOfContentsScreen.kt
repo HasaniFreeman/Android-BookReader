@@ -34,7 +34,7 @@ import com.example.mobile_dev_project.ui.viewmodel.Chapter
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TableOfContentScreen(
+fun TableOfContentsScreen(
     bookId: Int,
     onNavigateBack: () -> Unit,
     onNavigateToReading: (chapterId: Int) -> Unit,
@@ -239,4 +239,15 @@ fun ChapterItem(
     }
 }
 
+@Preview(showBackground = true)
+@Composable
+fun TableOfContentsScreenPreview() {
+    AppTheme {
+        TableOfContentsScreen(
+            bookId = 1,
+            onNavigateBack = { },
+            onNavigateToReading = { }
+        )
+    }
+}
 
