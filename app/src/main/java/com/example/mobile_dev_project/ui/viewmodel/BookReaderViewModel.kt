@@ -117,4 +117,28 @@ class BookReaderViewModel : ViewModel() {
     fun clearMessage() {
         downloadMessage = ""
     }
+
+    // Useful methods for Table of Contents
+    fun getChaptersByBook(bookId: Int): List<Chapter> {
+        return chaptersList.filter {it.bookId == bookId}
+    }
+
+    fun selectedBook(bookId: Int) {
+        selectedBookId = bookId
+    }
+
+    fun toggleTocImmersiveMode() {
+        isTocImmersiveMode = !isTocImmersiveMode
+    }
+
+    fun setTocImmersiveMode(enabled: Boolean) {
+        isTocImmersiveMode = enabled
+    }
+
+    // Useful methods for Search
+    fun updateSearchQuery(query: String) {
+        searchQuery = query
+    }
+
+
 }
