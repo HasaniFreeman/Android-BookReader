@@ -214,3 +214,76 @@ fun SearchScreen(
         }
     }
 }
+
+/**
+ * Individual search result item composable
+ * Uses cards
+ */
+@Composable
+fun SearchResultItem(
+    result: SearchResult,
+    onResultClick: () -> Unit
+) {
+    Card(
+        onClick = onResultClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(id = R.dimen.surface_elevation)
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(dimensionResource(id = R.dimen.search_results_height))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(dimensionResource(id = R.dimen.padding_medium)),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                // Chapter title here
+                Text(
+                    text = result.chapterTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
+
+                // Search snippet
+                Text(
+                    text = result.snippet,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.padding_small)))
+
+            // Position badge
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = MaterialTheme.shapes.small,
+                tonalElevation = dimensionResource(id = R.dimen.surface_elevation)
+            ) {
+                Text(
+                    text = result.position.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(
+                        horizontal = dimensionResource(id = R.dimen.padding_small),
+                        vertical = dimensionResource(id = R.dimen.padding_small)
+                    )
+                )
+            }
+        }
+    }
+}
+
