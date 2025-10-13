@@ -192,9 +192,25 @@ fun SearchScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
+
+                    // Results List
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small)),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(searchViewModel.searchResults) { result ->
+                            SearchResultItem(
+                                result = result,
+                                onResultClick = {
+                                    // When you click on the item of a search result
+                                    // it navigates to the chapter containing the result
+                                    onNavigateToChapter(result.chapterId)
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
     }
-
 }
