@@ -113,7 +113,20 @@ fun SearchScreen(
                 shape = MaterialTheme.shapes.medium
             )
 
-            Button
+            //Search button
+            Button(
+                onClick = { searchViewModel.performSearch() },
+                enabled = searchViewModel.searchQuery.isNotBlank() && !searchViewModel.isSearching,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+
+            }
         }
     }
 
