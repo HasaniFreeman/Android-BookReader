@@ -8,6 +8,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.ui.screens.home.HomeScreen
 import com.example.mobile_dev_project.ui.screens.download.DownloadScreen
+import com.example.mobile_dev_project.ui.screens.tableofcontents.TableOfContentsScreen
+import com.example.mobile_dev_project.ui.screens.search.SearchScreen
+import com.example.mobile_dev_project.ui.screens.reading.ReadingScreen
 
 // Routes as sealed class - from Week 4 Navigation standards
 sealed class BookReaderScreens(val route: String) {
@@ -15,6 +18,11 @@ sealed class BookReaderScreens(val route: String) {
     object Download : BookReaderScreens("download_screen")
 }
 
+
+/**
+ * Add navigation based on screen size
+ * Navigate between screens
+ */
 @Composable
 fun BookReaderNavigation(
     navController: NavHostController = rememberNavController()
