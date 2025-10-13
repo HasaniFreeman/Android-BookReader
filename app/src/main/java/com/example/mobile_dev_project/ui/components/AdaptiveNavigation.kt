@@ -46,7 +46,7 @@ sealed class NavigationDestination(
         route = "toc_screen",
         icon = Icons.Filled.MenuBook,
         label = R.string.toc_tab
-    ),
+    )
 
     object Search : NavigationDestination(
         route = "search_screen",
@@ -54,3 +54,12 @@ sealed class NavigationDestination(
         label = R.string.search_tab
     )
 }
+
+// List of all navigation destinations
+val navigationDestinations = listOf(
+    NavigationDestination.Home,
+    NavigationDestination.Download,
+    NavigationDestination.TableOfContents,
+    NavigationDestination.Search
+)
+
