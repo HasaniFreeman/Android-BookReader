@@ -46,5 +46,11 @@ sealed class NavigationDestination(
         route = "toc_screen",
         icon = Icons.Filled.MenuBook,
         label = R.string.toc_tab
+    ),
+
+    object Search : NavigationDestination(
+        route = "search_screen",
+        icon = Icons.Filled.Search,
+        label = R.string.search_tab
     )
 }
