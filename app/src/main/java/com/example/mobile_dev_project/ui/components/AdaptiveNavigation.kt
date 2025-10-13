@@ -1,5 +1,7 @@
 package com.example.mobile_dev_project.ui.components
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
@@ -145,4 +147,72 @@ fun BookReaderNavigationRail(
             )
         }
     }
+}
+
+/**
+ * Navigation Drawer for large screen
+ */
+@Composable
+fun BookReaderNavigationDrawer(
+    currentRoute: String,
+    onNavigate: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_medium)))
+    // Reference: https://kotlinlang.org/api/compose-multiplatform/material3/androidx.compose.material3/-permanent-navigation-drawer.html
+    PermanentNavigationDrawer(
+        modifier = modifier,
+        drawerContent = {
+            PermanentDrawerSheet(
+                drawerContainerColor = MaterialTheme.colorScheme.surface,
+                drawerContentColor = MaterialTheme.colorScheme.onSurface
+            ) {
+                navigationDestinations.forEach { destination ->
+                    NavigationDrawerItem(
+                        selected = currentRoute == destination.route,
+                        onClick = { onNavigate(destination.route) },
+                        icon = {
+                            Icon(
+                                imageVector = destination.icon,
+                                contentDescription = stringResource(id = destination.label)
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = stringResource(id = destination.label),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        },
+                        colors = NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    )
+                }
+            }
+        }
+    ) {
+        // CONTENT TO BE PROVIDED BY THE CALLER
+    }
+}
+
+/**
+ * Determines which navigation type to use based on window size
+ */
+fun getNavigationType(windowSize: WindowWidthSizeClass): NavigationType {
+    return when (windowSize) {
+        WindowWidthSizeClass.Compact -> NavigationType.BOTTOM_NAVIGATION
+        WindowWidthSizeClass.Medium -> NavigationType.NAVIGATION_RAIL
+        WindowWidthSizeClass.Expanded -> NavigationType.NAVIGATION_DRAWER
+        else -> NavigationType.BOTTOM_NAVIGATION
+    }
+}
+
+enum class NavigationType {
+    BOTTOM_NAVIGATION,
+    NAVIGATION_RAIL,
+    NAVIGATION_DRAWER
 }
