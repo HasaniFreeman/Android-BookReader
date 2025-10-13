@@ -181,9 +181,17 @@ fun SearchScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-
                     }
-
+                } else {
+                    // Result count
+                    Text(
+                        text = stringResource(
+                            id = R.string.search_results,
+                            searchViewModel.searchResults.size
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }
