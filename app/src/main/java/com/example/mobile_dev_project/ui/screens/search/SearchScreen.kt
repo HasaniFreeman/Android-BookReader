@@ -125,7 +125,31 @@ fun SearchScreen(
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
+                if (searchViewModel.isSearching) {
+                    // Reference for Circular Progress Indicator
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(dimensionResource(id = R.dimen.icon_size)),
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
 
+                    Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.padding_small)))
+
+                    Text(
+                        text = stringResource(id = R.string.searching),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = null,
+                        modifier = Modifier.size(dimensionResource(id = R.dimen.icon_size))
+                    )
+                    Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.padding_small)))
+                    Text(
+                        text = stringResource(id = R.string.search_button),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
             }
         }
     }
