@@ -16,6 +16,13 @@ import com.example.mobile_dev_project.ui.screens.reading.ReadingScreen
 sealed class BookReaderScreens(val route: String) {
     object Home : BookReaderScreens("home_screen")
     object Download : BookReaderScreens("download_screen")
+    object TableOfContents : BookReaderScreens("toc_screen/{bookId}") {
+        fun createRoute(bookId: Int) = "toc_screen/$bookId"
+    }
+    object Search : BookReaderScreens("search_screen")
+    object Reading : BookReaderScreens("reading_screen/{chapterId}") {
+        fun createRoute(chapterId: Int) = "reading_screen/$chapterId"
+    }
 }
 
 
