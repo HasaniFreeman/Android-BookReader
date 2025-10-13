@@ -78,3 +78,13 @@ fun ReadingScreen(
     }
 }
 
+@Preview(showBackground = true)
+@Composable
+fun ReadingScreenPreview() {
+    AppTheme {
+        ReadingScreen(
+            chapterId = 1,
+            onNavigateBack = { }
+        )
+    }
+}
