@@ -151,6 +151,41 @@ fun SearchScreen(
                     )
                 }
             }
+
+            // Search results
+            if (searchViewModel.searchQuery.isNotEmpty() && !searchViewModel.isSearching) {
+                if (searchViewModel.searchResults.isEmpty()) {
+                    // No results message is search resutls is empty
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor =  MaterialTheme.colorScheme.surfaceVariant
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(dimensionResource(id = R.dimen.padding_large)),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Search,
+                                contentDescription = null,
+                                modifier = Modifier.size(dimensionResource(id = R.dimen.icon_size_large)),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
+                            Text(
+                                text = stringResource(id = R.string.no_results),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                    }
+
+                }
+            }
         }
     }
 
