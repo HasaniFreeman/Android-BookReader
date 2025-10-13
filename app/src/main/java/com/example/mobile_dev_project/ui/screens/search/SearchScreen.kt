@@ -287,3 +287,11 @@ fun SearchResultItem(
     }
 }
 
+@Preview(showBackground = true)
+@Composable
+fun SearchScreenPreview() {
+    AppTheme {
+        SearchScreen()
+    }
+}
+
