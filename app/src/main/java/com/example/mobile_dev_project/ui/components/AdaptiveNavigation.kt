@@ -39,7 +39,7 @@ sealed class NavigationDestination(
     )
 
     object Download : NavigationDestination(
-        route = "download_scren",
+        route = "download_screen",
         icon = Icons.Filled.Add,
         label = R.string.download_tab
     )
