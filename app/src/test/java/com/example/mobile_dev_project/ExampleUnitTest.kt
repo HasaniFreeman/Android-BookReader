@@ -1,8 +1,9 @@
 package com.example.mobile_dev_project
 
-import org.junit.Test
-
+import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
 
 /**
  * Example local unit test, which will execute on the development machine (host).
