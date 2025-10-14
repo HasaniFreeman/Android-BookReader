@@ -68,7 +68,6 @@ class BookReaderViewModel : ViewModel() {
     var isTocImmersiveMode by mutableStateOf(false)
         private set
 
-
     init {
         // Load sample books for milestone 1
         bookList = listOf(
@@ -136,7 +135,7 @@ class BookReaderViewModel : ViewModel() {
         isTocImmersiveMode = !isTocImmersiveMode
     }
 
-    fun setTocImmersiveMode(enabled: Boolean) {
+    fun updateTocImmersiveMode(enabled: Boolean) {
         isTocImmersiveMode = enabled
     }
 
@@ -146,7 +145,7 @@ class BookReaderViewModel : ViewModel() {
     }
 
     fun performSearch() {
-        if (searchQuery.isNotBlank()) {
+        if (searchQuery.isBlank()) {
             searchResults = emptyList()
             return
         }
