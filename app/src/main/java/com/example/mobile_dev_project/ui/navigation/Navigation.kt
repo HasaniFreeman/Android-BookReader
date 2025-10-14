@@ -46,6 +46,13 @@ fun BookReaderNavigation(
     windowSize: WindowWidthSizeClass = WindowWidthSizeClass.Compact,
     navController: NavHostController = rememberNavController()
 ) {
+
+    // Get the view model to read immersive state
+    val navViewModel: BookReaderViewModel =
+        androidx.lifecycle.viewmodel.compose.viewModel()
+    val isImmersive = navViewModel.isTocImmersiveMode
+
+
     // Get current route for navigation highlighting
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route ?: BookReaderScreens.Home.route
@@ -61,20 +68,22 @@ fun BookReaderNavigation(
                 Box(modifier = Modifier.weight(1f)) {
                     BookReaderNavHost(navController = navController)
                 }
-                // Bottom Nav Bar
-                BookReaderBottomNavigation(
-                    currentRoute = getBaseRoute(currentRoute),
-                    onNavigate = { route ->
-                        navController.navigate(route) {
-                            // This pops up back to start destination, I don't want a large call stack
-                            popUpTo(BookReaderScreens.Home.route) {
-                                saveState = true
+                if (!isImmersive) {
+                    // Bottom Nav Bar
+                    BookReaderBottomNavigation(
+                        currentRoute = getBaseRoute(currentRoute),
+                        onNavigate = { route ->
+                            navController.navigate(route) {
+                                // This pops up back to start destination, I don't want a large call stack
+                                popUpTo(BookReaderScreens.Home.route) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
                             }
-                            launchSingleTop = true
-                            restoreState = true
                         }
-                    }
-                )
+                    )
+                }
             }
         }
 
