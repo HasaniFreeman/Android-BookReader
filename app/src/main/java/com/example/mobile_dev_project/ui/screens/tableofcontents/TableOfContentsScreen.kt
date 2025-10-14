@@ -22,7 +22,6 @@ import com.example.mobile_dev_project.ui.theme.AppTheme
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 import com.example.mobile_dev_project.ui.viewmodel.Chapter
 
-
 /**
  * Table of Contents Screen FOR MILESTONE 1
  * - Lists chapters of the selected book
@@ -30,15 +29,18 @@ import com.example.mobile_dev_project.ui.viewmodel.Chapter
  * - Implements immersive mode toggle on tap
  *
  * Source: Week 4 Navigation lab, Material 3 documentation
- * Immersive mode reference: https://developer.android.com/develop/ui/views/layout/immersive
+ * Immersive mode reference: [https://developer.android.com/develop/ui/views/layout/immersive](https://developer.android.com/develop/ui/views/layout/immersive)
  */
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TableOfContentsScreen(
     bookId: Int,
     onNavigateBack: () -> Unit,
     onNavigateToReading: (chapterId: Int) -> Unit,
-    tocViewModel: BookReaderViewModel = viewModel()
+    tocViewModel: BookReaderViewModel = viewModel(),
+    //pass immersive callback in your navigation host, this makes nav bar disappear
+    onImmersiveModeChange: (Boolean) -> Unit
 ) {
     // Sets the selected book
     LaunchedEffect(bookId) {
@@ -55,6 +57,11 @@ fun TableOfContentsScreen(
 
     // Immersive mode state
     val isImmersive = tocViewModel.isTocImmersiveMode
+
+    // When Compose thinks immersive changes, notify activity to update compat controller
+    LaunchedEffect(isImmersive) {
+        onImmersiveModeChange(isImmersive)
+    }
 
     Scaffold(
         topBar = {
@@ -73,7 +80,6 @@ fun TableOfContentsScreen(
                     colors = TopAppBarDefaults.topAppBarColors(
                         // Sets the color to the main surface color of my theme
                         containerColor = MaterialTheme.colorScheme.surface,
-
                         // Anything on top of surfaces like text icons, on a surface colored background
                         titleContentColor = MaterialTheme.colorScheme.onSurface
                     ),
@@ -246,8 +252,8 @@ fun TableOfContentsScreenPreview() {
         TableOfContentsScreen(
             bookId = 1,
             onNavigateBack = { },
-            onNavigateToReading = { }
+            onNavigateToReading = { },
+            onImmersiveModeChange = {}
         )
     }
 }
-

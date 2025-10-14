@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -43,11 +46,15 @@ sealed class BookReaderScreens(val route: String) {
 @Composable
 fun BookReaderNavigation(
     windowSize: WindowWidthSizeClass = WindowWidthSizeClass.Compact,
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    onImmersiveModeChange: (Boolean) -> Unit = {} // <-- explicitly type and default so previews/etc. work
 ) {
     // Get current route for navigation highlighting
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route ?: BookReaderScreens.Home.route
+
+    // Track immersive mode state to hide/show navigation
+    var isInImmersiveMode by remember { mutableStateOf(false) }
 
     // Determine navigation type based on window size
     val navigationType = getNavigationType(windowSize)
@@ -58,43 +65,60 @@ fun BookReaderNavigation(
             Column(modifier = Modifier.fillMaxSize()) {
                 // Main content
                 Box(modifier = Modifier.weight(1f)) {
-                    BookReaderNavHost(navController = navController)
-                }
-                // Bottom Nav Bar
-                BookReaderBottomNavigation(
-                    currentRoute = getBaseRoute(currentRoute),
-                    onNavigate = { route ->
-                        navController.navigate(route) {
-                            // This pops up back to start destination, I don't want a large call stack
-                            popUpTo(BookReaderScreens.Home.route) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
+                    BookReaderNavHost(
+                        navController = navController,
+                        onImmersiveModeChange = { immersive ->
+                            isInImmersiveMode = immersive // <-- Update local state
+                            onImmersiveModeChange(immersive) // <-- Forward to Activity
                         }
-                    }
-                )
+                    )
+                }
+                // Bottom Nav Bar - ONLY show if NOT in immersive mode
+                if (!isInImmersiveMode) {
+                    BookReaderBottomNavigation(
+                        currentRoute = getBaseRoute(currentRoute),
+                        onNavigate = { route ->
+                            navController.navigate(route) {
+                                // This pops up back to start destination, I don't want a large call stack
+                                popUpTo(BookReaderScreens.Home.route) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    )
+                }
             }
         }
 
         NavigationType.NAVIGATION_RAIL -> {
             // Navigation Rail for Medium Screens
             Row(modifier = Modifier.fillMaxSize()) {
-                BookReaderNavigationRail(
-                    currentRoute = getBaseRoute(currentRoute),
-                    onNavigate = { route ->
-                        navController.navigate(route) {
-                            popUpTo(BookReaderScreens.Home.route) {
-                                saveState = true
+                // Navigation Rail - ONLY show if NOT in immersive mode
+                if (!isInImmersiveMode) {
+                    BookReaderNavigationRail(
+                        currentRoute = getBaseRoute(currentRoute),
+                        onNavigate = { route ->
+                            navController.navigate(route) {
+                                popUpTo(BookReaderScreens.Home.route) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
                             }
-                            launchSingleTop = true
-                            restoreState = true
                         }
-                    }
-                )
+                    )
+                }
                 // Main Content
                 Box(modifier = Modifier.weight(1f)) {
-                    BookReaderNavHost(navController = navController)
+                    BookReaderNavHost(
+                        navController = navController,
+                        onImmersiveModeChange = { immersive ->
+                            isInImmersiveMode = immersive // <-- Update local state
+                            onImmersiveModeChange(immersive) // <-- Forward to Activity
+                        }
+                    )
                 }
             }
         }
@@ -102,21 +126,30 @@ fun BookReaderNavigation(
         NavigationType.NAVIGATION_DRAWER -> {
             //  Navigation Drawer for large screens
             Row(modifier = Modifier.fillMaxSize()) {
-                BookReaderNavigationDrawer(
-                    currentRoute = getBaseRoute(currentRoute),
-                    onNavigate = { route ->
-                        navController.navigate(route) {
-                            popUpTo(BookReaderScreens.Home.route) {
-                                saveState = true
+                // Navigation Drawer - ONLY show if NOT in immersive mode
+                if (!isInImmersiveMode) {
+                    BookReaderNavigationDrawer(
+                        currentRoute = getBaseRoute(currentRoute),
+                        onNavigate = { route ->
+                            navController.navigate(route) {
+                                popUpTo(BookReaderScreens.Home.route) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
                             }
-                            launchSingleTop = true
-                            restoreState = true
                         }
-                    }
-                )
+                    )
+                }
                 // Main content next to the drawer
                 Box(modifier = Modifier.weight(1f)) {
-                    BookReaderNavHost(navController = navController)
+                    BookReaderNavHost(
+                        navController = navController,
+                        onImmersiveModeChange = { immersive ->
+                            isInImmersiveMode = immersive // <-- Update local state
+                            onImmersiveModeChange(immersive) // <-- Forward to Activity
+                        }
+                    )
                 }
             }
         }
@@ -129,7 +162,8 @@ fun BookReaderNavigation(
 @Composable
 private fun BookReaderNavHost(
     navController: NavHostController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onImmersiveModeChange: (Boolean) -> Unit = {} // <-- accept callback
 ) {
     NavHost(
         navController = navController,
@@ -171,7 +205,8 @@ private fun BookReaderNavHost(
                 },
                 onNavigateToReading = { chapterId ->
                     navController.navigate(BookReaderScreens.Reading.createRoute(chapterId))
-                }
+                },
+                onImmersiveModeChange = onImmersiveModeChange // <-- forward callback to TOC screen
             )
         }
 
