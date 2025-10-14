@@ -4,45 +4,44 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.mobile_dev_project.ui.theme.AppTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.mobile_dev_project.ui.navigation.BookReaderNavigation
+import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 
-/**
- * Calculate screensize for adaptive navigation
- * Edge to Edge display
- *
- * Source: Week 4 navigation labs as well as material3 window size classs
- */
 class MainActivity : ComponentActivity() {
-    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AppTheme(dynamicColor = false) { //this makes it use the new theme colours
-
-                // Calculate the window size class for adaptive navigation
-                val windowSize = calculateWindowSizeClass(this)
-
-                Surface {
-                    BookReaderNavigation(windowSize = windowSize.widthSizeClass)
+            MobileDevProjectTheme {
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    Greeting(
+                        name = "Android",
+                        modifier = Modifier.padding(innerPadding)
+                    )
                 }
             }
         }
     }
 }
 
+@Composable
+fun Greeting(name: String, modifier: Modifier = Modifier) {
+    Text(
+        text = "Hello $name!",
+        modifier = modifier
+    )
+}
+
 @Preview(showBackground = true)
 @Composable
-fun MainActivityPreview() {
-    AppTheme {
-        Surface {
-            BookReaderNavigation()
-        }
+fun GreetingPreview() {
+    MobileDevProjectTheme {
+        Greeting("Android")
     }
 }
