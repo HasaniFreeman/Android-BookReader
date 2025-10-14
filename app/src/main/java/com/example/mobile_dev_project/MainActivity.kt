@@ -12,14 +12,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.mobile_dev_project.ui.navigation.BookReaderNavigation
 
+/**
+ * Calculate screensize for adaptive navigation
+ * Edge to Edge display
+ *
+ * Source: Week 4 navigation labs as well as material3 window size classs
+ */
 class MainActivity : ComponentActivity() {
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             AppTheme(dynamicColor = false) { //this makes it use the new theme colours
+
+                // Calculate the window size class for adaptive navigation
+                val windowSize = calculateWindowSizeClass(this)
+
                 Surface {
-                    BookReaderNavigation()
+                    BookReaderNavigation(windowSize = windowSize.widthSizeClass)
                 }
             }
         }
