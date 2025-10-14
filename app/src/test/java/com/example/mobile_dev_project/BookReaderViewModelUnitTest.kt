@@ -81,4 +81,89 @@ class BookReaderViewModelTest {
         assertTrue(viewModel.searchResults.isEmpty())
     }
 
+    // SEARCH WITH VALID QUERY RETURNS A RESULT
+    @Test
+    fun performSearch_withValidQuery_returnsResults() {
+        viewModel.selectedBook(1)
+        viewModel.updateSearchQuery("chapter")
+        viewModel.performSearch()
+        assertTrue(viewModel.searchResults.isNotEmpty())
+    }
+
+    // SEARCH RESULT CONTAINS CHAPTER INTO
+    @Test
+    fun searchResults_containChapterInformation() {
+        viewModel.selectedBook(1)
+        viewModel.updateSearchQuery("truth")
+        viewModel.performSearch()
+
+        if (viewModel.searchResults.isNotEmpty()) {
+            val result = viewModel.searchResults[0]
+            assertNotNull(result.chapterId)
+            assertNotNull(result.chapterTitle)
+            assertNotNull(result.snippet)
+        }
+    }
+
+    // CLEAR SEARCH RESETS THE QUERY AND RESULTS
+    @Test
+    fun clearSearch_resetsQueryAndResults() {
+        viewModel.updateSearchQuery("test")
+        viewModel.performSearch()
+        viewModel.clearSearch()
+
+        assertEquals("", viewModel.searchQuery)
+        assertTrue(viewModel.searchResults.isEmpty())
+    }
+
+    // TOGGLING IMMERSIVE MODE CHANGES ITS STATE
+    @Test
+    fun toggleTocImmersiveMode_changesState() {
+        assertFalse(viewModel.isTocImmersiveMode)
+        viewModel.toggleTocImmersiveMode()
+        assertTrue(viewModel.isTocImmersiveMode)
+        viewModel.toggleTocImmersiveMode()
+        assertFalse(viewModel.isTocImmersiveMode)
+    }
+
+    // GET BOOK BY ID RETURNS CORRECT BOOK
+    @Test
+    fun getBookById_returnsCorrectBook() {
+        val book = viewModel.getBookById(1)
+        assertNotNull(book)
+        assertEquals("Pride and Prejudice", book?.title)
+        assertEquals("Jane Austen", book?.author)
+    }
+
+    // Test: Get book by invalid ID returns null
+    @Test
+    fun getBookById_withInvalidId_returnsNull() {
+        val book = viewModel.getBookById(999)
+        assertNull(book)
+    }
+
+    // DOWNLOAD BOOK UPDATES CORRECTLY
+    @Test
+    fun downloadBook_withValidUrl_updatesMessage() {
+        viewModel.updateUrlInput("https://example.com/book.html")
+        viewModel.downloadBook()
+        assertTrue(viewModel.downloadMessage.isNotEmpty())
+    }
+
+    // DOWNLOADING WITH ERROR URL RETURNS AN ERROR
+    @Test
+    fun downloadBook_withEmptyUrl_showsError() {
+        viewModel.updateUrlInput("")
+        viewModel.downloadBook()
+        assertEquals("Please enter a valid URL", viewModel.downloadMessage)
+    }
+
+    // CLEAR MESSAGE RESETS THE DOWNLOAD URL
+    @Test
+    fun clearMessage_resetsDownloadMessage() {
+        viewModel.updateUrlInput("https://example.com/book.html")
+        viewModel.downloadBook()
+        viewModel.clearMessage()
+        assertEquals("", viewModel.downloadMessage)
+    }
 }
