@@ -18,6 +18,7 @@ import com.example.mobile_dev_project.ui.screens.download.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.tableofcontents.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.screens.search.SearchScreen
 import com.example.mobile_dev_project.ui.screens.reading.ReadingScreen
+import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 
 // Routes as sealed class - from Week 4 Navigation standards
 sealed class BookReaderScreens(val route: String) {
@@ -158,6 +159,22 @@ private fun BookReaderNavHost(
             )
         }
 
+        composable(route = "toc_screen") {
+            // Use the same VM as the other screens
+            val tocViewModel: BookReaderViewModel =
+                androidx.lifecycle.viewmodel.compose.viewModel()
+
+            // choose the book to be selected it or default back to 1
+            val bookId = tocViewModel.selectedBookId ?: tocViewModel.bookList.firstOrNull()?.id ?: 1
+
+            TableOfContentsScreen(
+                bookId = bookId,
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToReading = { chapterId ->
+                    navController.navigate(BookReaderScreens.Reading.createRoute(chapterId))
+                }
+            )
+        }
         // TABLE OF CONTENT SCREEN
         composable(
             route = BookReaderScreens.TableOfContents.route,
