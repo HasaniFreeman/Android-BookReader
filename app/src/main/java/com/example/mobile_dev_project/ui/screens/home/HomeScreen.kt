@@ -25,6 +25,8 @@ import com.example.mobile_dev_project.ui.theme.AppTheme
 @Composable
 fun HomeScreen(
     onNavigateToDownload: () -> Unit,
+    // Navigates to toc screen when a book is clicked
+    onBookClick: (Int) -> Unit = {},
     homeViewModel: BookReaderViewModel = viewModel()
 ) {
     Column(
@@ -75,7 +77,10 @@ fun HomeScreen(
                 modifier = Modifier.padding(bottom = dimensionResource(id = R.dimen.padding_large))
             ) {
                 items(homeViewModel.bookList) { book ->
-                    BookCard(book = book)
+                    BookCard(
+                        book = book,
+                        onClick = { onBookClick(book.id)}
+                    )
                 }
             }
         }
@@ -100,8 +105,12 @@ fun HomeScreen(
 }
 
 @Composable
-fun BookCard(book: Book) {
+fun BookCard(
+    book: Book,
+    onClick: () -> Unit = {}
+) {
     Card(
+        onClick = onClick,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
@@ -148,7 +157,8 @@ fun BookCard(book: Book) {
 fun HomeScreenPreview() {
     AppTheme {
         HomeScreen(
-            onNavigateToDownload = { }
+            onNavigateToDownload = { },
+            onBookClick = { }
         )
     }
 }

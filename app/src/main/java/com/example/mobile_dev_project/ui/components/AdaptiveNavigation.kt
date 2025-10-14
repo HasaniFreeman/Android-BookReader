@@ -158,44 +158,38 @@ fun BookReaderNavigationDrawer(
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_medium)))
-    // Reference: https://kotlinlang.org/api/compose-multiplatform/material3/androidx.compose.material3/-permanent-navigation-drawer.html
-    PermanentNavigationDrawer(
+    PermanentDrawerSheet(
         modifier = modifier,
-        drawerContent = {
-            PermanentDrawerSheet(
-                drawerContainerColor = MaterialTheme.colorScheme.surface,
-                drawerContentColor = MaterialTheme.colorScheme.onSurface
-            ) {
-                navigationDestinations.forEach { destination ->
-                    NavigationDrawerItem(
-                        selected = currentRoute == destination.route,
-                        onClick = { onNavigate(destination.route) },
-                        icon = {
-                            Icon(
-                                imageVector = destination.icon,
-                                contentDescription = stringResource(id = destination.label)
-                            )
-                        },
-                        label = {
-                            Text(
-                                text = stringResource(id = destination.label),
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                        },
-                        colors = NavigationDrawerItemDefaults.colors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    )
-                }
-            }
-        }
+        drawerContainerColor = MaterialTheme.colorScheme.surface,
+        drawerContentColor = MaterialTheme.colorScheme.onSurface
     ) {
-        // CONTENT TO BE PROVIDED BY THE CALLER
+        Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_medium)))
+
+        navigationDestinations.forEach { destination ->
+            NavigationDrawerItem(
+                selected = currentRoute == destination.route,
+                onClick = { onNavigate(destination.route) },
+                icon = {
+                    Icon(
+                        imageVector = destination.icon,
+                        contentDescription = stringResource(id = destination.label)
+                    )
+                },
+                label = {
+                    Text(
+                        text = stringResource(id = destination.label),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
+                colors = NavigationDrawerItemDefaults.colors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            )
+        }
     }
 }
 
