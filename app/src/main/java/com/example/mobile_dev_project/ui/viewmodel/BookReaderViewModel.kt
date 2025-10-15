@@ -56,17 +56,13 @@ class BookReaderViewModel : ViewModel() {
 
     // Search query and results for search screen
     var searchQuery by mutableStateOf("")
-        private set
 
     var searchResults by mutableStateOf<List<SearchResult>>(emptyList())
-        private set
 
     var isSearching by mutableStateOf(false)
-        private set
 
     // Immersive mode state for TOC screen
     var isTocImmersiveMode by mutableStateOf(false)
-        private set
 
     init {
         // Load sample books for milestone 1
