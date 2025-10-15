@@ -55,7 +55,6 @@ class MainActivity : ComponentActivity() {
         windowInsetsController.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 
-        // Fix: Use only WindowInsetsCompat in this listener
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { view, windowInsetsCompat ->
             if (windowInsetsCompat.isVisible(WindowInsetsCompat.Type.navigationBars())
                 || windowInsetsCompat.isVisible(WindowInsetsCompat.Type.statusBars())

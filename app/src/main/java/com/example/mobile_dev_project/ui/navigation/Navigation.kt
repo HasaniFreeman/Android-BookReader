@@ -21,11 +21,13 @@ import com.example.mobile_dev_project.ui.screens.download.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.tableofcontents.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.screens.search.SearchScreen
 import com.example.mobile_dev_project.ui.screens.reading.ReadingScreen
+import com.example.mobile_dev_project.ui.screens.bookselection.BookSelectionScreen
 
 // Routes as sealed class - from Week 4 Navigation standards
 sealed class BookReaderScreens(val route: String) {
     object Home : BookReaderScreens("home_screen")
     object Download : BookReaderScreens("download_screen")
+    object BookSelection : BookReaderScreens("book_selection_screen")
     object TableOfContents : BookReaderScreens("toc_screen/{bookId}") {
         fun createRoute(bookId: Int) = "toc_screen/$bookId"
     }
@@ -47,7 +49,7 @@ sealed class BookReaderScreens(val route: String) {
 fun BookReaderNavigation(
     windowSize: WindowWidthSizeClass = WindowWidthSizeClass.Compact,
     navController: NavHostController = rememberNavController(),
-    onImmersiveModeChange: (Boolean) -> Unit = {} // <-- explicitly type and default so previews/etc. work
+    onImmersiveModeChange: (Boolean) -> Unit = {}
 ) {
     // Get current route for navigation highlighting
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
@@ -68,8 +70,8 @@ fun BookReaderNavigation(
                     BookReaderNavHost(
                         navController = navController,
                         onImmersiveModeChange = { immersive ->
-                            isInImmersiveMode = immersive // <-- Update local state
-                            onImmersiveModeChange(immersive) // <-- Forward to Activity
+                            isInImmersiveMode = immersive
+                            onImmersiveModeChange(immersive)
                         }
                     )
                 }
@@ -79,9 +81,8 @@ fun BookReaderNavigation(
                         currentRoute = getBaseRoute(currentRoute),
                         onNavigate = { route ->
                             if (route == BookReaderScreens.Home.route) {
-                                // For home navigation, clear everything and reset immersive mode
                                 navController.navigate(route) {
-                                    popUpTo(0) { // Clear entire back stack
+                                    popUpTo(0) {
                                         inclusive = false
                                     }
                                     launchSingleTop = true
@@ -158,7 +159,6 @@ fun BookReaderNavigation(
                     BookReaderNavigationDrawer(
                         currentRoute = getBaseRoute(currentRoute),
                         onNavigate = { route ->
-                            // FIXED: Special handling for home navigation to clear back stack and reset immersive mode
                             if (route == BookReaderScreens.Home.route) {
                                 // For home navigation, clear everything and reset immersive mode
                                 navController.navigate(route) {
@@ -204,7 +204,7 @@ fun BookReaderNavigation(
 private fun BookReaderNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    onImmersiveModeChange: (Boolean) -> Unit = {} // <-- accept callback
+    onImmersiveModeChange: (Boolean) -> Unit = {}
 ) {
     NavHost(
         navController = navController,
@@ -233,6 +233,15 @@ private fun BookReaderNavHost(
             )
         }
 
+        // BOOK SELECTION SCREEN - SHOWS ONLY WHEN CLICKING TOC FROM HOME
+        composable(route = BookReaderScreens.BookSelection.route) {
+            BookSelectionScreen(
+                onBookSelected = { bookId ->
+                    navController.navigate(BookReaderScreens.TableOfContents.createRoute(bookId))
+                }
+            )
+        }
+
         // TABLE OF CONTENT SCREEN
         composable(
             route = BookReaderScreens.TableOfContents.route,
@@ -247,7 +256,7 @@ private fun BookReaderNavHost(
                 onNavigateToReading = { chapterId ->
                     navController.navigate(BookReaderScreens.Reading.createRoute(chapterId))
                 },
-                onImmersiveModeChange = onImmersiveModeChange // <-- forward callback to TOC screen
+                onImmersiveModeChange = onImmersiveModeChange
             )
         }
 
@@ -284,6 +293,7 @@ private fun getBaseRoute(route: String): String {
     return when {
         route.startsWith("home_screen") -> "home_screen"
         route.startsWith("download_screen") -> "download_screen"
+        route.startsWith("book_selection_screen") -> "book_selection_screen"
         route.startsWith("toc_screen") -> "toc_screen"
         route.startsWith("search_screen") -> "search_screen"
         route.startsWith("reading_screen") -> "reading_screen"

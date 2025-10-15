@@ -45,7 +45,7 @@ sealed class NavigationDestination(
     )
 
     object TableOfContents : NavigationDestination(
-        route = "toc_screen",
+        route = "book_selection_screen",
         icon = Icons.Filled.MenuBook,
         label = R.string.toc_tab
     )
