@@ -164,5 +164,15 @@ fun BookSelectionItem(
     }
 }
 
+@Preview(showBackground = true)
+@Composable
+fun BookSelectionScreenPreview() {
+    AppTheme {
+        BookSelectionScreen(
+            onBookSelected = { }
+        )
+    }
+}
+
 
 
