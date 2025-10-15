@@ -18,6 +18,7 @@ import kotlinx.coroutines.delay
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 import com.example.mobile_dev_project.ui.theme.AppTheme
+import androidx.compose.ui.platform.testTag
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,7 +91,9 @@ fun DownloadScreen(
                     focusedTextColor = MaterialTheme.colorScheme.onSurface,
                     unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("url_input_field"),
                 singleLine = true
             )
 
@@ -104,7 +107,9 @@ fun DownloadScreen(
                     disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                     disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("download_button")
             ) {
                 if (downloadViewModel.isDownloading) {
                     CircularProgressIndicator(

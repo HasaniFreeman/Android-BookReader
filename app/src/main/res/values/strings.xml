@@ -14,7 +14,7 @@
     <string name="navigate_back">Navigate Back</string>
     <string name="download_instructions">Enter the URL of an HTML-formatted book to download it to your library:</string>
     <string name="url_input_label">Book URL</string>
-    <string name="url_input_placeholder">https://www.gutenberg.org/...</string>
+    <string name="url_input_placeholder">Enter book URL here!</string>
     <string name="download_button">Download Book</string>
     <string name="download_help_text">Supported formats: HTML books from Project Gutenberg and similar sources</string>
 
