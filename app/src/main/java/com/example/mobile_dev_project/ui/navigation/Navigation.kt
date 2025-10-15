@@ -78,13 +78,26 @@ fun BookReaderNavigation(
                     BookReaderBottomNavigation(
                         currentRoute = getBaseRoute(currentRoute),
                         onNavigate = { route ->
-                            navController.navigate(route) {
-                                // This pops up back to start destination, I don't want a large call stack
-                                popUpTo(BookReaderScreens.Home.route) {
-                                    saveState = true
+                            if (route == BookReaderScreens.Home.route) {
+                                // For home navigation, clear everything and reset immersive mode
+                                navController.navigate(route) {
+                                    popUpTo(0) { // Clear entire back stack
+                                        inclusive = false
+                                    }
+                                    launchSingleTop = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
+                                // Reset immersive mode when going to home
+                                onImmersiveModeChange(false)
+                                isInImmersiveMode = false
+                            } else {
+                                navController.navigate(route) {
+                                    // This pops up back to start destination, I don't want a large call stack
+                                    popUpTo(BookReaderScreens.Home.route) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
                             }
                         }
                     )
@@ -100,12 +113,26 @@ fun BookReaderNavigation(
                     BookReaderNavigationRail(
                         currentRoute = getBaseRoute(currentRoute),
                         onNavigate = { route ->
-                            navController.navigate(route) {
-                                popUpTo(BookReaderScreens.Home.route) {
-                                    saveState = true
+                            // FIXED: Special handling for home navigation to clear back stack and reset immersive mode
+                            if (route == BookReaderScreens.Home.route) {
+                                // For home navigation, clear everything and reset immersive mode
+                                navController.navigate(route) {
+                                    popUpTo(0) { // Clear entire back stack
+                                        inclusive = false
+                                    }
+                                    launchSingleTop = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
+                                // Reset immersive mode when going to home
+                                onImmersiveModeChange(false)
+                                isInImmersiveMode = false
+                            } else {
+                                navController.navigate(route) {
+                                    popUpTo(BookReaderScreens.Home.route) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
                             }
                         }
                     )
@@ -131,12 +158,26 @@ fun BookReaderNavigation(
                     BookReaderNavigationDrawer(
                         currentRoute = getBaseRoute(currentRoute),
                         onNavigate = { route ->
-                            navController.navigate(route) {
-                                popUpTo(BookReaderScreens.Home.route) {
-                                    saveState = true
+                            // FIXED: Special handling for home navigation to clear back stack and reset immersive mode
+                            if (route == BookReaderScreens.Home.route) {
+                                // For home navigation, clear everything and reset immersive mode
+                                navController.navigate(route) {
+                                    popUpTo(0) { // Clear entire back stack
+                                        inclusive = false
+                                    }
+                                    launchSingleTop = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
+                                // Reset immersive mode when going to home
+                                onImmersiveModeChange(false)
+                                isInImmersiveMode = false
+                            } else {
+                                navController.navigate(route) {
+                                    popUpTo(BookReaderScreens.Home.route) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
                             }
                         }
                     )
