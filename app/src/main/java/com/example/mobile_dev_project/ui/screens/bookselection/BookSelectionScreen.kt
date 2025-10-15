@@ -23,3 +23,16 @@ import com.example.mobile_dev_project.ui.theme.AppTheme
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 import com.example.mobile_dev_project.ui.viewmodel.Book
 
+/**
+ * Book Selection Screen
+ * When using clicks TOC from navigation without selecting a book
+ * Displays list of all books to choose from before showing Table of Contents
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BookSelectionScreen(
+    onBookSelected: (Int) -> Unit,
+    viewModel: BookReaderViewModel = viewModel()
+) {
+
+}
