@@ -43,7 +43,7 @@ fun BookSelectionScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 },
-                colors = TapAppBarDefaults.topAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     titleContentColor = MaterialTheme.colorScheme.onSurface
                 )
@@ -51,7 +51,7 @@ fun BookSelectionScreen(
         }
     ) { paddingValues ->
         if (viewModel.bookList.isEmpty()) {
-            // Empty state if no books
+            // Empty state
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -73,7 +73,37 @@ fun BookSelectionScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
-        }
+            }
+        } else {
+            // If not empty show the book list
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(dimensionResource(id = R.dimen.padding_medium))
+            ) {
+                Text(
+                    text = "SELECT A BOOK TO VIEW TABLE OF CONTENTS",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(bottom = dimensionResource(id = R.dimen.padding_medium))
+                )
 
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small)),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(viewModel.bookList) { book ->
+                        BookSelectionItem(
+                            book = book,
+                            onClick = { onBookSelected(book.id) }
+                        )
+                    }
+                }
+            }
+        }
     }
 }
+
+
+
