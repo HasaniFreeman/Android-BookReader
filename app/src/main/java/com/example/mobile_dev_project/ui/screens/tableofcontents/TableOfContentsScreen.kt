@@ -20,7 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.AppTheme
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
-import com.example.mobile_dev_project.ui.viewmodel.Chapter
+import com.example.mobile_dev_project.ui.data_classes.Chapter
 
 /**
  * Table of Contents Screen FOR MILESTONE 1

@@ -20,7 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
-import com.example.mobile_dev_project.ui.viewmodel.Book
+import com.example.mobile_dev_project.ui.data_classes.Book
 import com.example.mobile_dev_project.ui.theme.AppTheme
 
 @Composable
