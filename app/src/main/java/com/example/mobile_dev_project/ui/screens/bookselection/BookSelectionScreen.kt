@@ -105,5 +105,64 @@ fun BookSelectionScreen(
     }
 }
 
+/**
+ * Individual book list in the selection list
+ * Uses Cards
+ */
+@Composable
+fun BookSelectionItem(
+    book: Book,
+    onClick: () -> Unit
+) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(id = R.dimen.surface_elevation)
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(dimensionResource(id = R.dimen.chapter_item_height))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(dimensionResource(id = R.dimen.padding_medium)),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Thumbnail for the book
+            Image(
+                painter = painterResource(id = book.coverImageRes),
+                contentDescription = book.title,
+                modifier = Modifier
+                    .size(dimensionResource(id = R.dimen.book_cover_size))
+                    .padding(end = dimensionResource(id = R.dimen.padding_medium)),
+                contentScale = ContentScale.Crop
+            )
+
+            // INFO ABOUT THE BOOK
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = book.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
+                Text(
+                    text = book.author,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                )
+            }
+        }
+    }
+}
+
 
 
