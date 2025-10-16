@@ -259,8 +259,7 @@ private fun BookReaderNavHost(
                 }
             )
         }
-
-        // READING SCREEN PLACEHOLDER TO BE IMPLEMENTED
+// Reading Screen
         composable(
             route = BookReaderScreens.Reading.route,
             arguments = listOf(navArgument("chapterId") { type = NavType.IntType })
@@ -268,11 +267,12 @@ private fun BookReaderNavHost(
             val chapterId = backStackEntry.arguments?.getInt("chapterId") ?: 1
             ReadingScreen(
                 chapterId = chapterId,
-                onNavigateBack = {
-                    navController.popBackStack()
-                }
+                onNavigateBack = { navController.popBackStack() },
+               // onImmersiveModeChange = onImmersiveModeChange
             )
         }
+
+
     }
 }
 
