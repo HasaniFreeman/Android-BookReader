@@ -5,13 +5,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.AppTheme
+import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 
 /**
  * Reading Screen - PLACEHOLDER
@@ -23,7 +26,24 @@ import com.example.mobile_dev_project.ui.theme.AppTheme
 fun ReadingScreen(
     chapterId: Int,
     onNavigateBack: () -> Unit
+    vm: BookReaderViewModel = viewModel()
 ) {
+
+    // -- Context from chapterId --
+    val chapter = remember(chapterId) { vm.getChapterById(chapterId) }
+    val effectiveBookId = chapter?.bookId
+
+// Keep VM in sync with selected book (for consistency with TOC/Search)
+    LaunchedEffect(effectiveBookId) {
+        effectiveBookId?.let { if (vm.selectedBookId != it) vm.selectedBook(it) }
+    }
+
+// Chapters of the active book + starting index for pager
+    val chapters = remember(effectiveBookId) { effectiveBookId?.let { vm.getChaptersForBook(it) }.orEmpty() }
+    val startIndex = remember(effectiveBookId, chapterId) {
+        if (effectiveBookId == null) 0 else vm.getChapterIndexInBook(effectiveBookId, chapterId)
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(

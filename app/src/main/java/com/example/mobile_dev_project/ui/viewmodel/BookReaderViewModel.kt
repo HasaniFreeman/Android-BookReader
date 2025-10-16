@@ -64,6 +64,16 @@ class BookReaderViewModel : ViewModel() {
     // Immersive mode state for TOC screen
     var isTocImmersiveMode by mutableStateOf(false)
 
+
+    // Reading Screen support
+    // These fields are NEW and were not in the original file.
+
+    // Immersive mode state for Reading screen (NEW)
+    var isReadingImmersiveMode by mutableStateOf(false)
+
+    // Track which chapter is currently open in Reading screen (NEW)
+    var currentChapterIndex by mutableStateOf(0)
+
     init {
         // Load sample books for milestone 1
         bookList = listOf(
@@ -78,25 +88,40 @@ class BookReaderViewModel : ViewModel() {
             Book(3, "To Kill a Mockingbird", "Harper Lee", R.drawable.default_book, "2025-09-25")
         )
 
+
+        // Generate placeholder (Lorem Ipsum) content for Reading view.
+        // This function simply creates repeated lines of sample text so that
+        // vertical scrolling can be demonstrated in Milestone 1.
+        // Source (Kotlin List generation): https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-list/#kotlin.collections.List(kotlin.Int,kotlin.Function1)
+        // Source (joinToString):            https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/join-to-string.html
+        // Example reference (lorem idea):    https://www.baeldung.com/kotlin/generate-random-strings#lorem-ipsum-sample
+
+        fun lipsum(n: Int) = List(n) {
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. " +
+                    "Praesent volutpat, sapien in interdum sagittis, justo quam feugiat risus, " +
+                    "ac feugiat augue erat id augue. Suspendisse potenti.\n"
+        }.joinToString("\n")
+
         // Sample Chapters for milestone 1
+
         chaptersList = listOf(
             // Pride and Prejudice chapters
-            Chapter(1, 1, 1, "Chapter 1: Price and Prejudice 1"),
-            Chapter(2, 1, 2, "Chapter 2: Price and Prejudice 2"),
-            Chapter(3, 1, 3, "Chapter 3: Price and Prejudice 3"),
-            Chapter(4, 1, 4, "Chapter 4: Price and Prejudice 4"),
-            Chapter(5, 1, 5, "Chapter 5: Price and Prejudice 5"),
+            Chapter(1, 1, 1, "Chapter 1: Price and Prejudice 1", content = lipsum(20)),
+            Chapter(2, 1, 2, "Chapter 2: Price and Prejudice 2", content = lipsum(18)),
+            Chapter(3, 1, 3, "Chapter 3: Price and Prejudice 3", content = lipsum(24)),
+            Chapter(4, 1, 4, "Chapter 4: Price and Prejudice 4", content = lipsum(16)),
+            Chapter(5, 1, 5, "Chapter 5: Price and Prejudice 5", content = lipsum(22)),
 
             // The Great Gatsby chapters
-            Chapter(6, 2, 1, "Chapter 1: Gatsby 1"),
-            Chapter(7, 2, 2, "Chapter 2: Gatsby 2"),
-            Chapter(8, 2, 3, "Chapter 3: Gatsby 3"),
-            Chapter(9, 2, 4, "Chapter 4: Gatsby 4"),
+            Chapter(6, 2, 1, "Chapter 1: Gatsby 1", content = lipsum(20)),
+            Chapter(7, 2, 2, "Chapter 2: Gatsby 2", content = lipsum(18)),
+            Chapter(8, 2, 3, "Chapter 3: Gatsby 3", content = lipsum(24)),
+            Chapter(9, 2, 4, "Chapter 4: Gatsby 4", content = lipsum(16)),
 
             // To Kill a Mockingbird chapters
-            Chapter(10, 3, 1, "Chapter 1: Bird 1"),
-            Chapter(11, 3, 2, "Chapter 2: Bird 2"),
-            Chapter(12, 3, 3, "Chapter 3: Bird 3")
+            Chapter(10, 3, 1, "Chapter 1: Bird 1", content = lipsum(20)),
+            Chapter(11, 3, 2, "Chapter 2: Bird 2", content = lipsum(18)),
+            Chapter(12, 3, 3, "Chapter 3: Bird 3", content = lipsum(24))
         )
     }
 
@@ -135,7 +160,37 @@ class BookReaderViewModel : ViewModel() {
         isTocImmersiveMode = enabled
     }
 
+
+    // These functions for book reader
+    // They are used by ReadingScreen for paging, content, and immersive mode.
+
+
+    fun toggleReadingImmersiveMode() {
+        isReadingImmersiveMode = !isReadingImmersiveMode
+    }
+
+    fun updateReadingImmersiveMode(enabled: Boolean) {
+        isReadingImmersiveMode = enabled
+    }
+
+    fun updateCurrentChapterIndex(index: Int) {
+        currentChapterIndex = index
+    }
+
+    fun getChapterById(chapterId: Int): Chapter? {
+        return chaptersList.find { it.id == chapterId }
+    }
+
+    fun getChapterIndexInBook(bookId: Int, chapterId: Int): Int {
+        return getChaptersForBook(bookId).indexOfFirst { it.id == chapterId }.coerceAtLeast(0)
+    }
+
+    fun getChapterContent(chapterId: Int): String {
+        return getChapterById(chapterId)?.content ?: ""
+    }
+
     // Useful methods for Search
+
     fun updateSearchQuery(query: String) {
         searchQuery = query
     }
