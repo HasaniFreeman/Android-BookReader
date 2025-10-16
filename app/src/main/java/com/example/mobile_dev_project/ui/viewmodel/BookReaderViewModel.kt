@@ -5,48 +5,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.ui.data_classes.Book
+import com.example.mobile_dev_project.ui.data_classes.Chapter
+import com.example.mobile_dev_project.ui.data_classes.SearchResult
 
-// Data class for books
-data class Book(
-    val id: Int,
-    val title: String,
-    val author: String,
-    val coverImageRes: Int,
-    val lastAccessedDate: String
-)
 
-// Data class for Chapter in Table of Contents
-data class Chapter(
-    val id: Int,
-    val bookId: Int,
-    val chapterNumber: Int,
-    val title: String,
-    // For now the content will be empty TO BO BE IMPLEMENTED IN FUTURE MILESTONES
-    val content: String = ""
-)
-
-// Data class for search results
-data class SearchResult(
-    val chapterId: Int,
-    val chapterTitle: String,
-    val snippet: String,
-    val position: Int
-)
 
 class BookReaderViewModel : ViewModel() {
     // For Home Screen (books list)
     var bookList by mutableStateOf<List<Book>>(emptyList())
-        private set
 
     // For Download Screen (url input & message)
     var urlInput by mutableStateOf("")
-        private set
 
     var isDownloading by mutableStateOf(false)
-        private set
 
     var downloadMessage by mutableStateOf("")
-        private set
 
     // Chapters List for Table of Contents Screen
     private var chaptersList by mutableStateOf<List<Chapter>>(emptyList())
@@ -81,11 +55,11 @@ class BookReaderViewModel : ViewModel() {
         // Sample Chapters for milestone 1
         chaptersList = listOf(
             // Pride and Prejudice chapters
-            Chapter(1, 1, 1, "Chapter 1: Price and Prejudice 1"),
-            Chapter(2, 1, 2, "Chapter 2: Price and Prejudice 2"),
-            Chapter(3, 1, 3, "Chapter 3: Price and Prejudice 3"),
-            Chapter(4, 1, 4, "Chapter 4: Price and Prejudice 4"),
-            Chapter(5, 1, 5, "Chapter 5: Price and Prejudice 5"),
+            Chapter(1, 1, 1, "Chapter 1: Pride and Prejudice 1"),
+            Chapter(2, 1, 2, "Chapter 2: Pride and Prejudice 2"),
+            Chapter(3, 1, 3, "Chapter 3: Pride and Prejudice 3"),
+            Chapter(4, 1, 4, "Chapter 4: Pride and Prejudice 4"),
+            Chapter(5, 1, 5, "Chapter 5: Pride and Prejudice 5"),
 
             // The Great Gatsby chapters
             Chapter(6, 2, 1, "Chapter 1: Gatsby 1"),

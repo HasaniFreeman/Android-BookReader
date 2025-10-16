@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -19,7 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
-import com.example.mobile_dev_project.ui.viewmodel.Book
+import com.example.mobile_dev_project.ui.data_classes.Book
 import com.example.mobile_dev_project.ui.theme.AppTheme
 
 @Composable
@@ -42,7 +43,8 @@ fun HomeScreen(
             contentDescription = stringResource(id = R.string.app_logo_description),
             modifier = Modifier
                 .size(dimensionResource(id = R.dimen.logo_size))
-                .padding(bottom = dimensionResource(id = R.dimen.padding_large)),
+                .padding(bottom = dimensionResource(id = R.dimen.padding_large))
+                .testTag("app_logo"),
             contentScale = ContentScale.Fit
         )
 
@@ -74,7 +76,9 @@ fun HomeScreen(
         } else {
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small)),
-                modifier = Modifier.padding(bottom = dimensionResource(id = R.dimen.padding_large))
+                modifier = Modifier
+                    .padding(bottom = dimensionResource(id = R.dimen.padding_large))
+                    .testTag("books_list")
             ) {
                 items(homeViewModel.bookList) { book ->
                     BookCard(
@@ -95,6 +99,7 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = dimensionResource(id = R.dimen.padding_medium))
+                .testTag("add_new_book_button")
         ) {
             Text(
                 text = stringResource(id = R.string.add_new_book),
