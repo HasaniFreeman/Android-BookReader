@@ -287,7 +287,7 @@ private fun BookReaderNavHost(
             )
         }
 
-        // SEARCH SCREEN
+        // SEARCH SCREEN IMPLEMENTATION
         composable(route = BookReaderScreens.Search.route) {
             SearchScreen(
                 onNavigateToChapter = { chapterId ->
