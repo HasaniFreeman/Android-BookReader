@@ -183,16 +183,6 @@ fun SearchScreen(
                         }
                     }
                 } else {
-                    // Result count
-                    Text(
-                        text = stringResource(
-                            id = R.string.search_results,
-                            searchViewModel.searchResults.size
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-
                     // Results List
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small)),

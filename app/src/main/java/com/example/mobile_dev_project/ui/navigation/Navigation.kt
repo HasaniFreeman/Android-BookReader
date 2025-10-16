@@ -33,9 +33,7 @@ sealed class BookReaderScreens(val route: String) {
     object TableOfContents : BookReaderScreens("toc_screen/{bookId}") {
         fun createRoute(bookId: Int) = "toc_screen/$bookId"
     }
-    object Search : BookReaderScreens("search/{bookId}") {
-        fun createRoute(bookId: Int) = "search/$bookId"
-    }
+    object Search : BookReaderScreens("search_screen")
     object Reading : BookReaderScreens("reading_screen/{chapterId}") {
         fun createRoute(chapterId: Int) = "reading_screen/$chapterId"
     }
