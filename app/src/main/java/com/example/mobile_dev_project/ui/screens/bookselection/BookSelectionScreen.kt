@@ -32,7 +32,7 @@ import com.example.mobile_dev_project.ui.viewmodel.Book
 @Composable
 fun BookSelectionScreen(
     onBookSelected: (Int) -> Unit,
-    viewModel: BookReaderViewModel = viewModel()
+    viewModel: BookReaderViewModel
 ) {
     Scaffold(
         topBar = {
@@ -164,15 +164,7 @@ fun BookSelectionItem(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun BookSelectionScreenPreview() {
-    AppTheme {
-        BookSelectionScreen(
-            onBookSelected = { }
-        )
-    }
-}
+
 
 
 

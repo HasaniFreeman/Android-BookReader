@@ -38,7 +38,7 @@ fun TableOfContentsScreen(
     bookId: Int,
     onNavigateBack: () -> Unit,
     onNavigateToReading: (chapterId: Int) -> Unit,
-    tocViewModel: BookReaderViewModel = viewModel(),
+    tocViewModel: BookReaderViewModel,
     //pass immersive callback in your navigation host, this makes nav bar disappear
     onImmersiveModeChange: (Boolean) -> Unit
 ) {
@@ -245,15 +245,4 @@ fun ChapterItem(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun TableOfContentsScreenPreview() {
-    AppTheme {
-        TableOfContentsScreen(
-            bookId = 1,
-            onNavigateBack = { },
-            onNavigateToReading = { },
-            onImmersiveModeChange = {}
-        )
-    }
-}
+
