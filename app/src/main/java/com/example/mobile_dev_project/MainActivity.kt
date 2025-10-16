@@ -11,6 +11,7 @@ import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.mobile_dev_project.ui.navigation.BookReaderNavigation
+import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -55,7 +56,6 @@ class MainActivity : ComponentActivity() {
         windowInsetsController.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 
-        // Fix: Use only WindowInsetsCompat in this listener
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { view, windowInsetsCompat ->
             if (windowInsetsCompat.isVisible(WindowInsetsCompat.Type.navigationBars())
                 || windowInsetsCompat.isVisible(WindowInsetsCompat.Type.statusBars())
@@ -67,6 +67,7 @@ class MainActivity : ComponentActivity() {
             // Required for window insets to propagate
             ViewCompat.onApplyWindowInsets(view, windowInsetsCompat)
         }
+        val viewModel = BookReaderViewModel()
 
         setContent {
             AppTheme(dynamicColor = false) {
@@ -74,7 +75,8 @@ class MainActivity : ComponentActivity() {
                 Surface {
                     BookReaderNavigation(
                         windowSize = windowSize.widthSizeClass,
-                        onImmersiveModeChange = { enabled: Boolean -> setImmersiveModeCompat(enabled) }
+                        onImmersiveModeChange = { enabled: Boolean -> setImmersiveModeCompat(enabled) },
+                        viewModel = viewModel
                     )
                 }
             }
@@ -82,12 +84,3 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun MainActivityPreview() {
-    AppTheme {
-        Surface {
-            BookReaderNavigation(onImmersiveModeChange = {})
-        }
-    }
-}

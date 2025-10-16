@@ -28,7 +28,7 @@ fun HomeScreen(
     onNavigateToDownload: () -> Unit,
     // Navigates to toc screen when a book is clicked
     onBookClick: (Int) -> Unit = {},
-    homeViewModel: BookReaderViewModel = viewModel()
+    viewModel: BookReaderViewModel
 ) {
     Column(
         modifier = Modifier
@@ -66,7 +66,7 @@ fun HomeScreen(
         )
 
         // Book List - using LazyRow for horizontal scrolling as taught in Week 3
-        if (homeViewModel.bookList.isEmpty()) {
+        if (viewModel.bookList.isEmpty()) {
             Text(
                 text = stringResource(id = R.string.no_books_message),
                 style = MaterialTheme.typography.bodyMedium,
@@ -80,10 +80,12 @@ fun HomeScreen(
                     .padding(bottom = dimensionResource(id = R.dimen.padding_large))
                     .testTag("books_list")
             ) {
-                items(homeViewModel.bookList) { book ->
+                items(viewModel.bookList) { book ->
                     BookCard(
                         book = book,
-                        onClick = { onBookClick(book.id)}
+                        onClick = {
+                            onBookClick(book.id)
+                        },
                     )
                 }
             }
@@ -157,13 +159,3 @@ fun BookCard(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun HomeScreenPreview() {
-    AppTheme {
-        HomeScreen(
-            onNavigateToDownload = { },
-            onBookClick = { }
-        )
-    }
-}

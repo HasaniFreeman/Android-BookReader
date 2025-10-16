@@ -31,7 +31,7 @@ import com.example.mobile_dev_project.ui.data_classes.SearchResult
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
-    searchViewModel: BookReaderViewModel = viewModel(),
+    searchViewModel: BookReaderViewModel,
     onNavigateToChapter: (chapterId: Int) -> Unit = {}
 ) {
     // Triggers focus on an specific element
@@ -287,11 +287,4 @@ fun SearchResultItem(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun SearchScreenPreview() {
-    AppTheme {
-        SearchScreen()
-    }
-}
 
