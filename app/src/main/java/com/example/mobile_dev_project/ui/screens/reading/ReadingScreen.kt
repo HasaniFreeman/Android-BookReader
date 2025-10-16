@@ -3,6 +3,8 @@ package com.example.mobile_dev_project.ui.screens.reading
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
@@ -60,6 +62,30 @@ fun ReadingScreen(
     ) { page ->
         val ch = chapters[page]
         LaunchedEffect(page) { vm.updateCurrentChapterIndex(page) }
+        val scrollState = rememberScrollState() // Source: https://developer.android.com/reference/kotlin/androidx/compose/foundation/package-summary#verticalScroll  :contentReference[oaicite:6]{index=6}
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(dimensionResource(id = R.dimen.padding_medium))
+                .verticalScroll(scrollState),
+            horizontalAlignment = Alignment.Start
+        ) {
+            Text(
+                text = ch.title,
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
+            Text(
+                text = vm.getChapterContent(ch.id),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                lineHeight = MaterialTheme.typography.bodyLarge.lineHeight
+            )
+            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
+        }
+// Source (nested scrolling & scroll): https://developer.android.com/develop/ui/compose/touch-input/pointer-input/scroll  :contentReference[oaicite:7]{index=7}
+
     }
 
 
