@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.testTag
 @Composable
 fun DownloadScreen(
     onNavigateBack: () -> Unit,
-    downloadViewModel: BookReaderViewModel = viewModel()
+    downloadViewModel: BookReaderViewModel
 ) {
     // Scaffold with TopAppBar for back navigation - Week 4 Navigation lab
     Scaffold(
@@ -158,12 +158,3 @@ fun DownloadScreen(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun DownloadScreenPreview() {
-    AppTheme {
-        DownloadScreen(
-            onNavigateBack = { }
-        )
-    }
-}
