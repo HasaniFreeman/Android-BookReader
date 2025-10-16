@@ -29,6 +29,9 @@ class MainActivity : ComponentActivity() {
     private var isImmersiveMode: Boolean = false
 
     // MUST be called to update system bar immersive state
+    // Toggles immersive mode (hide/show system bars) using WindowInsetsControllerCompat.
+// Source: https://developer.android.com/develop/ui/views/layout/immersive
+
     fun setImmersiveModeCompat(enabled: Boolean) {
         val windowInsetsController =
             WindowCompat.getInsetsController(window, window.decorView)
