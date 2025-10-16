@@ -21,7 +21,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.AppTheme
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
-import com.example.mobile_dev_project.ui.viewmodel.Book
+import com.example.mobile_dev_project.ui.data_classes.Book
 
 /**
  * Book Selection Screen
