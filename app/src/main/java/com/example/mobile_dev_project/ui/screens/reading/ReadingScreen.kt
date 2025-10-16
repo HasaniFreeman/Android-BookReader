@@ -1,10 +1,13 @@
 package com.example.mobile_dev_project.ui.screens.reading
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,7 +28,7 @@ import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 @Composable
 fun ReadingScreen(
     chapterId: Int,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit ,
     vm: BookReaderViewModel = viewModel()
 ) {
 
@@ -43,6 +46,22 @@ fun ReadingScreen(
     val startIndex = remember(effectiveBookId, chapterId) {
         if (effectiveBookId == null) 0 else vm.getChapterIndexInBook(effectiveBookId, chapterId)
     }
+
+    // -- Horizontal chapter paging --
+    val pagerState = rememberPagerState(
+        initialPage = startIndex,
+        pageCount = { chapters.size }
+    )
+// Source (HorizontalPager): https://developer.android.com/develop/ui/compose/layouts/pager  :contentReference[oaicite:5]{index=5}
+
+    HorizontalPager(
+        state = pagerState,
+        modifier = Modifier.fillMaxSize()
+    ) { page ->
+        val ch = chapters[page]
+        LaunchedEffect(page) { vm.updateCurrentChapterIndex(page) }
+    }
+
 
     Scaffold(
         topBar = {
