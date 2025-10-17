@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.mobile_dev_project.ui.screens.home.HomeScreen
 import com.example.mobile_dev_project.ui.theme.AppTheme
+import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -31,6 +32,9 @@ class HomeScreenTest {
     @Mock
     private lateinit var mockOnBookClick: (Int) -> Unit
 
+    @Mock
+    private lateinit var mockViewModel: BookReaderViewModel
+
     //Set up the content before running each test
     @Before
     fun setUp() {
@@ -39,7 +43,8 @@ class HomeScreenTest {
             AppTheme {
                 HomeScreen(
                     onNavigateToDownload = mockOnNavigateToDownload,
-                    onBookClick = mockOnBookClick
+                    onBookClick = mockOnBookClick,
+                    viewModel = mockViewModel
                 )
             }
         }
