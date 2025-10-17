@@ -45,5 +45,61 @@ class SearchScreenTest {
             }
         }
     }
+    // Initial ui state tests
+    @Test
+    fun searchScreen_topBarTitleIsDisplayed() {
+        composeTestRule.onNodeWithText("Search")
+            .assertExists()
+            .assertIsDisplayed()
+    }
 
+    @Test
+    fun searchScreen_searchIconIsDisplayed() {
+        composeTestRule.onNodeWithContentDescription("Search")
+            .assertExists()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun searchScreen_searchButtonIsDisplayed() {
+        composeTestRule.onNodeWithText("Search")
+            .assertExists()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun searchScreen_initialState_searchButtonIsDisabled() {
+        // When query is empty, button should be disabled
+        `when`(mockViewModel.searchQuery).thenReturn("")
+
+        composeTestRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    searchViewModel = mockViewModel,
+                    onNavigateToChapter = mockOnNavigateToChapter
+                )
+            }
+        }
+
+        composeTestRule.onNode(
+            hasText("Search") and hasClickAction()
+        ).assertIsNotEnabled()
+    }
+
+    @Test
+    fun searchScreen_initialState_clearButtonNotVisible() {
+        `when`(mockViewModel.searchQuery).thenReturn("")
+
+        composeTestRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    searchViewModel = mockViewModel,
+                    onNavigateToChapter = mockOnNavigateToChapter
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Clear search")
+            .assertDoesNotExist()
+    }
 }
