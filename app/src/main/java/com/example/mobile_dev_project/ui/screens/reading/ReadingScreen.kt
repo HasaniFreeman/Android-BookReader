@@ -17,6 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
+// imports to add
+import androidx.compose.ui.platform.testTag
 
 /**
  * Reading Screen - PLACEHOLDER
@@ -71,6 +73,7 @@ fun ReadingScreen(
         topBar = {
             if (!isImmersive) {
                 TopAppBar(
+                    modifier = Modifier.testTag("readingTopBar"),
                     title = {
                         val currentTitle = chapters.getOrNull(pagerState.currentPage)?.title
                             ?: stringResource(id = R.string.reading_title)
@@ -98,9 +101,12 @@ fun ReadingScreen(
                 .pointerInput(isImmersive) {
                     detectTapGestures(onTap = {
                         vm.toggleReadingImmersiveMode()
-                        onImmersiveModeChange(vm.isReadingImmersiveMode)
+
                     })
+
                 }
+                .testTag("readingRoot")
+
         ) {
             if (chapters.isEmpty()) {
                 // Empty state placeholder
