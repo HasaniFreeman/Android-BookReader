@@ -22,6 +22,8 @@ import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.AppTheme
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 import com.example.mobile_dev_project.ui.data_classes.SearchResult
+import androidx.compose.ui.platform.testTag
+
 
 /**
  * Search screen
@@ -73,7 +75,8 @@ fun SearchScreen(
                 label = {
                     Text(
                         text = stringResource(id = R.string.search_title),
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("TopBarTitle")
                     )
                 },
                 placeholder = {
@@ -95,7 +98,8 @@ fun SearchScreen(
                             Icon(
                                 imageVector = Icons.Filled.Clear,
                                 contentDescription = stringResource(id = R.string.clear_search),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("SearchIcon")
                             )
                         }
                     }
@@ -123,7 +127,9 @@ fun SearchScreen(
                     disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                     disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("SearchButton")
             ) {
                 if (searchViewModel.isSearching) {
                     // Reference for Circular Progress Indicator
