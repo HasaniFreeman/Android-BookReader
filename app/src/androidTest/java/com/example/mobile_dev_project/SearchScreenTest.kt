@@ -15,3 +15,35 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.mockito.MockitoAnnotations
 
+@RunWith(AndroidJUnit4::class)
+class SearchScreenTest {
+
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    @Mock
+    private lateinit var mockOnNavigateToChapter: (Int) -> Unit
+
+    @Mock
+    private lateinit var mockViewModel: BookReaderViewModel
+
+    @Before
+    fun setUp() {
+        MockitoAnnotations.openMocks(this)
+
+        // Setup default mock behavior
+        `when`(mockViewModel.searchQuery).thenReturn("")
+        `when`(mockViewModel.searchResults).thenReturn(emptyList())
+        `when`(mockViewModel.isSearching).thenReturn(false)
+
+        composeTestRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    searchViewModel = mockViewModel,
+                    onNavigateToChapter = mockOnNavigateToChapter
+                )
+            }
+        }
+    }
+
+}
