@@ -102,4 +102,122 @@ class SearchScreenTest {
         composeTestRule.onNodeWithContentDescription("Clear search")
             .assertDoesNotExist()
     }
+
+    // Text input functionality
+    @Test
+    fun searchScreen_textInput_showsClearButton() {
+        `when`(mockViewModel.searchQuery).thenReturn("test query")
+
+        composeTestRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    searchViewModel = mockViewModel,
+                    onNavigateToChapter = mockOnNavigateToChapter
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Clear search")
+            .assertExists()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun searchScreen_textInput_enablesSearchButton() {
+        `when`(mockViewModel.searchQuery).thenReturn("valid query")
+        `when`(mockViewModel.isSearching).thenReturn(false)
+
+        composeTestRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    searchViewModel = mockViewModel,
+                    onNavigateToChapter = mockOnNavigateToChapter
+                )
+            }
+        }
+
+        composeTestRule.onNode(
+            hasText("Search") and hasClickAction()
+        ).assertIsEnabled()
+    }
+
+    @Test
+    fun searchScreen_clearButton_clearsSearchQuery() {
+        `when`(mockViewModel.searchQuery).thenReturn("test query")
+
+        composeTestRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    searchViewModel = mockViewModel,
+                    onNavigateToChapter = mockOnNavigateToChapter
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Clear search")
+            .performClick()
+
+        verify(mockViewModel).clearSearch()
+    }
+
+    // Search execution tests
+    @Test
+    fun searchScreen_searchButton_triggersSearch() {
+        `when`(mockViewModel.searchQuery).thenReturn("test query")
+        `when`(mockViewModel.isSearching).thenReturn(false)
+
+        composeTestRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    searchViewModel = mockViewModel,
+                    onNavigateToChapter = mockOnNavigateToChapter
+                )
+            }
+        }
+
+        composeTestRule.onNode(
+            hasText("Search") and hasClickAction()
+        ).performClick()
+
+        verify(mockViewModel).performSearch()
+    }
+
+    @Test
+    fun searchScreen_searchInProgress_showsLoadingIndicator() {
+        `when`(mockViewModel.searchQuery).thenReturn("test")
+        `when`(mockViewModel.isSearching).thenReturn(true)
+
+        composeTestRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    searchViewModel = mockViewModel,
+                    onNavigateToChapter = mockOnNavigateToChapter
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Searching...")
+            .assertExists()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun searchScreen_searchInProgress_disablesSearchButton() {
+        `when`(mockViewModel.searchQuery).thenReturn("test")
+        `when`(mockViewModel.isSearching).thenReturn(true)
+
+        composeTestRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    searchViewModel = mockViewModel,
+                    onNavigateToChapter = mockOnNavigateToChapter
+                )
+            }
+        }
+
+        composeTestRule.onNode(
+            hasText("Searching...") and hasClickAction()
+        ).assertIsNotEnabled()
+    }
+
 }
