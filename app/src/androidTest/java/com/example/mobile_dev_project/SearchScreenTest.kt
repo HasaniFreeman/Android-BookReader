@@ -220,4 +220,50 @@ class SearchScreenTest {
         ).assertIsNotEnabled()
     }
 
+    // Search results display tests
+    @Test
+    fun searchScreen_noResults_displaysEmptyMessage() {
+        `when`(mockViewModel.searchQuery).thenReturn("nonexistent query")
+        `when`(mockViewModel.searchResults).thenReturn(emptyList())
+        `when`(mockViewModel.isSearching).thenReturn(false)
+
+        composeTestRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    searchViewModel = mockViewModel,
+                    onNavigateToChapter = mockOnNavigateToChapter
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("No results found")
+            .assertExists()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun searchScreen_whitespaceQuery_disablesSearchButton() {
+        `when`(mockViewModel.searchQuery).thenReturn("   ")
+        `when`(mockViewModel.isSearching).thenReturn(false)
+
+        composeTestRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    searchViewModel = mockViewModel,
+                    onNavigateToChapter = mockOnNavigateToChapter
+                )
+            }
+        }
+
+        composeTestRule.onNode(
+            hasText("Search") and hasClickAction()
+        ).assertIsNotEnabled()
+    }
+
+    @Test
+    fun searchScreen_allMainComponentsExist() {
+        composeTestRule.onNodeWithText("Search").assertExists()
+        composeTestRule.onNodeWithContentDescription("Search").assertExists()
+        composeTestRule.onNode(hasText("Search") and hasClickAction()).assertExists()
+    }
 }
