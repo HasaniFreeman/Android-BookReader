@@ -4,25 +4,82 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import com.example.mobile_dev_project.ui.theme.AppTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import com.example.mobile_dev_project.ui.navigation.BookReaderNavigation
+import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsControllerCompat
+
+/**
+ * Calculate screensize for adaptive navigation
+ * Edge to Edge display
+ *
+ * Source: Week 4 navigation labs as well as material3 window size classs
+ */
 class MainActivity : ComponentActivity() {
+
+    // Track immersive mode with a property and expose toggle
+    private var isImmersiveMode: Boolean = false
+
+    // MUST be called to update system bar immersive state
+    // Toggles immersive mode (hide/show system bars) using WindowInsetsControllerCompat.
+    // Source: https://developer.android.com/develop/ui/views/layout/immersive
+
+    fun setImmersiveModeCompat(enabled: Boolean) {
+        val windowInsetsController =
+            WindowCompat.getInsetsController(window, window.decorView)
+        isImmersiveMode = enabled
+
+        if (enabled) {
+            windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
+            windowInsetsController.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        } else {
+            windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
+            windowInsetsController.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val windowInsetsController =
+            WindowCompat.getInsetsController(window, window.decorView)
+        windowInsetsController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+
+        ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { view, windowInsetsCompat ->
+            if (windowInsetsCompat.isVisible(WindowInsetsCompat.Type.navigationBars())
+                || windowInsetsCompat.isVisible(WindowInsetsCompat.Type.statusBars())
+            ) {
+                isImmersiveMode = false
+            } else {
+                isImmersiveMode = true
+            }
+            // Required for window insets to propagate
+            ViewCompat.onApplyWindowInsets(view, windowInsetsCompat)
+        }
+        val viewModel = BookReaderViewModel()
+
         setContent {
-            MobileDevProjectTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+            AppTheme(dynamicColor = false) {
+                val windowSize = calculateWindowSizeClass(this)
+                Surface {
+                    BookReaderNavigation(
+                        windowSize = windowSize.widthSizeClass,
+                        onImmersiveModeChange = { enabled: Boolean -> setImmersiveModeCompat(enabled) },
+                        viewModel = viewModel
                     )
                 }
             }
@@ -30,18 +87,3 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MobileDevProjectTheme {
-        Greeting("Android")
-    }
-}

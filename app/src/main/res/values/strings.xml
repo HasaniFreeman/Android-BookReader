@@ -1,3 +1,51 @@
 <resources>
-    <string name="app_name">Mobile-Dev-Project</string>
+    <string name="app_name">Book Reading App</string>
+
+    <!-- Home Screen Strings -->
+    <string name="app_logo_description">Book Reading App Logo</string>
+    <string name="app_description">Welcome to your personal book reading app with Text-to-Speech functionality. Download and read books from Project Gutenberg and other sources.</string>
+    <string name="my_bookshelf">My Bookshelf</string>
+    <string name="no_books_message">No books in your library yet. Add your first book!</string>
+    <string name="add_new_book">Add New Book</string>
+    <string name="last_accessed">Last read: %1$s</string>
+
+    <!-- Download Screen Strings -->
+    <string name="download_screen_title">Download Book</string>
+    <string name="navigate_back">Navigate Back</string>
+    <string name="download_instructions">Enter the URL of an HTML-formatted book to download it to your library:</string>
+    <string name="url_input_label">Book URL</string>
+    <string name="url_input_placeholder">Enter book URL here!</string>
+    <string name="download_button">Download Book</string>
+    <string name="download_help_text">Supported formats: HTML books from Project Gutenberg and similar sources</string>
+
+    <!-- Navigation Strings -->
+    <string name="home_tab">Home</string>
+    <string name="download_tab">Download</string>
+
+    <!-- Table of Contents String -->
+    <string name="table_of_contents_title"> Table of Contents </string>
+    <string name="toc_tab"> Contents </string>
+    <string name="no_chapters_message"> No chapters available for this book </string>
+    <string name="chapter_prefix"> Chapter %1%d </string>
+    <string name="tap_to_read"> Tap to read </string>
+
+    <!-- Search Screen Strings -->
+    <string name="search_title"> Search </string>
+    <string name="search_tab"> Search </string>
+    <string name="search_placeholder"> Search within book</string>
+    <string name="search_button"> Search </string>
+    <string name="clear_search"> Clear search </string>
+    <string name="no_results"> No results found </string>
+    <string name="search_results"> %1%d result(s) found </string>
+    <string name="searching"> Searching </string>
+
+    <!-- Reading Screen Strings for Hasani  -->
+    <string name="reading_title"> Reading </string>
+
+    <!-- Immersive Mode -->
+    <string name="immersive_mode_hint"> Tap to toggle full screen </string>
+
+    <!-- General Strings -->
+    <string name="loading"> Loading </string>
+    <string name="error"> Error </string>
 </resources>
