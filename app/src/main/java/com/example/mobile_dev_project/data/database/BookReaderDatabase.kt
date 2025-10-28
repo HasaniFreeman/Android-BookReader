@@ -38,7 +38,7 @@ abstract class BookReaderDatabase : RoomDatabase() {
                     instance = Room.databaseBuilder(
                         context.applicationContext,      // use app context - prevents memory leaks
                         BookReaderDatabase::class.java,  // database class (this class)
-                        "BookReaderDatabase"           // database file name
+                        "book_reader_db"           // database file name
                     )
                         //this allows the DB to be recreated/destroyed automatically ONLY if schema changes and no migrations are made
                         //we gotta remove this for production because it can delete all data which is fine in dev but not prod
