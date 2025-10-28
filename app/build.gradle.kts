@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -17,6 +18,11 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    ksp {
+        arg("room.schemaLocation", "$projectDir/schemas")
+        arg("room.expandProjection", "true")
+    }
+
 
     buildTypes {
         release {
@@ -46,7 +52,10 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.test.manifest)
-
+    // Room
+    implementation("androidx.room:room-runtime:2.8.3")
+    implementation("androidx.room:room-ktx:2.8.3")
+    ksp("androidx.room:room-compiler:2.8.3")
     // Mockito for mocking
     androidTestImplementation("org.mockito:mockito-android:5.5.0")
     androidTestImplementation("org.mockito.kotlin:mockito-kotlin:5.0.0")
