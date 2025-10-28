@@ -50,7 +50,8 @@ dependencies {
     // Mockito for mocking
     androidTestImplementation("org.mockito:mockito-android:5.5.0")
     androidTestImplementation("org.mockito.kotlin:mockito-kotlin:5.0.0")
-
+    implementation("androidx.room:room-runtime:2.8.3")
+    implementation("androidx.room:room-ktx:2.8.3")
     implementation("androidx.compose.ui:ui-text-google-fonts:1.6.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
     implementation("androidx.navigation:navigation-compose:2.7.4")
