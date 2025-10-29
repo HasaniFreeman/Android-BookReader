@@ -1,12 +1,13 @@
 package com.example.mobile_dev_project.data.repository
 
+import com.example.mobile_dev_project.data.dao.BookDao
 import com.example.mobile_dev_project.data.dao.ReadingProgressDao
 import com.example.mobile_dev_project.data.entities.ReadingProgress
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
 
 //repo for reading progress
-class ReadingProgressRepository(
-    //inject reading progress dao
+class ReadingProgressRepository @Inject constructor(
     private val readingProgressDao: ReadingProgressDao
 ) {
 

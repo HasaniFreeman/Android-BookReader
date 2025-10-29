@@ -3,10 +3,9 @@ package com.example.mobile_dev_project.data.repository
 import com.example.mobile_dev_project.data.dao.ChapterDao
 import com.example.mobile_dev_project.data.entities.Chapter
 import kotlinx.coroutines.flow.Flow
-
+import javax.inject.Inject
 //repo for chapter
-class ChapterRepository(
-    //injected dao instance
+class ChapterRepository @Inject constructor(
     private val chapterDao: ChapterDao
 ) {
 

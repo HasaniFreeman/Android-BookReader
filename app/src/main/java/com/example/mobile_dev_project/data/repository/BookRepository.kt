@@ -3,10 +3,10 @@ package com.example.mobile_dev_project.data.repository
 import com.example.mobile_dev_project.data.dao.BookDao
 import com.example.mobile_dev_project.data.entities.Book
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
 
 //repository for book, adds a layer between vm and db
-class BookRepository(
-    //bookdao is injected
+class BookRepository @Inject constructor(
     private val bookDao: BookDao
 ) {
 
