@@ -65,4 +65,6 @@ object DatabaseModule {
     fun provideReadingProgressRepository(readingProgressDao: ReadingProgressDao): ReadingProgressRepository {
         return ReadingProgressRepository(readingProgressDao)
     }
+
+    
 }
