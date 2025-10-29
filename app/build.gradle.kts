@@ -48,7 +48,7 @@ android {
 
 dependencies {
     //okHTTP
-    implementation("com.squareup.okhttp3:okhttp")
+    implementation(libs.okhttp.v4110)
     // Hilt
     implementation("com.google.dagger:hilt-android:2.52")
     ksp("com.google.dagger:hilt-android-compiler:2.54")

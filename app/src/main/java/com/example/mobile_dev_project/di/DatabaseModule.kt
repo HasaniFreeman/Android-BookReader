@@ -66,5 +66,5 @@ object DatabaseModule {
         return ReadingProgressRepository(readingProgressDao)
     }
 
-    
+
 }
