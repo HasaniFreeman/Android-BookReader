@@ -17,6 +17,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Calculate screensize for adaptive navigation
@@ -24,6 +25,7 @@ import androidx.core.view.WindowInsetsControllerCompat
  *
  * Source: Week 4 navigation labs as well as material3 window size classs
  */
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     // Track immersive mode with a property and expose toggle
@@ -70,7 +72,6 @@ class MainActivity : ComponentActivity() {
             // Required for window insets to propagate
             ViewCompat.onApplyWindowInsets(view, windowInsetsCompat)
         }
-        val viewModel = BookReaderViewModel()
 
         setContent {
             AppTheme(dynamicColor = false) {
@@ -79,7 +80,6 @@ class MainActivity : ComponentActivity() {
                     BookReaderNavigation(
                         windowSize = windowSize.widthSizeClass,
                         onImmersiveModeChange = { enabled: Boolean -> setImmersiveModeCompat(enabled) },
-                        viewModel = viewModel
                     )
                 }
             }

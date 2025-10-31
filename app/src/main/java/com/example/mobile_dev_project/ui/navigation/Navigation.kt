@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -52,8 +53,8 @@ fun BookReaderNavigation(
     windowSize: WindowWidthSizeClass = WindowWidthSizeClass.Compact,
     navController: NavHostController = rememberNavController(),
     onImmersiveModeChange: (Boolean) -> Unit = {},
-    viewModel: BookReaderViewModel
 ) {
+    val viewModel: BookReaderViewModel = hiltViewModel()
     // Get current route for navigation highlighting
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route ?: BookReaderScreens.Home.route
@@ -236,10 +237,10 @@ private fun BookReaderNavHost(
         // Download Screen
         composable(route = BookReaderScreens.Download.route) {
             DownloadScreen(
+                viewModel = viewModel,
                 onNavigateBack = {
                     navController.popBackStack()
-                },
-                downloadViewModel = viewModel
+                }
             )
         }
 
