@@ -50,9 +50,9 @@ dependencies {
     //okHTTP
     implementation(libs.okhttp.v4110)
     // Hilt
-    implementation("com.google.dagger:hilt-android:2.52")
+    implementation("com.google.dagger:hilt-android:2.54")
     ksp("com.google.dagger:hilt-android-compiler:2.54")
-    implementation("androidx.hilt:hilt-navigationcompose:1.3.0")
+    implementation("androidx.hilt:hilt-navigation-compose:1.3.0-alpha02")
     // Instrumentation Testing dependencies
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
