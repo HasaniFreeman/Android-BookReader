@@ -7,12 +7,14 @@ import com.example.mobile_dev_project.data.dao.ChapterDao
 import com.example.mobile_dev_project.data.dao.ReadingProgressDao
 import com.example.mobile_dev_project.data.repository.BookRepository
 import com.example.mobile_dev_project.data.repository.ChapterRepository
+import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.data.repository.ReadingProgressRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
 import javax.inject.Singleton
 
 @Module
@@ -65,4 +67,23 @@ object DatabaseModule {
     fun provideReadingProgressRepository(readingProgressDao: ReadingProgressDao): ReadingProgressRepository {
         return ReadingProgressRepository(readingProgressDao)
     }
+
+    // provide OkHttpClient for network operations
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(): OkHttpClient {
+        return OkHttpClient.Builder()
+            .build()
+    } // not sure if this will be needed but incase
+
+    // provide FileRepository for file operations
+    @Provides
+    @Singleton
+    fun provideFileRepository(
+        @ApplicationContext context: Context
+    ): FileRepository {
+        return FileRepository(context)
+    }
+
+
 }

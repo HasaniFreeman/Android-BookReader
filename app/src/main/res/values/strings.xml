@@ -18,6 +18,21 @@
     <string name="download_button">Download Book</string>
     <string name="download_help_text">Supported formats: HTML books from Project Gutenberg and similar sources</string>
 
+    <!-- Book Download URLs -->
+    <string-array name="book_urls">
+        <!-- Book 1: Pride and Prejudice by Jane Austen -->
+        <item>https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip</item>
+
+        <!-- Book 2: Alice's Adventures in Wonderland by Lewis Carroll (with images) -->
+        <item>https://www.gutenberg.org/cache/epub/11/pg11-h.zip</item>
+
+        <!-- Book 3: The Great Gatsby by F. Scott Fitzgerald -->
+        <item>https://www.gutenberg.org/cache/epub/64317/pg64317-h.zip</item>
+
+        <!-- Book 4: Carlton's test URL -->
+        <item>https://gutenberg.org/cache/epub/46232/pg46232-h.zip</item>
+    </string-array>
+
     <!-- Navigation Strings -->
     <string name="home_tab">Home</string>
     <string name="download_tab">Download</string>

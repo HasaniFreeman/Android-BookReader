@@ -1,0 +1,127 @@
+package com.example.mobile_dev_project.data.repository
+
+import android.content.Context
+import android.os.Environment
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
+
+/**
+ * Repository for handling file system operations for books.
+ * Manages folder creation and ZIP file downloads.
+ *
+ * Follows Mr. Carlton's FileRepository pattern from Week-11 example code.
+ */
+class FileRepository(private val context: Context) { // this is how teacher does it, will see if he wants di
+
+    /**
+     * Create a file in a specified directory within app-specific storage.
+     * Creates the directory if it doesn't exist.
+     *
+     * @param directoryName Name of the directory (e.g., "books")
+     * @param fileName Name of the file (e.g., "pride_and_prejudice.zip")
+     * @return File object pointing to the created/existing file
+     */
+    fun createFile(directoryName: String, fileName: String): File {
+        val folder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName) // this is how the teacher does it, will confirm with him in person
+        if (!folder.exists()) folder.mkdirs()
+        return File(folder, fileName)
+    }
+
+    /**
+     * List all files in a directory.
+     *
+     * @param directoryName Name of the directory to list
+     * @return List of file names in the directory, or empty list if directory doesn't exist
+     */
+    fun listDirectoryContents(directoryName: String): List<String> {
+        val folder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
+        return folder.listFiles()?.map { it.name } ?: emptyList()
+    }
+
+    /**
+     * Download a file from a URL and save it to the specified File location.
+     * Uses OkHttp for network request.
+     *
+     * @param url The URL to download from
+     * @param file The destination File where the download will be saved
+     * @return true if download succeeded, false if failed
+     */
+    fun downloadFile(url: String, file: File): Boolean {
+        return try {
+            val client = OkHttpClient()
+            val request = Request.Builder().url(url).build()
+            val response = client.newCall(request).execute()
+
+            if (!response.isSuccessful || response.body == null) return false
+
+            response.body!!.byteStream().use { inputStream ->
+                FileOutputStream(file).use { outputStream ->
+                    copyStream(inputStream, outputStream)
+                }
+            }
+            true
+        } catch (e: IOException) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    /**
+     * Helper function to copy data from InputStream to FileOutputStream.
+     *
+     * @param input Source input stream
+     * @param output Destination output stream
+     */
+    private fun copyStream(input: InputStream, output: FileOutputStream) {
+        val buffer = ByteArray(1024)
+        var length: Int
+        while (input.read(buffer).also { length = it } > 0) {
+            output.write(buffer, 0, length)
+        }
+    }
+
+    /**
+     * Delete all files in a directory.
+     *
+     * @param directoryName Name of the directory to clear
+     */
+    fun deleteDirectoryContents(directoryName: String) {
+        val folder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
+        folder.listFiles()?.forEach { it.delete() }
+    }
+
+    /**
+     * Create a dedicated folder for a book within the "books" directory.
+     * Each book gets its own subfolder to keep files organized.
+     *
+     * @param bookName Name of the book (will be sanitized for folder name)
+     * @return File object pointing to the book's folder
+     */
+    fun createBookFolder(bookName: String): File {
+        val sanitizedName = bookName
+            .lowercase()
+            .replace(Regex("[^a-z0-9_]"), "_")
+            .replace(Regex("_+"), "_")
+            .trim('_')
+
+        val bookFolder = File(File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "books"), sanitizedName)
+        if (!bookFolder.exists()) bookFolder.mkdirs()
+        return bookFolder
+    }
+
+    /**
+     * Check if a book ZIP file already exists.
+     *
+     * @param bookName Name of the book
+     * @return true if the ZIP file exists and has content, false otherwise
+     */
+    fun isBookDownloaded(bookName: String): Boolean {
+        val bookFolder = createBookFolder(bookName)
+        val zipFile = File(bookFolder, "${bookName.replace(" ", "_")}.zip")
+        return zipFile.exists() && zipFile.length() > 0
+    }
+}
