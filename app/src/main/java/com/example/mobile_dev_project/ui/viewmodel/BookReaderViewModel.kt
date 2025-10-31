@@ -9,7 +9,6 @@ import com.example.mobile_dev_project.ui.data_classes.Book
 import com.example.mobile_dev_project.ui.data_classes.Chapter
 import com.example.mobile_dev_project.ui.data_classes.SearchResult
 
-
 open class BookReaderViewModel : ViewModel() {
     // For Home Screen (books list)
     var bookList by mutableStateOf<List<Book>>(emptyList())
