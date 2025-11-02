@@ -41,4 +41,35 @@ class BookParsingRepository @Inject constructor(
         val title: String,
         val htmlFilePath: String
     )
+
+    /**
+     * Main Entry point of the repository, parses an extracted book folder
+     *
+     * @param extractedFolderPath Path to our extracted book folder
+     * @param bookFolderPath Path where our processed chapters should be saved
+     * @return ParsedBook with all the extraction information, null if the parsing fails
+     */
+    // We specify that this function is suspended, used by Kotlin Coroutines, this allows us to run this function asynchronously without blocking the thread
+    // withContext switches the context by suspending the current dispatcher and switching to Dispatchers.IO
+    // We do this because this function waits for the result of an external source hence I/O
+    // This makes sure the main thread is still free
+    // Reference: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/with-context.html
+    suspend fun parseBook(extractedFolderPath: String, bookFolderPath: String): ParsedBook? = withContext(Dispatchers.IO) {
+        try {
+            // Android logging utility, used for debugging to Logcat
+            // We use this with the constant TAG defined earlier to know what operations are happening
+            Log.d(TAG, "Starting to parse book from: $extractedFolderPath")
+
+            // Creates a File object that represents the directory path given to the function
+            val extractedFolder = File(extractedFolderPath)
+
+
+            // Checks if the file object exists or is a directory if not exits the context with null and logs an error
+            if (!extractedFolder.exists() || !extractedFolderPath.isDirectory) {
+                Log.e(TAG, "Extracted folder does not exist: $extractedFolderPath")
+                return@withContext null
+            }
+        }
+    }
+
 }
