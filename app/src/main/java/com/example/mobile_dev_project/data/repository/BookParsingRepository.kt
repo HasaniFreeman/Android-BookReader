@@ -33,4 +33,12 @@ class BookParsingRepository @Inject constructor(
         val coverImagePath: String?
     )
 
+    /**
+     * Data class that holds our parsed chapter information
+     */
+    data class parsedChapter(
+        val chapterNumber: Int,
+        val title: String,
+        val htmlFilePath: String
+    )
 }
