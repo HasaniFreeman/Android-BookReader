@@ -17,5 +17,20 @@ import javax.inject.Inject
 class BookParsingRepository @Inject constructor(
     private val context: Context
 ) {
+    // Companion Object, used to created a class-level string constant
+    // Contains the name of the class, in this case BookParsingRepository
+    companion object {
+        private const val TAG = "BookParsingRepository"
+    }
+
+    /**
+     * Data class that holds our parsed book information
+     */
+    data class ParsedBook(
+        val title: String,
+        val author: String,
+        val chapters: List<ParsedChapter>,
+        val coverImagePath: String?
+    )
 
 }
