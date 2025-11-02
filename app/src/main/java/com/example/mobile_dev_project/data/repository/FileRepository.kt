@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Environment
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import com.example.mobile_dev_project.data.util.UnzipUtils
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -123,5 +124,79 @@ class FileRepository(private val context: Context) { // this is how teacher does
         val bookFolder = createBookFolder(bookName)
         val zipFile = File(bookFolder, "${bookName.replace(" ", "_")}.zip")
         return zipFile.exists() && zipFile.length() > 0
+    }
+
+    /**
+     * TEST FUNCTION: Unzip a downloaded ZIP file to a destination folder.
+     * Use this to test the UnzipUtils functionality.
+     *
+     * @param zipFile The ZIP file to extract
+     * @param destinationFolderName Name of the folder to extract to (inside the book's folder)
+     * @return true if unzip succeeded, false if failed
+     */
+    fun unzipBook(zipFile: File, destinationFolderName: String): Boolean {
+        return try {
+            // Get the book's folder (parent of zipFile)
+            val bookFolder = zipFile.parentFile
+            if (bookFolder == null || !zipFile.exists()) {
+                return false
+            }
+
+            // Create destination folder inside the book's folder
+            val destFolder = File(bookFolder, destinationFolderName)
+            val destPath = destFolder.absolutePath
+
+            // Call UnzipUtils to extract
+            UnzipUtils.unzip(zipFile, destPath)
+
+            // Return true if destination folder exists and has files
+            destFolder.exists() && destFolder.listFiles()?.isNotEmpty() == true
+        } catch (e: IOException) {
+            e.printStackTrace()
+            false
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    /**
+     * VERIFICATION FUNCTION: Recursively list all files in a directory.
+     * Use this to verify extracted files.
+     *
+     * @param directory The directory to list files from
+     * @return List of all file paths (relative to the directory)
+     */
+    fun listAllFilesRecursively(directory: File): List<String> {
+        val fileList = mutableListOf<String>()
+        
+        fun traverseDir(dir: File, basePath: String = "") {
+            val files = dir.listFiles() ?: return
+            for (file in files) {
+                val relativePath = if (basePath.isEmpty()) file.name else "$basePath/${file.name}"
+                if (file.isDirectory) {
+                    traverseDir(file, relativePath)
+                } else {
+                    fileList.add(relativePath)
+                }
+            }
+        }
+        
+        traverseDir(directory)
+        return fileList
+    }
+
+    /**
+     * Get the extracted folder path for a book.
+     * Use this to access the extracted files location.
+     *
+     * @param bookName Name of the book
+     * @param extractedFolderName Name of the extracted folder (default: "extracted")
+     * @return File object pointing to the extracted folder, or null if it doesn't exist
+     */
+    fun getExtractedFolder(bookName: String, extractedFolderName: String = "extracted"): File? {
+        val bookFolder = createBookFolder(bookName)
+        val extractedFolder = File(bookFolder, extractedFolderName)
+        return if (extractedFolder.exists()) extractedFolder else null
     }
 }
