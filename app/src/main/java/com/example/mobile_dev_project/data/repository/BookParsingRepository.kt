@@ -138,4 +138,50 @@ class BookParsingRepository @Inject constructor(
     }
 
 
+    /**
+     * Helper method, extracts a book title from the HTML document
+     * Tried to make this method look for multiple things to try and find a title
+     */
+    private fun extractTitle(doc: Document): String {
+        // Firstly look for a <title> tag
+        val titleTag = doc.select("title").first()?.text()
+
+        // If it's not null
+        if (!titleTag.isNullOrBlank()) {
+
+
+            // Cleans up the title, if our book contains Project Gutenberk eBook of
+            // Use of regex symbols
+            // Reference: https://stackoverflow.com/questions/32788353/regex-with-all-special-symbols
+            val cleanedTitle = titleTag
+                .replace(Regex("The Project Gutenberg eBook of ", RegexOption.IGNORE_CASE), "")
+                .replace(Regex(", by.*", RegexOption.IGNORE_CASE), "")
+                .trim()
+
+
+            if (cleanedTitle.isNotBlank()) {
+                return cleanedTitle
+            }
+
+        }
+
+        // Secondly, looks for an <h1> tag
+        val h1Title = doc.select("h1").first()?.text()
+        if (!h1Title.isNullOrBlank()) {
+            return h1Title.trim()
+        }
+
+        // Thirdly look for a meta tag
+        val metaTitle = doc.select("meta[name=title]").attr("content")
+        if (metaTitle.isNotBlank()) {
+            return metaTitle.trim()
+        }
+
+        // Default fallback if all 3 do not find something
+        return "Unknown title"
+
+    }
+
+
+
 }
