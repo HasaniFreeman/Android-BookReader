@@ -84,7 +84,32 @@ class BookParsingRepository @Inject constructor(
             Log.d(TAG, "Found main HTML file: ${mainHtmlFile.name}")
 
             // If HTML file is found start parsing the document using jsoup
+            val doc = Jsoup.parse(mainHtmlFile, "UTF-8")
 
+            // Extracts the book metadata
+            val title = extractTitle(doc)
+            val author = extractAuthor(doc)
+
+            Log.d(TAG, "Extracted metadata: Title: $title, Author: $author")
+
+            // Finds and copy the cover image if any
+            val coverImagePath = findAndCopyCoverImage(extractedFolder, bookFolderPath)
+
+            // Extracts the chapters
+            val chapters = extractChapters(doc, bookFolderPath)
+
+            Log.d(TAG, "Succesfully parsed ${chapters.size} chapterts")
+
+            // Create a Parsed Book Object if the book was succesfully parsed
+            ParsedBook(
+                title = title,
+                author = author,
+                chapters = chapters,
+                coverImagePath = coverImagePath
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Error parsing book ${e.message}", e)
+            null
         }
     }
 
