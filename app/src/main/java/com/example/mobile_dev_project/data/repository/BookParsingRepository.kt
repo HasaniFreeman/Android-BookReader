@@ -58,6 +58,7 @@ class BookParsingRepository @Inject constructor(
         try {
             // Android logging utility, used for debugging to Logcat
             // We use this with the constant TAG defined earlier to know what operations are happening
+            // Debugging using log reference: https://stackoverflow.com/questions/44158802/log-e-with-kotlin
             Log.d(TAG, "Starting to parse book from: $extractedFolderPath")
 
             // Creates a File object that represents the directory path given to the function
@@ -69,6 +70,21 @@ class BookParsingRepository @Inject constructor(
                 Log.e(TAG, "Extracted folder does not exist: $extractedFolderPath")
                 return@withContext null
             }
+
+            // Finds the main HTML file of the book
+            // Depemnding on where you download from it's either index.html or pg*.html
+            val mainHtmlFile = findMainHtmlFile(extractedFolder)
+
+            // If mainHtmlFile is null, logs an error, exits the context
+            if (mainHtmlFile == null) {
+                Log.e(TAG, "Could not find main HTML file in : $extractedFolderPath")
+                return@withContext null
+            }
+
+            Log.d(TAG, "Found main HTML file: ${mainHtmlFile.name}")
+
+            // If HTML file is found start parsing the document using jsoup
+
         }
     }
 
