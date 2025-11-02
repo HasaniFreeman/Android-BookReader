@@ -182,6 +182,31 @@ class BookParsingRepository @Inject constructor(
 
     }
 
+    /**
+     * Helper method to extract the author name from the HTML document
+     * Multiple ways to try and find the author
+     */
+    private fun extractAuthor(doc: Document): String {
+        // Firstly looks for the meta author tag
+        val metaAuthor = doc.select("meta[name=author]").attr("content")
+        if (metaAuthor.isNotBlank()) {
+            return metaAuthor
+        }
+
+        // Secondly, looks for [Author Name] pattern in h1/or h2 usually
+        val titleText = doc.select("title").first()?.text() ?: ""
+        val byMatch = Regex("by\\s+([^,\\n]+)", RegexOption.IGNORE_CASE).find(titleText)
+        if (byMatch != null) {
+            return byMatch.groupValues[1].trim()
+        }
+
+        // If both don't find soething returns a default fallback
+        return "Unknown Author"
+    }
+
+    /**
+     *
+     */
 
 
 }
