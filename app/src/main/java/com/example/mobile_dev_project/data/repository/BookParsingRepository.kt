@@ -113,4 +113,29 @@ class BookParsingRepository @Inject constructor(
         }
     }
 
+
+    /**
+     * Helper method to find the main HTML file from the extracted folder
+     * Looks for either index.html or pg*.html patterns
+     */
+    private fun findMainHtmlFile(folder: File): File? {
+        // Tries to find index.html first
+        val indexFile = File(folder, "index.html")
+        if (indexFile.exists()) {
+            return indexFile
+        }
+
+        // If it doesn't exist and the if statement isn't entered
+        // Usually project gutenberg files that contains the data is in a .html file or .htm with a pg pattern
+        val htmlFiles = folder.listFiles { file ->
+            file.extension.equals("html", ignoreCase = true) || file.extension.equals("htm", ignoreCase = true)
+        }
+
+
+        // Returns the first HTML file found, prioritizes if it starts with pg*-.h.html
+        return htmlFiles?.firstOrNull { it.name.matches(Regex("pg\\d+-h\\.html")) }
+            ?: htmlFiles?.firstOrNull()
+    }
+
+
 }
