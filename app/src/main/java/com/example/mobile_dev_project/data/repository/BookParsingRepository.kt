@@ -380,5 +380,72 @@ class BookParsingRepository @Inject constructor(
     }
 
 
+    /**
+     * Helper method to find and copy the cover image from our extracted folder to the book folder
+     * Returns the path to the copied cover image, null if it isn't found
+     */
+    private fun findAndCopyCoverImage(extractedFolder: File, bookFolderPath: String): String? {
+        try {
+            // Common cover page names, at the moment the unzipping was not done so I'm assumign certain values
+            val coverPatterns = listOf(
+                "cover.jpg", "cover.jpeg", "cover.png",
+                "cover-image.jpg", "cover-image.jpeg", "cover-image.png",
+                "cover-thumb.jpg", "cover-medium.jpg"
+            )
 
+            // Searches in the extracted folder and its subfolders
+            val imageFolders = listOf(extractedFolder, File(extractedFolder, "images"))
+
+            // For loop goes through them
+            for (folder in imageFolders) {
+                // Checks if it exists if it doesn't just continue
+                if (!folder.exists()) {
+                    continue
+                }
+
+                // Goes through our common cover image patterns
+                for (pattern in coverPatterns) {
+                    // Gets the file
+                    val imageFile = File(folder, pattern)
+
+                    // If it exists copies the image to the book folder
+                    if (imageFile.exists()) {
+                        val destFile = File(bookFolderPath, "cover.${imageFile.extension}")
+                        imageFile.copyTo(destFile, overwrite = true)
+
+                        Log.d(TAG, "Found and copied the cover image: ${imageFile.name}")
+                        return destFile.absolutePath
+                    }
+                }
+            }
+
+            // If not standard copies just look for any .jog, .jpeg or ,png files in the images folder
+            val imagesFolder = File(extractedFolder, "images")
+
+
+            // If it exists go through goes in the folder for each file find the first one with the below extensions
+            if (imagesFolder.exists()) {
+                val firstImage = imagesFolder.listFiles { file ->
+                    file.extension.lowercase() in listOf("jpg", "jpeg", "png")
+                }?.firstOrNull()
+
+                // If it's not null copies it to our directory
+                if (firstImage != null) {
+                    val destFile = File(bookFolderPath, "cover.${firstImage.extension}")
+                    firstImage.copyTo(destFile, overwrite = true)
+
+
+                    Log.d(TAG, "Using first image found as cover: ${firstImage.name}")
+                    return destFile.absolutePath
+                }
+            }
+
+            // If none of the above work that means no cover image was found
+            Log.w(TAG, "No cover image found in: ${extractedFolder.absolutePath}")
+            return null
+        } catch (e: Exception) {
+            Log.e(TAG, "Error finding/copying cover image: ${e.message}")
+            return null
+        }
+    }
 }
