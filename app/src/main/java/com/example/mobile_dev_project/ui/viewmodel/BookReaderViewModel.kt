@@ -7,8 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.repository.FileRepository
-import com.example.mobile_dev_project.ui.data_classes.Book
-import com.example.mobile_dev_project.ui.data_classes.Chapter
+import com.example.mobile_dev_project.data.entities.Book
+import com.example.mobile_dev_project.data.entities.Chapter
 import com.example.mobile_dev_project.ui.data_classes.SearchResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -17,13 +17,19 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 import com.example.mobile_dev_project.data.entities.ReadingProgress
+import com.example.mobile_dev_project.data.repository.BookParsingRepository
+import com.example.mobile_dev_project.data.repository.BookRepository
+import com.example.mobile_dev_project.data.repository.ChapterRepository
 import kotlinx.coroutines.flow.firstOrNull
 import java.time.Instant
 
 
 @HiltViewModel
 class BookReaderViewModel @Inject constructor(
-    private val fileRepository: FileRepository
+    private val fileRepository: FileRepository,
+    private val bookParsingRepository: BookParsingRepository,
+    private val bookRepository: BookRepository,
+    private val chapterRepository: ChapterRepository
 ) : ViewModel() {
 
     // For Home Screen (books list)
@@ -54,278 +60,271 @@ class BookReaderViewModel @Inject constructor(
 
     init {
         // Load sample books for milestone 1
-        bookList = listOf(
-            Book(1, "Pride and Prejudice", "Jane Austen", R.drawable.default_book, "2025-10-01"),
-            Book(
-                2,
-                "The Great Gatsby",
-                "F. Scott Fitzgerald",
-                R.drawable.default_book,
-                "2025-09-28"
-            ),
-            Book(3, "To Kill a Mockingbird", "Harper Lee", R.drawable.default_book, "2025-09-25")
-        )
+//        bookList = listOf(
+//            Book(1, "Pride and Prejudice", "Jane Austen", R.drawable.default_book, "2025-10-01"),
+//            Book(
+//                2,
+//                "The Great Gatsby",
+//                "F. Scott Fitzgerald",
+//                R.drawable.default_book,
+//                "2025-09-28"
+//            ),
+//            Book(3, "To Kill a Mockingbird", "Harper Lee", R.drawable.default_book, "2025-09-25")
+//        )
+//
+//        fun lipsum(n: Int) = List(n) {
+//            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. " +
+//                    "Praesent volutpat, sapien in interdum sagittis, justo quam feugiat risus, " +
+//                    "ac feugiat augue erat id augue. Suspendisse potenti.\n"
+//        }.joinToString("\n")
+//
+//        // Sample Chapters for milestone 1
+//        chaptersList = listOf(
+//            // Pride and Prejudice chapters
+//            Chapter(1, 1, 1, "Chapter 1: Price and Prejudice 1", content = lipsum(20)),
+//            Chapter(2, 1, 2, "Chapter 2: Price and Prejudice 2", content = lipsum(18)),
+//            Chapter(3, 1, 3, "Chapter 3: Price and Prejudice 3", content = lipsum(24)),
+//            Chapter(4, 1, 4, "Chapter 4: Price and Prejudice 4", content = lipsum(16)),
+//            Chapter(5, 1, 5, "Chapter 5: Price and Prejudice 5", content = lipsum(22)),
+//            // The Great Gatsby chapters
+//            Chapter(6, 2, 1, "Chapter 1: Gatsby 1", content = lipsum(20)),
+//            Chapter(7, 2, 2, "Chapter 2: Gatsby 2", content = lipsum(18)),
+//            Chapter(8, 2, 3, "Chapter 3: Gatsby 3", content = lipsum(24)),
+//            Chapter(9, 2, 4, "Chapter 4: Gatsby 4", content = lipsum(16)),
+//            // To Kill a Mockingbird chapters
+//            Chapter(10, 3, 1, "Chapter 1: Bird 1", content = lipsum(20)),
+//            Chapter(11, 3, 2, "Chapter 2: Bird 2", content = lipsum(18)),
+//            Chapter(12, 3, 3, "Chapter 3: Bird 3", content = lipsum(24))
+//        )
+//    }
 
-        fun lipsum(n: Int) = List(n) {
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. " +
-                    "Praesent volutpat, sapien in interdum sagittis, justo quam feugiat risus, " +
-                    "ac feugiat augue erat id augue. Suspendisse potenti.\n"
-        }.joinToString("\n")
-
-        // Sample Chapters for milestone 1
-        chaptersList = listOf(
-            // Pride and Prejudice chapters
-            Chapter(1, 1, 1, "Chapter 1: Price and Prejudice 1", content = lipsum(20)),
-            Chapter(2, 1, 2, "Chapter 2: Price and Prejudice 2", content = lipsum(18)),
-            Chapter(3, 1, 3, "Chapter 3: Price and Prejudice 3", content = lipsum(24)),
-            Chapter(4, 1, 4, "Chapter 4: Price and Prejudice 4", content = lipsum(16)),
-            Chapter(5, 1, 5, "Chapter 5: Price and Prejudice 5", content = lipsum(22)),
-            // The Great Gatsby chapters
-            Chapter(6, 2, 1, "Chapter 1: Gatsby 1", content = lipsum(20)),
-            Chapter(7, 2, 2, "Chapter 2: Gatsby 2", content = lipsum(18)),
-            Chapter(8, 2, 3, "Chapter 3: Gatsby 3", content = lipsum(24)),
-            Chapter(9, 2, 4, "Chapter 4: Gatsby 4", content = lipsum(16)),
-            // To Kill a Mockingbird chapters
-            Chapter(10, 3, 1, "Chapter 1: Bird 1", content = lipsum(20)),
-            Chapter(11, 3, 2, "Chapter 2: Bird 2", content = lipsum(18)),
-            Chapter(12, 3, 3, "Chapter 3: Bird 3", content = lipsum(24))
-        )
-    }
-
-    fun updateUrlInput(newUrl: String) {
-        urlInput = newUrl
-    }
-
-    fun downloadBook() {
-        if (urlInput.isNotBlank()) {
-            isDownloading = true
-            downloadMessage = "Starting download..."
-
-            viewModelScope.launch(Dispatchers.IO) {
-                try {
-                    // STEP 1: DOWNLOAD
-                    withContext(Dispatchers.Main) {
-                        downloadMessage = "Step 1/4: Downloading book..."
-                    }
-
-                    val bookName = "Downloaded_Book_${System.currentTimeMillis()}"
-                    val bookFolder = fileRepository.createBookFolder(bookName)
-                    val zipFileName = "book.zip"
-                    val destinationFile = File(bookFolder, zipFileName)
-
-                    val downloadSuccess = fileRepository.downloadFile(urlInput, destinationFile)
-
-                    if (!downloadSuccess) {
-                        withContext(Dispatchers.Main) {
-                            downloadMessage = "ERROR: Download failed. Please check the URL."
-                            isDownloading = false
-                        }
-                        return@launch
-                    }
-
-                    withContext(Dispatchers.Main) {
-                        downloadMessage = "Step 1/4: ✓ Download complete (${destinationFile.length() / 1024} KB)"
-                    }
-
-                    // STEP 2: UNZIP
-                    withContext(Dispatchers.Main) {
-                        downloadMessage += "\nStep 2/4: Unzipping files..."
-                    }
-
-                    val unzipSuccess = fileRepository.unzipBook(destinationFile, "extracted")
-
-                    if (!unzipSuccess) {
-                        withContext(Dispatchers.Main) {
-                            downloadMessage += "\nERROR: Unzip failed"
-                            isDownloading = false
-                        }
-                        return@launch
-                    }
-
-                    val extractedFolder = File(bookFolder, "extracted")
-                    withContext(Dispatchers.Main) {
-                        downloadMessage += "\nStep 2/4: ✓ Unzip complete"
-                    }
-
-                    // STEP 3: PARSE
-                    withContext(Dispatchers.Main) {
-                        downloadMessage += "\nStep 3/4: Parsing book content..."
-                    }
-
-                    val parsedBook = bookParsingRepository.parseBook(
-                        extractedFolder.absolutePath,
-                        bookFolder.absolutePath
-                    )
-
-                    if (parsedBook == null) {
-                        withContext(Dispatchers.Main) {
-                            downloadMessage += "\nERROR: Parsing failed"
-                            isDownloading = false
-                        }
-                        return@launch
-                    }
-
-                    withContext(Dispatchers.Main) {
-                        downloadMessage += "\nStep 3/4: ✓ Parsed ${parsedBook.chapters.size} chapters"
-                    }
-
-                    // STEP 4: SAVE TO DATABASE
-                    withContext(Dispatchers.Main) {
-                        downloadMessage += "\nStep 4/4: Saving to database..."
-                    }
-
-                    // Create Book entity with current timestamp
-                    val book = Book(
-                        title = parsedBook.title,
-                        author = parsedBook.author,
-                        coverImagePath = parsedBook.coverImagePath,
-                        dateAdded = System.currentTimeMillis().toString(),
-                        dateLastAccessed = System.currentTimeMillis().toString(),
-                        folderPath = bookFolder.absolutePath,
-                        sourceUrl = urlInput
-                    )
-
-                    // Insert book and get the generated ID
-                    bookRepository.insert(book)
-
-                    // Get the inserted book to retrieve its ID
-                    val insertedBook = bookRepository.getBookById(book.bookId)
-                    var bookId = 0
-                    insertedBook.collect { foundBook ->
-                        if (foundBook != null) {
-                            bookId = foundBook.bookId
-                        }
-                    }
-
-                    // Convert ParsedChapters to Chapter entities and insert
-                    val chapters = parsedBook.chapters.map { parsedChapter ->
-                        Chapter(
-                            bookId = bookId,
-                            chapterNumber = parsedChapter.chapterNumber,
-                            chapterTitle = parsedChapter.title,
-                            htmlFilePath = parsedChapter.htmlFilePath
-                        )
-                    }
-
-                    chapterRepository.insertAll(chapters)
-
-                    // Create initial reading progress
-                    val readingProgress = ReadingProgress(
-                        bookId = bookId,
-                        chapterId = chapters.firstOrNull()?.chapterId ?: 0,
-                        scrollPosition = 0,
-                        lastUpdated = System.currentTimeMillis().toString()
-                    )
-                    readingProgressRepository.insert(readingProgress)
-
-                    withContext(Dispatchers.Main) {
-                        downloadMessage += "\nStep 4/4: ✓ Saved to database\n\n✓ SUCCESS! Book added to library"
-                        isDownloading = false
-                        urlInput = "" // Clear the URL input
-                    }
-
-                } catch (e: Exception) {
-                    withContext(Dispatchers.Main) {
-                        downloadMessage = "ERROR: ${e.message}\n${e.stackTraceToString().take(200)}"
-                        isDownloading = false
-                    }
-                    e.printStackTrace()
-                }
-            }
-        } else {
-            downloadMessage = "Please enter a valid URL"
+        fun updateUrlInput(newUrl: String) {
+            urlInput = newUrl
         }
-    }
+
+        fun downloadBook() {
+            if (urlInput.isNotBlank()) {
+                isDownloading = true
+                downloadMessage = "Starting download..."
 
 
-    fun clearMessage() {
-        downloadMessage = ""
-    }
+                viewModelScope.launch(Dispatchers.IO) {
+                    try {
+                        // STEP 1: DOWNLOAD
+                        withContext(Dispatchers.Main) {
+                            downloadMessage = "Step 1/4: Downloading book..."
+                        }
 
-    // Useful methods for Table of Contents
-    fun getChaptersForBook(bookId: Int): List<Chapter> {
-        return chaptersList.filter { it.bookId == bookId }
-    }
+                        val bookName = "Downloaded_Book_${System.currentTimeMillis()}"
+                        val bookFolder = fileRepository.createBookFolder(bookName)
+                        val zipFileName = "book.zip"
+                        val destinationFile = File(bookFolder, zipFileName)
 
-    fun selectedBook(bookId: Int) {
-        selectedBookId = bookId
-    }
+                        val downloadSuccess = fileRepository.downloadFile(urlInput, destinationFile)
 
-    fun toggleTocImmersiveMode() {
-        isTocImmersiveMode = !isTocImmersiveMode
-    }
+                        if (!downloadSuccess) {
+                            withContext(Dispatchers.Main) {
+                                downloadMessage = "ERROR: Download failed. Please check the URL."
+                                isDownloading = false
+                            }
+                            return@launch
+                        }
 
-    fun updateTocImmersiveMode(enabled: Boolean) {
-        isTocImmersiveMode = enabled
-    }
+                        withContext(Dispatchers.Main) {
+                            downloadMessage =
+                                "Step 1/4: ✓ Download complete (${destinationFile.length() / 1024} KB)"
+                        }
 
-    // These functions for book reader
-    fun toggleReadingImmersiveMode() {
-        isReadingImmersiveMode = !isReadingImmersiveMode
-    }
+                        // STEP 2: UNZIP
+                        withContext(Dispatchers.Main) {
+                            downloadMessage += "\nStep 2/4: Unzipping files..."
+                        }
 
-    fun updateReadingImmersiveMode(enabled: Boolean) {
-        isReadingImmersiveMode = enabled
-    }
+                        val unzipSuccess = fileRepository.unzipBook(destinationFile, "extracted")
 
-    fun updateCurrentChapterIndex(index: Int) {
-        currentChapterIndex = index
-    }
+                        if (!unzipSuccess) {
+                            withContext(Dispatchers.Main) {
+                                downloadMessage += "\nERROR: Unzip failed"
+                                isDownloading = false
+                            }
+                            return@launch
+                        }
 
-    fun getChapterById(chapterId: Int): Chapter? {
-        return chaptersList.find { it.chapterId == chapterId }
-    }
+                        val extractedFolder = File(bookFolder, "extracted")
+                        withContext(Dispatchers.Main) {
+                            downloadMessage += "\nStep 2/4: ✓ Unzip complete"
+                        }
 
-    fun getChapterIndexInBook(bookId: Int, chapterId: Int): Int {
-        return getChaptersForBook(bookId).indexOfFirst { it.chapterId == chapterId }.coerceAtLeast(0)
-    }
+                        // STEP 3: PARSE
+                        withContext(Dispatchers.Main) {
+                            downloadMessage += "\nStep 3/4: Parsing book content..."
+                        }
+
+                        val parsedBook = bookParsingRepository.parseBook(
+                            extractedFolder.absolutePath,
+                            bookFolder.absolutePath
+                        )
+
+                        if (parsedBook == null) {
+                            withContext(Dispatchers.Main) {
+                                downloadMessage += "\nERROR: Parsing failed"
+                                isDownloading = false
+                            }
+                            return@launch
+                        }
+
+                        withContext(Dispatchers.Main) {
+                            downloadMessage += "\nStep 3/4: ✓ Parsed ${parsedBook.chapters.size} chapters"
+                        }
+
+                        // STEP 4: SAVE TO DATABASE
+                        withContext(Dispatchers.Main) {
+                            downloadMessage += "\nStep 4/4: Saving to database..."
+                        }
+
+                        // Create Book entity with current timestamp
+                        val book = Book(
+                            title = parsedBook.title,
+                            author = parsedBook.author,
+                            coverImagePath = parsedBook.coverImagePath,
+                            dateAdded = System.currentTimeMillis().toString(),
+                            dateLastAccessed = System.currentTimeMillis().toString(),
+                            folderPath = bookFolder.absolutePath,
+                            sourceUrl = urlInput
+                        )
+
+                        // Insert book and get the generated ID
+                        bookRepository.insert(book)
+
+                        // Get the inserted book to retrieve its ID
+                        val insertedBook = bookRepository.getBookById(book.bookId)
+                        var bookId = 0
+                        insertedBook.collect { foundBook ->
+                            if (foundBook != null) {
+                                bookId = foundBook.bookId
+                            }
+                        }
+
+                        // Convert ParsedChapters to Chapter entities and insert
+                        val chapters = parsedBook.chapters.map { parsedChapter ->
+                            Chapter(
+                                bookId = bookId,
+                                chapterNumber = parsedChapter.chapterNumber,
+                                chapterTitle = parsedChapter.title,
+                                htmlFilePath = parsedChapter.htmlFilePath
+                            )
+                        }
+
+                        chapterRepository.insertAll(chapters)
+
+
+
+                        withContext(Dispatchers.Main) {
+                            downloadMessage += "\nStep 4/4: ✓ Saved to database\n\n✓ SUCCESS! Book added to library"
+                            isDownloading = false
+                            urlInput = "" // Clear the URL input
+                        }
+
+                    } catch (e: Exception) {
+                        withContext(Dispatchers.Main) {
+                            downloadMessage =
+                                "ERROR: ${e.message}\n${e.stackTraceToString().take(200)}"
+                            isDownloading = false
+                        }
+                        e.printStackTrace()
+                    }
+                }
+            } else {
+                downloadMessage = "Please enter a valid URL"
+            }
+        }
+
+
+        fun clearMessage() {
+            downloadMessage = ""
+        }
+
+        // Useful methods for Table of Contents
+        fun getChaptersForBook(bookId: Int): List<Chapter> {
+            return chaptersList.filter { it.bookId == bookId }
+        }
+
+        fun selectedBook(bookId: Int) {
+            selectedBookId = bookId
+        }
+
+        fun toggleTocImmersiveMode() {
+            isTocImmersiveMode = !isTocImmersiveMode
+        }
+
+        fun updateTocImmersiveMode(enabled: Boolean) {
+            isTocImmersiveMode = enabled
+        }
+
+        // These functions for book reader
+        fun toggleReadingImmersiveMode() {
+            isReadingImmersiveMode = !isReadingImmersiveMode
+        }
+
+        fun updateReadingImmersiveMode(enabled: Boolean) {
+            isReadingImmersiveMode = enabled
+        }
+
+        fun updateCurrentChapterIndex(index: Int) {
+            currentChapterIndex = index
+        }
+
+        fun getChapterById(chapterId: Int): Chapter? {
+            return chaptersList.find { it.chapterId == chapterId }
+        }
+
+        fun getChapterIndexInBook(bookId: Int, chapterId: Int): Int {
+            return getChaptersForBook(bookId).indexOfFirst { it.chapterId == chapterId }
+                .coerceAtLeast(0)
+        }
 
 //    fun getChapterContent(chapterId: Int): String {
 //        return getChapterById(chapterId)?.content ?: ""
 //    }
 
-    // Useful methods for Search
-    fun updateSearchQuery(query: String) {
-        searchQuery = query
-    }
-
-    fun performSearch() {
-        if (searchQuery.isBlank()) {
-            searchResults = emptyList()
-            return
+        // Useful methods for Search
+        fun updateSearchQuery(query: String) {
+            searchQuery = query
         }
 
-        isSearching = true
-        val query = searchQuery.lowercase()
-        val results = mutableListOf<SearchResult>()
+        fun performSearch() {
+            if (searchQuery.isBlank()) {
+                searchResults = emptyList()
+                return
+            }
 
-        selectedBookId?.let { bookId ->
-            val chapters = getChaptersForBook(bookId)
-            chapters.forEach { chapter ->
-                if (chapter.chapterTitle.lowercase().contains(query)) {
-                    results.add(
-                        SearchResult(
-                            chapterId = chapter.chapterId,
-                            chapterTitle = chapter.chapterTitle,
-                            snippet = "...${chapter.chapterTitle}...",
-                            position = chapter.chapterNumber
+            isSearching = true
+            val query = searchQuery.lowercase()
+            val results = mutableListOf<SearchResult>()
+
+            selectedBookId?.let { bookId ->
+                val chapters = getChaptersForBook(bookId)
+                chapters.forEach { chapter ->
+                    if (chapter.chapterTitle.lowercase().contains(query)) {
+                        results.add(
+                            SearchResult(
+                                chapterId = chapter.chapterId,
+                                chapterTitle = chapter.chapterTitle,
+                                snippet = "...${chapter.chapterTitle}...",
+                                position = chapter.chapterNumber
+                            )
                         )
-                    )
+                    }
                 }
             }
+
+            searchResults = results
+            isSearching = false
         }
 
-        searchResults = results
-        isSearching = false
-    }
-
-    fun clearSearch() {
-        searchQuery = ""
-        searchResults = emptyList()
-    }
-
-    // Get a book by ID
-    suspend fun getBookById(bookId: Int): Book? {
-        return bookList.firstOrNull()?.find { it.bookId == bookId }
+        fun clearSearch() {
+            searchQuery = ""
+            searchResults = emptyList()
+        }
     }
 }
