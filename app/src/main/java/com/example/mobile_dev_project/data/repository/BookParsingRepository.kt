@@ -227,7 +227,7 @@ class BookParsingRepository @Inject constructor(
 
         if (chapterHeaders.isEmpty()) {
             Log.w(TAG, "No chapter headers found, book only as a single chapter then")
-            // If no chpters are found saves the entire book into one chapter
+            // If no chapters are found saves the entire book into one chapter
             val singleChapter = createSingleChapter(doc, bookFolderPath)
             if (singleChapter != null) {
                 chapters.add(singleChapter)
@@ -276,4 +276,37 @@ class BookParsingRepository @Inject constructor(
      * Helper method creates a single chapter from the entire document body
      * We do this if a book has no chapters
      */
+    private fun createSingleChapter(doc: Document, bookFolderPath: String): ParsedChapter? {
+        try {
+            val chaptersFolder = File(bookFolderPath, "chapters")
+
+            // If the folder doesn't exit create one
+            if (!chaptersFolder.exists()) {
+                chaptersFolder.mkdirs()
+            }
+
+            // Gets the doucment boyd, name the file the chapter file, get the html content and write it to chapter file
+            val body = doc.body()
+            val fileName = "chapter_1.html"
+            val chapterFile = File(chaptersFolder, fileName)
+            val htmlContent = buildChapterHtml("Full Text", body.html())
+            chapterFile.writeText(htmlContent)
+
+            // Created a Parsed Chapter Object
+            val parsedChapter = ParsedChapter(
+                chapterNumber = 1,
+                title = "Full Text",
+                htmlFilePath = chapterFile.absolutePath
+            )
+
+
+            return parsedChapter
+        } catch (e: Exception) {
+            Log.e(TAG, "Error creating the single chapter: ${e.message}")
+            return null
+        }
+
+
+    }
+
 }
