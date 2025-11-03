@@ -305,8 +305,23 @@ class BookParsingRepository @Inject constructor(
             Log.e(TAG, "Error creating the single chapter: ${e.message}")
             return null
         }
+    }
+    /**
+     * Collects the HTML content between 2 chapter headers
+     */
+    private fun collectChapterContent(startHeader: Element, endHeader: Element?): String {
+        // String builder reference: https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/-string-builder/
+        val content = StringBuilder()
 
+        // Gets the net element
+        var currentElement = startHeader.nextElementSibling()
 
+        while (currentElement != null && currentElement != endHeader) {
+            content.append(currentElement.outerHtml())
+            currentElement = currentElement.nextElementSibling()
+        }
+
+        return content.toString()
     }
 
 }
