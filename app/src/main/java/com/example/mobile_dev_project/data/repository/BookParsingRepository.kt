@@ -36,7 +36,7 @@ class BookParsingRepository @Inject constructor(
     /**
      * Data class that holds our parsed chapter information
      */
-    data class parsedChapter(
+    data class ParsedChapter(
         val chapterNumber: Int,
         val title: String,
         val htmlFilePath: String
@@ -66,7 +66,7 @@ class BookParsingRepository @Inject constructor(
 
 
             // Checks if the file object exists or is a directory if not exits the context with null and logs an error
-            if (!extractedFolder.exists() || !extractedFolderPath.isDirectory) {
+            if (!extractedFolder.exists()) {
                 Log.e(TAG, "Extracted folder does not exist: $extractedFolderPath")
                 return@withContext null
             }
@@ -205,8 +205,75 @@ class BookParsingRepository @Inject constructor(
     }
 
     /**
-     *
+     * Helper method extracts the chapters from the HTML document
+     * Identifies the possible chapter boundaries and savves them each in a separate HTML file
      */
+    private fun extractChapters(doc: Document, bookFolderPath: String): List<ParsedChapter> {
+        // Creates a mutable list of parsed chapters that can change
+
+        // Finds the chapters folder if it doesn't exist create one using mkdir
+        val chapters = mutableListOf<ParsedChapter>()
+        val chaptersFolder = File(bookFolderPath, "chapters")
+        if (!chaptersFolder.exists()) {
+            chaptersFolder.mkdirs()
+        }
+
+        val chapterHeaders = doc.select("h1, h2, h3").filter { header ->
+            val text = header.text();
+
+            // Matches roman numeral is a helper method that takes into consideration what if the chapters are numbered by roman numbers
+            text.contains("chapter", ignoreCase = true) || text.contains("CHAPTER", ignoreCase = false) || matchesRomanNumeral(text)
+        }
+
+        if (chapterHeaders.isEmpty()) {
+            Log.w(TAG, "No chapter headers found, book only as a single chapter then")
+            // If no chpters are found saves the entire book into one chapter
+            val singleChapter = createSingleChapter(doc, bookFolderPath)
+            if (singleChapter != null) {
+                chapters.add(singleChapter)
+            }
+            return chapters
+        }
 
 
+        // Process each chapter into a parsed chapter
+        chapterHeaders.forEachIndexed { index, header ->
+            try {
+                // We get the chapter number by doing index + 1, reason being it starts at 0
+                val chapterNumber = index + 1
+
+
+                // Helper method will get the chapter title cleaned up
+                val chapterTitle = cleanChapterTitle(header.text())
+
+                // Collect the content between this header and the next available chapter header
+                val chapterContent = collectChapterContent(header, chapterHeaders.getOrNull(index + 1))
+
+                // Saves the chapter as a separate HTML file
+                val fileName = "chapter_$chapterNumber.html"
+                val chapterFile = File(chaptersFolder, fileName)
+                val htmlContent = buildChapterHtml(chapterTitle, chapterContent)
+                chapterFile.writeText(htmlContent)
+
+                // Adds a ParsedChapter object to chapters mutable list
+                chapters.add(
+                    ParsedChapter(
+                        chapterNumber = chapterNumber,
+                        title = chapterTitle,
+                        htmlFilePath = chapterFile.absolutePath
+                    )
+                )
+
+                Log.d(TAG, "Saved Chapter $chapterNumber: $chapterTitle")
+            } catch (e: Exception) {
+                Log.e(TAG, "Error processing chapter ${index + 1}: ${e.message}")
+            }
+        }
+        return chapters
+    }
+
+    /**
+     * Helper method creates a single chapter from the entire document body
+     * We do this if a book has no chapters
+     */
 }
