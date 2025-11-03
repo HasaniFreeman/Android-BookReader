@@ -66,13 +66,54 @@ fun DownloadScreen(
         if (viewModel.isDownloading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
+        
+        // TEST: Unzip Button (for testing unzip functionality)
+        Divider(modifier = Modifier.padding(vertical = 8.dp))
+        Text(
+            "TEST: Unzip Downloaded File",
+            style = MaterialTheme.typography.titleSmall
+        )
+        Button(
+            onClick = { viewModel.testUnzipBook() },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !viewModel.isDownloading && !viewModel.isUnzipping,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.secondary
+            )
+        ) {
+            Text(if (viewModel.isUnzipping) "Unzipping..." else "Test Unzip")
+        }
+        
+        // Unzip Status Message
+        if (viewModel.unzipMessage.isNotBlank()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (viewModel.unzipMessage.contains("SUCCESS", ignoreCase = true))
+                        MaterialTheme.colorScheme.primaryContainer
+                    else
+                        MaterialTheme.colorScheme.errorContainer
+                )
+            ) {
+                Text(
+                    viewModel.unzipMessage,
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+        
+        if (viewModel.isUnzipping) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
+        
         // Back Button
         Button(
             onClick = onNavigateBack,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp),
-            enabled = !viewModel.isDownloading
+            enabled = !viewModel.isDownloading && !viewModel.isUnzipping
         ) {
             Text("Back")
         }
