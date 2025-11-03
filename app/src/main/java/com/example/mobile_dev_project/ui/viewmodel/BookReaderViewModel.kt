@@ -29,6 +29,10 @@ class BookReaderViewModel @Inject constructor(
     var urlInput by mutableStateOf("")
     var isDownloading by mutableStateOf(false)
     var downloadMessage by mutableStateOf("")
+    
+    // Test state for unzipping
+    var isUnzipping by mutableStateOf(false)
+    var unzipMessage by mutableStateOf("")
 
     // Chapters List for Table of Contents Screen
     private var chaptersList by mutableStateOf(emptyList<Chapter>())
@@ -218,5 +222,66 @@ class BookReaderViewModel @Inject constructor(
     // Get a book by ID
     fun getBookById(bookId: Int): Book? {
         return bookList.find { it.id == bookId }
+    }
+    
+    /**
+     * TEST FUNCTION: Test unzipping a downloaded ZIP file.
+     * Call this after downloading a book to test the unzip functionality.
+     * 
+     * Usage:
+     * - First download a ZIP file using downloadBook()
+     * - Then call this function with the book folder name
+     */
+    fun testUnzipBook(bookFolderName: String = "Downloaded_Book") {
+        isUnzipping = true
+        unzipMessage = "Starting unzip test..."
+        
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                // Get the book folder
+                val bookFolder = fileRepository.createBookFolder(bookFolderName)
+                
+                // Find any ZIP file in the book folder
+                val zipFiles = bookFolder.listFiles { _, name -> name.endsWith(".zip", ignoreCase = true) }
+                
+                if (zipFiles.isNullOrEmpty()) {
+                    withContext(Dispatchers.Main) {
+                        unzipMessage = "ERROR: No ZIP file found in $bookFolderName folder. Please download a ZIP file first!"
+                        isUnzipping = false
+                    }
+                    return@launch
+                }
+                
+                // Use the first ZIP file found
+                val zipFile = zipFiles.first()
+                unzipMessage = "Found ZIP: ${zipFile.name} (${zipFile.length() / 1024} KB)"
+                
+                // Test unzip to a folder called "extracted"
+                val success = fileRepository.unzipBook(zipFile, "extracted")
+                
+                // Check what was extracted
+                val extractedFolder = File(bookFolder, "extracted")
+                
+                // Get all files recursively for verification
+                val allExtractedFiles = fileRepository.listAllFilesRecursively(extractedFolder)
+                
+                withContext(Dispatchers.Main) {
+                    if (success && allExtractedFiles.isNotEmpty()) {
+                        val fileList = allExtractedFiles.take(15).joinToString("\n") { "  - $it" }
+                        val moreFiles = if (allExtractedFiles.size > 15) "\n  ... and ${allExtractedFiles.size - 15} more files" else ""
+                        unzipMessage = "SUCCESS! Extracted ${allExtractedFiles.size} file(s):\n$fileList$moreFiles\n\nLocation: ${extractedFolder.absolutePath}"
+                    } else {
+                        unzipMessage = "ERROR: Unzip failed or extracted folder is empty. Check logcat for details."
+                    }
+                    isUnzipping = false
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    unzipMessage = "ERROR: ${e.message}\n${e.stackTrace.take(3).joinToString("\n")}"
+                    isUnzipping = false
+                }
+                e.printStackTrace()
+            }
+        }
     }
 }
