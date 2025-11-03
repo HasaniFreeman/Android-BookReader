@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
+    kotlin("plugin.serialization") version "2.0.21"
 }
 
 android {
@@ -22,6 +23,7 @@ android {
     ksp {
         arg("room.schemaLocation", "$projectDir/schemas")
         arg("room.expandProjection", "true")
+        arg("room.incremental", "false")
     }
 
 
@@ -88,4 +90,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.material3:material3-window-size-class:1.3.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("org.jsoup:jsoup:1.18.1")
+    implementation("io.coil-kt:coil-compose:2.5.0")
 }

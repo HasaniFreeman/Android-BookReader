@@ -9,6 +9,7 @@ import com.example.mobile_dev_project.data.repository.BookRepository
 import com.example.mobile_dev_project.data.repository.ChapterRepository
 import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.data.repository.ReadingProgressRepository
+import com.example.mobile_dev_project.data.repository.BookParsingRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,6 +17,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import javax.inject.Singleton
+
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -85,5 +87,13 @@ object DatabaseModule {
         return FileRepository(context)
     }
 
+    // provide BookParsingRepository for HTML parsing
+    @Provides
+    @Singleton
+    fun provideBookParsingRepository(
+        @ApplicationContext context: Context
+    ): BookParsingRepository {
+        return BookParsingRepository(context)
+    }
 
 }
