@@ -324,4 +324,39 @@ class BookParsingRepository @Inject constructor(
         return content.toString()
     }
 
+    /**
+     * Builds a complete HTML document for a chapter
+     */
+    private fun buildChapterHtml(title: String, content: String): String {
+        return """
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>$title</title>
+                <style>
+                    body {
+                        font-family: Georgia, serif;
+                        line-height: 1.6;
+                        max-width: 800px;
+                        margin: 0 auto;
+                        padding: 20px;
+                    }
+                    h1, h2, h3 {
+                        color: #333;
+                    }
+                    p {
+                        margin-bottom: 1em;
+                    }
+                </style>
+            </head>
+            <body>
+                <h1>$title</h1>
+                $content
+            </body>
+            </html>
+        """.trimIndent()
+    }
+
 }
