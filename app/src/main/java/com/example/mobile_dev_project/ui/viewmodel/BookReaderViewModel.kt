@@ -6,7 +6,11 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.repository.BookParsingRepository
+import com.example.mobile_dev_project.data.repository.BookRepository
+import com.example.mobile_dev_project.data.repository.ChapterRepository
 import com.example.mobile_dev_project.data.repository.FileRepository
+import com.example.mobile_dev_project.data.repository.ReadingProgressRepository
 import com.example.mobile_dev_project.ui.data_classes.Book
 import com.example.mobile_dev_project.ui.data_classes.Chapter
 import com.example.mobile_dev_project.ui.data_classes.SearchResult
@@ -19,7 +23,11 @@ import javax.inject.Inject
 
 @HiltViewModel
 class BookReaderViewModel @Inject constructor(
-    private val fileRepository: FileRepository
+    private val bookRepository: BookRepository,
+    private val fileRepository: FileRepository,
+    private val chapterRepository: ChapterRepository,
+    private val readingProgressRepository: ReadingProgressRepository,
+    private val bookParsingRepository: BookParsingRepository
 ) : ViewModel() {
 
     // For Home Screen (books list)

@@ -92,4 +92,5 @@ dependencies {
     implementation("androidx.compose.material3:material3-window-size-class:1.3.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jsoup:jsoup:1.18.1")
+    implementation("io.coil-kt:coil-compose:2.5.0")
 }
