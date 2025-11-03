@@ -359,4 +359,13 @@ class BookParsingRepository @Inject constructor(
         """.trimIndent()
     }
 
+    /**
+     * Cleans up a chapter title
+     */
+    private fun cleanChapterTitle(title: String): String {
+        return title
+            .replace(Regex("^CHAPTER\\s+", RegexOption.IGNORE_CASE), "Chapter ")
+            .trim()
+    }
+
 }
