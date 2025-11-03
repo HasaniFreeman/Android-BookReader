@@ -16,6 +16,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
+import com.example.mobile_dev_project.data.entities.ReadingProgress
+import kotlinx.coroutines.flow.firstOrNull
+import java.time.Instant
+
 
 @HiltViewModel
 class BookReaderViewModel @Inject constructor(
@@ -97,37 +101,142 @@ class BookReaderViewModel @Inject constructor(
             isDownloading = true
             downloadMessage = "Starting download..."
 
-            // Launch in background thread to avoid blocking UI
             viewModelScope.launch(Dispatchers.IO) {
                 try {
-                    // Create a book folder and download the ZIP
-                    val bookFolder = fileRepository.createBookFolder("Downloaded_Book")
-                    val zipFileName = "book_${System.currentTimeMillis()}.zip"
+                    // STEP 1: DOWNLOAD
+                    withContext(Dispatchers.Main) {
+                        downloadMessage = "Step 1/4: Downloading book..."
+                    }
+
+                    val bookName = "Downloaded_Book_${System.currentTimeMillis()}"
+                    val bookFolder = fileRepository.createBookFolder(bookName)
+                    val zipFileName = "book.zip"
                     val destinationFile = File(bookFolder, zipFileName)
 
-                    // Download the file
-                    val success = fileRepository.downloadFile(urlInput, destinationFile)
+                    val downloadSuccess = fileRepository.downloadFile(urlInput, destinationFile)
 
-                    // Update UI on main thread
-                    withContext(Dispatchers.Main) {
-                        if (success) {
-                            downloadMessage = "Download complete! Saved to: ${destinationFile.absolutePath}"
-                        } else {
-                            downloadMessage = "Download failed. Please check the URL."
+                    if (!downloadSuccess) {
+                        withContext(Dispatchers.Main) {
+                            downloadMessage = "ERROR: Download failed. Please check the URL."
+                            isDownloading = false
                         }
-                        isDownloading = false
+                        return@launch
                     }
+
+                    withContext(Dispatchers.Main) {
+                        downloadMessage = "Step 1/4: ✓ Download complete (${destinationFile.length() / 1024} KB)"
+                    }
+
+                    // STEP 2: UNZIP
+                    withContext(Dispatchers.Main) {
+                        downloadMessage += "\nStep 2/4: Unzipping files..."
+                    }
+
+                    val unzipSuccess = fileRepository.unzipBook(destinationFile, "extracted")
+
+                    if (!unzipSuccess) {
+                        withContext(Dispatchers.Main) {
+                            downloadMessage += "\nERROR: Unzip failed"
+                            isDownloading = false
+                        }
+                        return@launch
+                    }
+
+                    val extractedFolder = File(bookFolder, "extracted")
+                    withContext(Dispatchers.Main) {
+                        downloadMessage += "\nStep 2/4: ✓ Unzip complete"
+                    }
+
+                    // STEP 3: PARSE
+                    withContext(Dispatchers.Main) {
+                        downloadMessage += "\nStep 3/4: Parsing book content..."
+                    }
+
+                    val parsedBook = bookParsingRepository.parseBook(
+                        extractedFolder.absolutePath,
+                        bookFolder.absolutePath
+                    )
+
+                    if (parsedBook == null) {
+                        withContext(Dispatchers.Main) {
+                            downloadMessage += "\nERROR: Parsing failed"
+                            isDownloading = false
+                        }
+                        return@launch
+                    }
+
+                    withContext(Dispatchers.Main) {
+                        downloadMessage += "\nStep 3/4: ✓ Parsed ${parsedBook.chapters.size} chapters"
+                    }
+
+                    // STEP 4: SAVE TO DATABASE
+                    withContext(Dispatchers.Main) {
+                        downloadMessage += "\nStep 4/4: Saving to database..."
+                    }
+
+                    // Create Book entity with current timestamp
+                    val book = Book(
+                        title = parsedBook.title,
+                        author = parsedBook.author,
+                        coverImagePath = parsedBook.coverImagePath,
+                        dateAdded = System.currentTimeMillis().toString(),
+                        dateLastAccessed = System.currentTimeMillis().toString(),
+                        folderPath = bookFolder.absolutePath,
+                        sourceUrl = urlInput
+                    )
+
+                    // Insert book and get the generated ID
+                    bookRepository.insert(book)
+
+                    // Get the inserted book to retrieve its ID
+                    val insertedBook = bookRepository.getBookById(book.bookId)
+                    var bookId = 0
+                    insertedBook.collect { foundBook ->
+                        if (foundBook != null) {
+                            bookId = foundBook.bookId
+                        }
+                    }
+
+                    // Convert ParsedChapters to Chapter entities and insert
+                    val chapters = parsedBook.chapters.map { parsedChapter ->
+                        Chapter(
+                            bookId = bookId,
+                            chapterNumber = parsedChapter.chapterNumber,
+                            chapterTitle = parsedChapter.title,
+                            htmlFilePath = parsedChapter.htmlFilePath
+                        )
+                    }
+
+                    chapterRepository.insertAll(chapters)
+
+                    // Create initial reading progress
+                    val readingProgress = ReadingProgress(
+                        bookId = bookId,
+                        chapterId = chapters.firstOrNull()?.chapterId ?: 0,
+                        scrollPosition = 0,
+                        lastUpdated = System.currentTimeMillis().toString()
+                    )
+                    readingProgressRepository.insert(readingProgress)
+
+                    withContext(Dispatchers.Main) {
+                        downloadMessage += "\nStep 4/4: ✓ Saved to database\n\n✓ SUCCESS! Book added to library"
+                        isDownloading = false
+                        urlInput = "" // Clear the URL input
+                    }
+
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        downloadMessage = "Error: ${e.message}"
+                        downloadMessage = "ERROR: ${e.message}\n${e.stackTraceToString().take(200)}"
                         isDownloading = false
                     }
+                    e.printStackTrace()
                 }
             }
         } else {
             downloadMessage = "Please enter a valid URL"
         }
     }
+
 
     fun clearMessage() {
         downloadMessage = ""
@@ -164,16 +273,16 @@ class BookReaderViewModel @Inject constructor(
     }
 
     fun getChapterById(chapterId: Int): Chapter? {
-        return chaptersList.find { it.id == chapterId }
+        return chaptersList.find { it.chapterId == chapterId }
     }
 
     fun getChapterIndexInBook(bookId: Int, chapterId: Int): Int {
-        return getChaptersForBook(bookId).indexOfFirst { it.id == chapterId }.coerceAtLeast(0)
+        return getChaptersForBook(bookId).indexOfFirst { it.chapterId == chapterId }.coerceAtLeast(0)
     }
 
-    fun getChapterContent(chapterId: Int): String {
-        return getChapterById(chapterId)?.content ?: ""
-    }
+//    fun getChapterContent(chapterId: Int): String {
+//        return getChapterById(chapterId)?.content ?: ""
+//    }
 
     // Useful methods for Search
     fun updateSearchQuery(query: String) {
@@ -193,12 +302,12 @@ class BookReaderViewModel @Inject constructor(
         selectedBookId?.let { bookId ->
             val chapters = getChaptersForBook(bookId)
             chapters.forEach { chapter ->
-                if (chapter.title.lowercase().contains(query)) {
+                if (chapter.chapterTitle.lowercase().contains(query)) {
                     results.add(
                         SearchResult(
-                            chapterId = chapter.id,
-                            chapterTitle = chapter.title,
-                            snippet = "...${chapter.title}...",
+                            chapterId = chapter.chapterId,
+                            chapterTitle = chapter.chapterTitle,
+                            snippet = "...${chapter.chapterTitle}...",
                             position = chapter.chapterNumber
                         )
                     )
@@ -216,7 +325,7 @@ class BookReaderViewModel @Inject constructor(
     }
 
     // Get a book by ID
-    fun getBookById(bookId: Int): Book? {
-        return bookList.find { it.id == bookId }
+    suspend fun getBookById(bookId: Int): Book? {
+        return bookList.firstOrNull()?.find { it.bookId == bookId }
     }
 }
