@@ -98,7 +98,7 @@ class BookParsingRepository @Inject constructor(
             // Extracts the chapters
             val chapters = extractChapters(doc, bookFolderPath)
 
-            Log.d(TAG, "Succesfully parsed ${chapters.size} chapterts")
+            Log.d(TAG, "Succesfully parsed ${chapters.size} chapters")
 
             // Create a Parsed Book Object if the book was succesfully parsed
             ParsedBook(
