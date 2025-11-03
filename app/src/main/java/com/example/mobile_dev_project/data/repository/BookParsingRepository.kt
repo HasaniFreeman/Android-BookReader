@@ -368,4 +368,17 @@ class BookParsingRepository @Inject constructor(
             .trim()
     }
 
+    /**
+     * Helper method checks if a text contains Roman numeral numbers
+     */
+    private fun matchesRomanNumeral(text: String): Boolean {
+        // Reference: https://stackoverflow.com/questions/267399/how-do-you-match-only-valid-roman-numerals-with-a-regular-expression
+        val romanPattern = Regex("^(M{0,3})(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$")
+        return text.split(" ").any { word ->
+            romanPattern.matches(word.trim().uppercase())
+        }
+    }
+
+
+
 }
