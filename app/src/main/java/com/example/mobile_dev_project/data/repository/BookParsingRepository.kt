@@ -98,7 +98,7 @@ class BookParsingRepository @Inject constructor(
             val coverImagePath = findAndCopyCoverImage(extractedFolder, bookFolder.absolutePath)
 
             // Extracts the chapters and save the HTML file to the newly created book folder
-            val chaptersData = extractAndSaveChapters(doc, bookFolder.absolutePath)
+            val chapterData = extractAndSaveChapters(doc, bookFolder.absolutePath)
 
             Log.d(TAG, "Succesfully parsed ${chaptersData.size} chapters")
 
@@ -132,12 +132,25 @@ class BookParsingRepository @Inject constructor(
             val bookId = insertedBook.bookId
             Log.d(TAG, "Retrieved book ID: $bookId")
 
-            //
+            // Creates Chapter entity and inserts it into the database
+            val chapters = chapterData.mapIndexed { index, (chapterTitle, htmlPath) ->
+                Chapter(
+                    chapterId = 0,
+                    bookId = bookId,
+                    chapterNumber = index + 1,
+                    chapterTitle = chapterTitle,
+                    htmlFilePath = htmlPath
+                )
+            }
 
+            chapterRepository.insertAll(chapters)
+            Log.d(TAG, "Inserted ${chapters.size} chapters into the database")
 
-            return@withContext parsedBook;
+            //Returns the book ID
+            bookId
         } catch (e: Exception) {
-            Log.e(TAG, "Error parsing book ${e.message}", e)
+            Log.e(TAG, "Error parsing and saving book ${e.message}", e)
+            e.printStackTrace()
             null
         }
     }
@@ -235,13 +248,13 @@ class BookParsingRepository @Inject constructor(
 
     /**
      * Helper method extracts the chapters from the HTML document
-     * Identifies the possible chapter boundaries and savves them each in a separate HTML file
+     * Saves them as separate HTML files
+     * Returns a list of chapter title, and html file path pairs
      */
-    private fun extractChapters(doc: Document, bookFolderPath: String): List<ParsedChapter> {
-        // Creates a mutable list of parsed chapters that can change
+    private fun extractAndSaveChapters(doc: Document, bookFolderPath: String): List<Pair<String, String>> {
 
-        // Finds the chapters folder if it doesn't exist create one using mkdir
-        val chapters = mutableListOf<ParsedChapter>()
+        // Reference https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-pair/
+        val chapterData = mutableListOf<Pair<String, String>>()
         val chaptersFolder = File(bookFolderPath, "chapters")
         if (!chaptersFolder.exists()) {
             chaptersFolder.mkdirs()
@@ -257,11 +270,11 @@ class BookParsingRepository @Inject constructor(
         if (chapterHeaders.isEmpty()) {
             Log.w(TAG, "No chapter headers found, book only as a single chapter then")
             // If no chapters are found saves the entire book into one chapter
-            val singleChapter = createSingleChapter(doc, bookFolderPath)
-            if (singleChapter != null) {
-                chapters.add(singleChapter)
+            val singleChapterData = createSingleChapter(doc, bookFolderPath)
+            if (singleChapterData != null) {
+                chapterData.add(singleChapterData)
             }
-            return chapters
+            return chapterData
         }
 
 
@@ -270,7 +283,6 @@ class BookParsingRepository @Inject constructor(
             try {
                 // We get the chapter number by doing index + 1, reason being it starts at 0
                 val chapterNumber = index + 1
-
 
                 // Helper method will get the chapter title cleaned up
                 val chapterTitle = cleanChapterTitle(header.text())
@@ -284,55 +296,35 @@ class BookParsingRepository @Inject constructor(
                 val htmlContent = buildChapterHtml(chapterTitle, chapterContent)
                 chapterFile.writeText(htmlContent)
 
-                // Adds a ParsedChapter object to chapters mutable list
-                chapters.add(
-                    ParsedChapter(
-                        chapterNumber = chapterNumber,
-                        title = chapterTitle,
-                        htmlFilePath = chapterFile.absolutePath
-                    )
-                )
+                chapterData.add(Pair(chapterTitle, chapterFile.absolutePath))
 
                 Log.d(TAG, "Saved Chapter $chapterNumber: $chapterTitle")
             } catch (e: Exception) {
                 Log.e(TAG, "Error processing chapter ${index + 1}: ${e.message}")
             }
         }
-        return chapters
+        return chapterData
     }
 
     /**
      * Helper method creates a single chapter from the entire document body
      * We do this if a book has no chapters
      */
-    private fun createSingleChapter(doc: Document, bookFolderPath: String): ParsedChapter? {
-        try {
+    private fun createSingleChapter(doc: Document, bookFolderPath: String): Pair<String, String>?{
+        return try {
             val chaptersFolder = File(bookFolderPath, "chapters")
+            if (!chaptersFolder.exists()) chaptersFolder.mkdirs()
 
-            // If the folder doesn't exit create one
-            if (!chaptersFolder.exists()) {
-                chaptersFolder.mkdirs()
-            }
-
-            // Gets the doucment boyd, name the file the chapter file, get the html content and write it to chapter file
             val body = doc.body()
             val fileName = "chapter_1.html"
             val chapterFile = File(chaptersFolder, fileName)
             val htmlContent = buildChapterHtml("Full Text", body.html())
             chapterFile.writeText(htmlContent)
 
-            // Created a Parsed Chapter Object
-            val parsedChapter = ParsedChapter(
-                chapterNumber = 1,
-                title = "Full Text",
-                htmlFilePath = chapterFile.absolutePath
-            )
-
-
-            return parsedChapter
+            Pair("Full Text", chapterFile.absolutePath)
         } catch (e: Exception) {
-            Log.e(TAG, "Error creating the single chapter: ${e.message}")
-            return null
+            Log.e(TAG, "Error creating single chapter: ${e.message}")
+            null
         }
     }
     /**
