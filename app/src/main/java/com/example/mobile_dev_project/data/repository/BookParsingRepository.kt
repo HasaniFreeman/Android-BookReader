@@ -62,7 +62,7 @@ class BookParsingRepository @Inject constructor(
             }
 
             // Finds the main HTML file of the book
-            // Depemnding on where you download from it's either index.html or pg*.html
+            // Depending on where you download from it's either index.html or pg*.html
             val mainHtmlFile = findMainHtmlFile(extractedFolder)
 
             // If mainHtmlFile is null, logs an error, exits the context
@@ -82,8 +82,17 @@ class BookParsingRepository @Inject constructor(
 
             Log.d(TAG, "Extracted metadata: Title: $title, Author: $author")
 
-            // Finds and copy the cover image if any
-            val coverImagePath = findAndCopyCoverImage(extractedFolder, bookFolderPath)
+            // Creates a new book folder using a cleaned up title
+            val cleanTitle = title
+                .lowercase()
+                .replace(Regex("[^a-z0-9_]"), "_")
+                .replace(Regex("_+"), "_")
+                .trim('_')
+                .take(50)
+
+            val bookFolder = fileRepository.createBookFolder(cleanTitle)
+
+            Log.d(TAG, "Created book folder at: ${bookFolder.absolutePath}")
 
             // Extracts the chapters
             val chapters = extractChapters(doc, bookFolderPath)
