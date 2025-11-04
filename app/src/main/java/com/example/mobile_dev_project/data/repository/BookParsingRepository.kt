@@ -119,6 +119,21 @@ class BookParsingRepository @Inject constructor(
             bookRepository.insert(book)
             Log.d(TAG, "Inserted book into database: $title")
 
+            // Retrieve the inserted books ID
+            // This delay ensures the insert completes
+            kotlinx.coroutines.delay(100)
+            val insertedBook = bookRepository.findBooksByTitle(title).first().firstOrNull()
+
+            if (insertedBook == null) {
+                Log.e(TAG, "Failed to retrieve inserted book from the database")
+                return@withContext null
+            }
+
+            val bookId = insertedBook.bookId
+            Log.d(TAG, "Retrieved book ID: $bookId")
+
+            //
+
 
             return@withContext parsedBook;
         } catch (e: Exception) {
