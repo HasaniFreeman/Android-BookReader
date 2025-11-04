@@ -44,7 +44,7 @@ class BookParsingRepository @Inject constructor(
     // We do this because this function waits for the result of an external source hence I/O
     // This makes sure the main thread is still free
     // Reference: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/with-context.html
-    suspend fun parseBook(extractedFolderPath: String, bookFolderPath: String): ParsedBook? = withContext(Dispatchers.IO) {
+    suspend fun parseAndSaveBook(extractedFolderPath: String, sourceUrl: String): Int? = withContext(Dispatchers.IO){
         try {
             // Android logging utility, used for debugging to Logcat
             // We use this with the constant TAG defined earlier to know what operations are happening
@@ -56,7 +56,7 @@ class BookParsingRepository @Inject constructor(
 
 
             // Checks if the file object exists or is a directory if not exits the context with null and logs an error
-            if (!extractedFolder.exists()) {
+            if (!extractedFolder.exists() || !extractedFolder.isDirectory) {
                 Log.e(TAG, "Extracted folder does not exist: $extractedFolderPath")
                 return@withContext null
             }
