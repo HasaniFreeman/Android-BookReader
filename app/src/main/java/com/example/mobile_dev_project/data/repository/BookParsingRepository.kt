@@ -94,8 +94,12 @@ class BookParsingRepository @Inject constructor(
 
             Log.d(TAG, "Created book folder at: ${bookFolder.absolutePath}")
 
-            // Extracts the chapters
-            val chapters = extractChapters(doc, bookFolderPath)
+            // Gets the cover image path from the extracted folder copies it to the book folder we just created
+            val coverImagePath = findAndCopyCoverImage(extractedFolder, bookFolder.absolutePath)
+
+            // Extracts the chapters and save the HTML file to the newly created book folder
+            val chaptersData = extractAndSaveChapters(doc, bookFolder.absolutePath)
+
 
             Log.d(TAG, "Succesfully parsed ${chapters.size} chapters")
 
