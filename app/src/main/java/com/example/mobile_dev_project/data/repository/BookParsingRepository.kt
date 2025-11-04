@@ -469,4 +469,13 @@ class BookParsingRepository @Inject constructor(
             return null
         }
     }
+
+    /**
+     * Gets the current data as a formatted string
+     */
+    private fun getCurrentDateString(): String {
+        // Simple date format reference: https://developer.android.com/reference/android/icu/text/SimpleDateFormat
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        return dateFormat.format(Date())
+    }
 }
