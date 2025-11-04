@@ -32,24 +32,6 @@ class BookParsingRepository @Inject constructor(
         private const val TAG = "BookParsingRepository"
     }
 
-    /**
-     * Data class that holds our parsed book information
-     */
-    data class ParsedBook(
-        val title: String,
-        val author: String,
-        val chapters: List<ParsedChapter>,
-        val coverImagePath: String?
-    )
-
-    /**
-     * Data class that holds our parsed chapter information
-     */
-    data class ParsedChapter(
-        val chapterNumber: Int,
-        val title: String,
-        val htmlFilePath: String
-    )
 
     /**
      * Main Entry point of the repository, parses an extracted book folder
