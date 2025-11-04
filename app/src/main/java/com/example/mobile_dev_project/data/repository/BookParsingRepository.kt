@@ -2,12 +2,18 @@ package com.example.mobile_dev_project.data.repository
 
 import android.content.Context
 import android.util.Log
+import com.example.mobile_dev_project.data.entities.Book
+import com.example.mobile_dev_project.data.entities.Chapter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -15,7 +21,10 @@ import javax.inject.Inject
  * It will handle the extraction of book metadata, chapters, and cover images
  */
 class BookParsingRepository @Inject constructor(
-    private val context: Context
+    private val context: Context,
+    private val bookRepository: BookRepository,
+    private val chapterRepository: ChapterRepository,
+    private val fileRepository: FileRepository
 ) {
     // Companion Object, used to created a class-level string constant
     // Contains the name of the class, in this case BookParsingRepository
@@ -101,12 +110,13 @@ class BookParsingRepository @Inject constructor(
             Log.d(TAG, "Succesfully parsed ${chapters.size} chapters")
 
             // Create a Parsed Book Object if the book was succesfully parsed
-            ParsedBook(
+            val parsedBook = ParsedBook(
                 title = title,
                 author = author,
                 chapters = chapters,
                 coverImagePath = coverImagePath
             )
+            return@withContext parsedBook;
         } catch (e: Exception) {
             Log.e(TAG, "Error parsing book ${e.message}", e)
             null
