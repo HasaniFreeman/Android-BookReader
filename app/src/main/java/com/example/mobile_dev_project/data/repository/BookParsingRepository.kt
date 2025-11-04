@@ -32,13 +32,12 @@ class BookParsingRepository @Inject constructor(
         private const val TAG = "BookParsingRepository"
     }
 
-
     /**
-     * Main Entry point of the repository, parses an extracted book folder
+     * Main Entry point of the repository, parses an extracted book folder and saves to database
      *
      * @param extractedFolderPath Path to our extracted book folder
-     * @param bookFolderPath Path where our processed chapters should be saved
-     * @return ParsedBook with all the extraction information, null if the parsing fails
+     * @param sourceURL Original URL the book was downloaded from
+     * @return Book ID of inserted book or null if parsing/saving fails
      */
     // We specify that this function is suspended, used by Kotlin Coroutines, this allows us to run this function asynchronously without blocking the thread
     // withContext switches the context by suspending the current dispatcher and switching to Dispatchers.IO
