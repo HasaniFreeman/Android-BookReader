@@ -92,4 +92,6 @@ dependencies {
     kaptAndroidTest("com.google.dagger:hilt-android-compiler:2.52")
     implementation("org.jsoup:jsoup:1.18.1")
     implementation(libs.okhttp.v4110)
+    // Coil for image loading (required by HomeScreen and BookSelectionScreen)
+    implementation("io.coil-kt:coil-compose:2.5.0")
 }
