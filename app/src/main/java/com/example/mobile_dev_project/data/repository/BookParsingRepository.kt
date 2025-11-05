@@ -94,13 +94,32 @@ class BookParsingRepository @Inject constructor(
 
             Log.d(TAG, "Created book folder at: ${bookFolder.absolutePath}")
 
-            // Gets the cover image path from the extracted folder copies it to the book folder we just created
-            val coverImagePath = findAndCopyCoverImage(extractedFolder, bookFolder.absolutePath)
+            // Create images subfolder inside the book folder to store all book images
+            val imagesFolder = File(bookFolder, "images")
+            if (!imagesFolder.exists()) {
+                imagesFolder.mkdirs()
+                Log.d(TAG, "Created images folder at: ${imagesFolder.absolutePath}")
+            }
+
+            // Copy all images from the extracted folder to our new images subfolder
+            // This ensures all inline images in chapters are available
+            copyAllImages(extractedFolder, imagesFolder)
+
+            // Gets the cover image path from the images folder we just populated
+            // Check for common cover image names in the images folder
+            val coverImagePath = File(imagesFolder, "cover.jpg").let { coverFile ->
+                if (coverFile.exists()) coverFile.absolutePath else null
+            } ?: File(imagesFolder, "cover.png").let { coverFile ->
+                if (coverFile.exists()) coverFile.absolutePath else null
+            } ?: File(imagesFolder, "cover.jpeg").let { coverFile ->
+                if (coverFile.exists()) coverFile.absolutePath else null
+            }
 
             // Extracts the chapters and save the HTML file to the newly created book folder
-            val chapterData = extractAndSaveChapters(doc, bookFolder.absolutePath)
+            // Also passes the images folder path so chapter HTML can reference images correctly
+            val chapterData = extractAndSaveChapters(doc, bookFolder.absolutePath, imagesFolder.absolutePath)
 
-            Log.d(TAG, "Succesfully parsed ${chapterData.size} chapters")
+            Log.d(TAG, "Successfully parsed ${chapterData.size} chapters")
 
             // Insert the Book into the database
             val currentDate = getCurrentDateString()
@@ -155,6 +174,55 @@ class BookParsingRepository @Inject constructor(
         }
     }
 
+    /**
+     * Helper method to copy all image files from the extracted folder to the book's images folder
+     * This ensures all inline images referenced in chapters are available for display
+     * Looks for multiple common images folder names
+     *
+     * @param extractedFolder The original extracted book folder
+     * @param destImagesFolder The destination images folder in the book directory
+     */
+    private fun copyAllImages(extractedFolder: File, destImagesFolder: File) {
+        try {
+            // Common image file extensions to look for
+            val imageExtensions = listOf("jpg", "jpeg", "png", "gif", "bmp", "webp")
+
+            // Common subfolder image names
+            val sourceFolders = listOf(
+                extractedFolder,
+                File(extractedFolder, "images"),
+                File(extractedFolder, "Images"),
+                File(extractedFolder, "img")
+            )
+
+            var copiedCount = 0
+
+            // Iterate through each possible source folder
+            for (sourceFolder in sourceFolders) {
+                if (!sourceFolder.exists() || !sourceFolder.isDirectory) continue
+
+                // Find all the images in the current folder
+                sourceFolder.listFiles { file ->
+                    file.isFile && file.extension.lowercase() in imageExtensions
+                }?.forEach { imageFile ->
+                    try {
+                        // Copy each image to the destination folder
+                        val destFile = File(destImagesFolder, imageFile.name)
+                        imageFile.copyTo(destFile, overwrite = true)
+                        copiedCount++
+                        Log.d(TAG, "Copied image: ${imageFile.name}")
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Error copying image ${imageFile.name}: ${e.message}")
+                    }
+                }
+            }
+
+            Log.d(TAG, "Total images copied: $copiedCount")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error copying images: ${e.message}")
+        }
+    }
+
 
     /**
      * Helper method to find the main HTML file from the extracted folder
@@ -192,7 +260,7 @@ class BookParsingRepository @Inject constructor(
         if (!titleTag.isNullOrBlank()) {
 
 
-            // Cleans up the title, if our book contains Project Gutenberk eBook of
+            // Cleans up the title, if our book contains Project Gutenberg eBook of
             // Use of regex symbols
             // Reference: https://stackoverflow.com/questions/32788353/regex-with-all-special-symbols
             val cleanedTitle = titleTag
@@ -250,8 +318,12 @@ class BookParsingRepository @Inject constructor(
      * Helper method extracts the chapters from the HTML document
      * Saves them as separate HTML files
      * Returns a list of chapter title, and html file path pairs
+     *
+     * @param doc The parsed HTML document
+     * @param bookFolderPath Path to the book's folder
+     * @param imagesFolderPath Path to the images folder for updating image references
      */
-    private fun extractAndSaveChapters(doc: Document, bookFolderPath: String): List<Pair<String, String>> {
+    private fun extractAndSaveChapters(doc: Document, bookFolderPath: String, imagesFolderPath: String): List<Pair<String, String>> {
 
         // Reference https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-pair/
         val chapterData = mutableListOf<Pair<String, String>>()
@@ -270,7 +342,7 @@ class BookParsingRepository @Inject constructor(
         if (chapterHeaders.isEmpty()) {
             Log.w(TAG, "No chapter headers found, book only as a single chapter then")
             // If no chapters are found saves the entire book into one chapter
-            val singleChapterData = createSingleChapter(doc, bookFolderPath)
+            val singleChapterData = createSingleChapter(doc, bookFolderPath, imagesFolderPath)
             if (singleChapterData != null) {
                 chapterData.add(singleChapterData)
             }
@@ -290,10 +362,10 @@ class BookParsingRepository @Inject constructor(
                 // Collect the content between this header and the next available chapter header
                 val chapterContent = collectChapterContent(header, chapterHeaders.getOrNull(index + 1))
 
-                // Saves the chapter as a separate HTML file
+                // Saves the chapter as a separate HTML file with updated image paths
                 val fileName = "chapter_$chapterNumber.html"
                 val chapterFile = File(chaptersFolder, fileName)
-                val htmlContent = buildChapterHtml(chapterTitle, chapterContent)
+                val htmlContent = buildChapterHtml(chapterTitle, chapterContent, imagesFolderPath)
                 chapterFile.writeText(htmlContent)
 
                 chapterData.add(Pair(chapterTitle, chapterFile.absolutePath))
@@ -309,8 +381,12 @@ class BookParsingRepository @Inject constructor(
     /**
      * Helper method creates a single chapter from the entire document body
      * We do this if a book has no chapters
+     *
+     * @param doc The parsed HTML document
+     * @param bookFolderPath Path to the book's folder
+     * @param imagesFolderPath Path to the images folder for updating image references
      */
-    private fun createSingleChapter(doc: Document, bookFolderPath: String): Pair<String, String>?{
+    private fun createSingleChapter(doc: Document, bookFolderPath: String, imagesFolderPath: String): Pair<String, String>?{
         return try {
             val chaptersFolder = File(bookFolderPath, "chapters")
             if (!chaptersFolder.exists()) chaptersFolder.mkdirs()
@@ -318,7 +394,7 @@ class BookParsingRepository @Inject constructor(
             val body = doc.body()
             val fileName = "chapter_1.html"
             val chapterFile = File(chaptersFolder, fileName)
-            val htmlContent = buildChapterHtml("Full Text", body.html())
+            val htmlContent = buildChapterHtml("Full Text", body.html(), imagesFolderPath)
             chapterFile.writeText(htmlContent)
 
             Pair("Full Text", chapterFile.absolutePath)
@@ -327,35 +403,64 @@ class BookParsingRepository @Inject constructor(
             null
         }
     }
+
     /**
      * Collects the HTML content between 2 chapter headers
-     */
-    /**
-     * Collects the HTML content between 2 chapter headers
-     * Improved version that handles nested divs and complex structures
+     * Tries to handle book structure generically
+     *
+     * @param startHeader The header element marking the start of the chapter
+     * @param endHeader The header element marking the start of the next chapter (or null if last chapter)
+     * @return String containing the HTML content of the chapter
      */
     private fun collectChapterContent(startHeader: Element, endHeader: Element?): String {
         val content = StringBuilder()
 
-        // Start collecting from the element AFTER the header's parent div (if any)
-        var currentElement = startHeader.parent()
+        // Check if header is inside a chapter/section div by examining the parent element
+        var parentDiv = startHeader.parent()
+        var isInsideChapterDiv = false
 
-        // If the header is inside a div, start from the div's next sibling
-        if (currentElement != null && currentElement.tagName() == "div") {
-            currentElement = currentElement.nextElementSibling()
+        // Check if parent is a div with class containing "chapter" or "section"
+        if (parentDiv != null && parentDiv.tagName() == "div") {
+            val parentClass = parentDiv.className().lowercase()
+            if (parentClass.contains("chapter") || parentClass.contains("section")) {
+                isInsideChapterDiv = true
+            }
+        }
+
+        // Determine starting point based on structure
+        var currentElement: Element? = if (isInsideChapterDiv) {
+            // If header is in a chapter div, include everything in that div after the header
+            // This gets sibling elements within the same chapter div
+            startHeader.nextElementSibling()
         } else {
-            // Otherwise start from the header's next sibling
-            currentElement = startHeader.nextElementSibling()
+            // Otherwise skip the header's parent div if it exists and start from the next element
+            // This handles books where headers are in separate divs from content
+            if (parentDiv != null && parentDiv.tagName() == "div") {
+                parentDiv.nextElementSibling()
+            } else {
+                startHeader.nextElementSibling()
+            }
         }
 
         // Collect all elements until we hit the next chapter header
         while (currentElement != null) {
-            // Stop if we've reached the next chapter header or its parent div
-            if (currentElement == endHeader ||
-                (endHeader != null && currentElement.select("h1, h2, h3").contains(endHeader))) {
+            // Stop if we've reached the end header
+            if (currentElement == endHeader) {
                 break
             }
 
+            // Stop if this element contains the end header
+            if (endHeader != null && currentElement.select("h1, h2, h3").contains(endHeader)) {
+                break
+            }
+
+            // If we're inside a chapter div, stop at the end of that div
+            // This prevents collecting content from the next chapter
+            if (isInsideChapterDiv && currentElement == parentDiv?.nextElementSibling()) {
+                break
+            }
+
+            // Add this element's HTML to our content
             content.append(currentElement.outerHtml())
             currentElement = currentElement.nextElementSibling()
         }
@@ -365,8 +470,15 @@ class BookParsingRepository @Inject constructor(
 
     /**
      * Builds a complete HTML document for a chapter
+     * Updates image paths to correctly reference the images folder
+     *
+     * @param title The chapter title
+     * @param content The chapter HTML content
+     * @param imagesFolderPath Path to the images folder for fixing image src attributes
      */
-    private fun buildChapterHtml(title: String, content: String): String {
+    private fun buildChapterHtml(title: String, content: String, imagesFolderPath: String): String {
+        val updatedContent = updateImagePaths(content, imagesFolderPath)
+
         return """
             <!DOCTYPE html>
             <html>
@@ -376,10 +488,37 @@ class BookParsingRepository @Inject constructor(
                 <title>$title</title>
             </head>
             <body>
-                $content
+                $updatedContent
             </body>
             </html>
         """.trimIndent()
+    }
+
+    /**
+     * Updates image src paths in HTML content to point to images folder
+     * Uses relative paths since chapter HTML files are stored in book_folder/chapters/
+     * and images are in book_folder/images/
+     *
+     * @param htmlContent The HTML content containing images
+     * @param imagesFolderPath Absolute path to the images folder (not used, kept for compatibility)
+     * @return Updated HTML content with corrected relative image paths
+     */
+    private fun updateImagePaths(htmlContent: String, imagesFolderPath: String): String {
+        val doc = Jsoup.parse(htmlContent)
+        val images = doc.select("img")
+
+        images.forEach { img ->
+            val src = img.attr("src")
+            if (src.isNotEmpty()) {
+                // Extract just the filename from the path (handles relative and absolute paths)
+                val fileName = File(src).name
+                // Use relative path: ../images/filename.jpg
+                // Chapter files are in chapters/ folder, images are in images/ folder (both siblings)
+                img.attr("src", "../images/$fileName")
+            }
+        }
+
+        return doc.body().html()
     }
 
     /**
@@ -404,76 +543,7 @@ class BookParsingRepository @Inject constructor(
 
 
     /**
-     * Helper method to find and copy the cover image from our extracted folder to the book folder
-     * Returns the path to the copied cover image, null if it isn't found
-     */
-    private fun findAndCopyCoverImage(extractedFolder: File, bookFolderPath: String): String? {
-        try {
-            // Common cover page names, at the moment the unzipping was not done so I'm assumign certain values
-            val coverPatterns = listOf(
-                "cover.jpg", "cover.jpeg", "cover.png",
-                "cover-image.jpg", "cover-image.jpeg", "cover-image.png",
-                "cover-thumb.jpg", "cover-medium.jpg"
-            )
-
-            // Searches in the extracted folder and its subfolders
-            val imageFolders = listOf(extractedFolder, File(extractedFolder, "images"))
-
-            // For loop goes through them
-            for (folder in imageFolders) {
-                // Checks if it exists if it doesn't just continue
-                if (!folder.exists()) {
-                    continue
-                }
-
-                // Goes through our common cover image patterns
-                for (pattern in coverPatterns) {
-                    // Gets the file
-                    val imageFile = File(folder, pattern)
-
-                    // If it exists copies the image to the book folder
-                    if (imageFile.exists()) {
-                        val destFile = File(bookFolderPath, "cover.${imageFile.extension}")
-                        imageFile.copyTo(destFile, overwrite = true)
-
-                        Log.d(TAG, "Found and copied the cover image: ${imageFile.name}")
-                        return destFile.absolutePath
-                    }
-                }
-            }
-
-            // If not standard copies just look for any .jog, .jpeg or ,png files in the images folder
-            val imagesFolder = File(extractedFolder, "images")
-
-
-            // If it exists go through goes in the folder for each file find the first one with the below extensions
-            if (imagesFolder.exists()) {
-                val firstImage = imagesFolder.listFiles { file ->
-                    file.extension.lowercase() in listOf("jpg", "jpeg", "png")
-                }?.firstOrNull()
-
-                // If it's not null copies it to our directory
-                if (firstImage != null) {
-                    val destFile = File(bookFolderPath, "cover.${firstImage.extension}")
-                    firstImage.copyTo(destFile, overwrite = true)
-
-
-                    Log.d(TAG, "Using first image found as cover: ${firstImage.name}")
-                    return destFile.absolutePath
-                }
-            }
-
-            // If none of the above work that means no cover image was found
-            Log.w(TAG, "No cover image found in: ${extractedFolder.absolutePath}")
-            return null
-        } catch (e: Exception) {
-            Log.e(TAG, "Error finding/copying cover image: ${e.message}")
-            return null
-        }
-    }
-
-    /**
-     * Gets the current data as a formatted string
+     * Gets the current date as a formatted string
      */
     private fun getCurrentDateString(): String {
         // Simple date format reference: https://developer.android.com/reference/android/icu/text/SimpleDateFormat
