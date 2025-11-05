@@ -60,6 +60,36 @@ class BookReaderViewModel @Inject constructor(
     var isReadingImmersiveMode by mutableStateOf(false)
     var currentChapterIndex by mutableStateOf(0)
 
+    // Get chapters for a specific book as StateFlow
+    fun getChaptersForBook(bookId: Int): StateFlow<List<Chapter>> {
+        return chapterRepository.getChaptersForBook(bookId)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Lazily,
+                initialValue = emptyList()
+            )
+    }
+
+    // Get a specific book by ID as StateFlow
+    fun getBookById(bookId: Int): StateFlow<Book?> {
+        return bookRepository.getBookById(bookId)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Lazily,
+                initialValue = null
+            )
+    }
+
+    // Get a specific chapter by ID as StateFlow
+    fun getChapterById(chapterId: Int): StateFlow<Chapter?> {
+        return chapterRepository.getChapterById(chapterId)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Lazily,
+                initialValue = null
+            )
+    }
+
     init {
         // Load sample books for milestone 1
 //        bookList = listOf(
