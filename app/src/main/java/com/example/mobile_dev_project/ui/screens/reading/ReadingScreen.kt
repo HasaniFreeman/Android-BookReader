@@ -155,11 +155,6 @@ fun ReadingScreen(
                                 .verticalScroll(scrollState),
                             horizontalAlignment = Alignment.Start
                         ) {
-                            Text(
-                                text = ch.chapterTitle ?: "Untitled Chapter",
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
                             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
                             Text(
                                 text = content ?: "Loading...",
