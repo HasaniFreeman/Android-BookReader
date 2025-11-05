@@ -187,176 +187,140 @@ class BookReaderViewModel @Inject constructor(
         )
     }
 
-    init {
-        // Load sample books for milestone 1
-//        bookList = listOf(
-//            Book(1, "Pride and Prejudice", "Jane Austen", R.drawable.default_book, "2025-10-01"),
-//            Book(
-//                2,
-//                "The Great Gatsby",
-//                "F. Scott Fitzgerald",
-//                R.drawable.default_book,
-//                "2025-09-28"
-//            ),
-//            Book(3, "To Kill a Mockingbird", "Harper Lee", R.drawable.default_book, "2025-09-25")
-//        )
-//
-//        fun lipsum(n: Int) = List(n) {
-//            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. " +
-//                    "Praesent volutpat, sapien in interdum sagittis, justo quam feugiat risus, " +
-//                    "ac feugiat augue erat id augue. Suspendisse potenti.\n"
-//        }.joinToString("\n")
-//
-//        // Sample Chapters for milestone 1
-//        chaptersList = listOf(
-//            // Pride and Prejudice chapters
-//            Chapter(1, 1, 1, "Chapter 1: Price and Prejudice 1", content = lipsum(20)),
-//            Chapter(2, 1, 2, "Chapter 2: Price and Prejudice 2", content = lipsum(18)),
-//            Chapter(3, 1, 3, "Chapter 3: Price and Prejudice 3", content = lipsum(24)),
-//            Chapter(4, 1, 4, "Chapter 4: Price and Prejudice 4", content = lipsum(16)),
-//            Chapter(5, 1, 5, "Chapter 5: Price and Prejudice 5", content = lipsum(22)),
-//            // The Great Gatsby chapters
-//            Chapter(6, 2, 1, "Chapter 1: Gatsby 1", content = lipsum(20)),
-//            Chapter(7, 2, 2, "Chapter 2: Gatsby 2", content = lipsum(18)),
-//            Chapter(8, 2, 3, "Chapter 3: Gatsby 3", content = lipsum(24)),
-//            Chapter(9, 2, 4, "Chapter 4: Gatsby 4", content = lipsum(16)),
-//            // To Kill a Mockingbird chapters
-//            Chapter(10, 3, 1, "Chapter 1: Bird 1", content = lipsum(20)),
-//            Chapter(11, 3, 2, "Chapter 2: Bird 2", content = lipsum(18)),
-//            Chapter(12, 3, 3, "Chapter 3: Bird 3", content = lipsum(24))
-//        )
-//    }
+    // init block removed - all initialization is now done through StateFlow
 
-        fun updateUrlInput(newUrl: String) {
-            urlInput = newUrl
-        }
+    fun updateUrlInput(newUrl: String) {
+        urlInput = newUrl
+    }
 
-        fun downloadBook() {
-            if (urlInput.isNotBlank()) {
-                isDownloading = true
-                downloadMessage = "Starting download..."
+    fun downloadBook() {
+        if (urlInput.isNotBlank()) {
+            isDownloading = true
+            downloadMessage = "Starting download..."
 
-
-                viewModelScope.launch(Dispatchers.IO) {
-                    try {
-                        // STEP 1: DOWNLOAD
-                        withContext(Dispatchers.Main) {
-                            downloadMessage = "Step 1/4: Downloading book..."
-                        }
-
-                        val bookName = "Downloaded_Book_${System.currentTimeMillis()}"
-                        val bookFolder = fileRepository.createBookFolder(bookName)
-                        val zipFileName = "book.zip"
-                        val destinationFile = File(bookFolder, zipFileName)
-
-                        val (downloadSuccess, errorMessage) = fileRepository.downloadFile(urlInput, destinationFile)
-
-                        if (!downloadSuccess) {
-                            withContext(Dispatchers.Main) {
-                                downloadMessage = "ERROR: Download failed.\nReason: $errorMessage\n\nPlease check the URL and try again."
-                                isDownloading = false
-                            }
-                            return@launch
-                        }
-
-                        withContext(Dispatchers.Main) {
-                            downloadMessage =
-                                "Step 1/4: ✓ Download complete (${destinationFile.length() / 1024} KB)"
-                        }
-
-                        // STEP 2: UNZIP
-                        withContext(Dispatchers.Main) {
-                            downloadMessage += "\nStep 2/4: Unzipping files..."
-                        }
-
-                        val unzipSuccess = fileRepository.unzipBook(destinationFile, "extracted")
-
-                        if (!unzipSuccess) {
-                            withContext(Dispatchers.Main) {
-                                downloadMessage += "\nERROR: Unzip failed"
-                                isDownloading = false
-                            }
-                            return@launch
-                        }
-
-                        val extractedFolder = File(bookFolder, "extracted")
-                        withContext(Dispatchers.Main) {
-                            downloadMessage += "\nStep 2/4: ✓ Unzip complete"
-                        }
-
-                        // STEP 3: PARSE AND SAVE TO DATABASE
-                        withContext(Dispatchers.Main) {
-                            downloadMessage += "\nStep 3/4: Parsing book content and saving to database..."
-                        }
-
-                        // Use parseAndSaveBook which handles parsing and saving
-                        val bookId = bookParsingRepository.parseAndSaveBook(
-                            extractedFolder.absolutePath,
-                            urlInput
-                        )
-
-                        if (bookId == null) {
-                            withContext(Dispatchers.Main) {
-                                downloadMessage += "\nERROR: Parsing and saving failed"
-                                isDownloading = false
-                            }
-                            return@launch
-                        }
-
-                        withContext(Dispatchers.Main) {
-                            downloadMessage += "\nStep 3/4: ✓ Parsed and saved book to database (ID: $bookId)"
-                        }
-
-                        withContext(Dispatchers.Main) {
-                            downloadMessage += "\nStep 4/4: ✓ Complete!\n\n✓ SUCCESS! Book added to library"
-                            isDownloading = false
-                            urlInput = "" // Clear the URL input
-                        }
-
-                    } catch (e: Exception) {
-                        withContext(Dispatchers.Main) {
-                            downloadMessage =
-                                "ERROR: ${e.message}\n${e.stackTraceToString().take(200)}"
-                            isDownloading = false
-                        }
-                        e.printStackTrace()
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    // STEP 1: DOWNLOAD
+                    withContext(Dispatchers.Main) {
+                        downloadMessage = "Step 1/4: Downloading book..."
                     }
+
+                    val bookName = "Downloaded_Book_${System.currentTimeMillis()}"
+                    val bookFolder = fileRepository.createBookFolder(bookName)
+                    val zipFileName = "book.zip"
+                    val destinationFile = File(bookFolder, zipFileName)
+
+                    val (downloadSuccess, errorMessage) = fileRepository.downloadFile(
+                        urlInput,
+                        destinationFile
+                    )
+
+                    if (!downloadSuccess) {
+                        withContext(Dispatchers.Main) {
+                            downloadMessage =
+                                "ERROR: Download failed.\nReason: $errorMessage\n\nPlease check the URL and try again."
+                            isDownloading = false
+                        }
+                        return@launch
+                    }
+
+                    withContext(Dispatchers.Main) {
+                        downloadMessage =
+                            "Step 1/4: ✓ Download complete (${destinationFile.length() / 1024} KB)"
+                    }
+
+                    // STEP 2: UNZIP
+                    withContext(Dispatchers.Main) {
+                        downloadMessage += "\nStep 2/4: Unzipping files..."
+                    }
+
+                    val unzipSuccess = fileRepository.unzipBook(destinationFile, "extracted")
+
+                    if (!unzipSuccess) {
+                        withContext(Dispatchers.Main) {
+                            downloadMessage += "\nERROR: Unzip failed"
+                            isDownloading = false
+                        }
+                        return@launch
+                    }
+
+                    val extractedFolder = File(bookFolder, "extracted")
+                    withContext(Dispatchers.Main) {
+                        downloadMessage += "\nStep 2/4: ✓ Unzip complete"
+                    }
+
+                    // STEP 3: PARSE AND SAVE TO DATABASE
+                    withContext(Dispatchers.Main) {
+                        downloadMessage += "\nStep 3/4: Parsing book content and saving to database..."
+                    }
+
+                    // Use parseAndSaveBook which handles parsing and saving
+                    val bookId = bookParsingRepository.parseAndSaveBook(
+                        extractedFolder.absolutePath,
+                        urlInput
+                    )
+
+                    if (bookId == null) {
+                        withContext(Dispatchers.Main) {
+                            downloadMessage += "\nERROR: Parsing and saving failed"
+                            isDownloading = false
+                        }
+                        return@launch
+                    }
+
+                    withContext(Dispatchers.Main) {
+                        downloadMessage += "\nStep 3/4: ✓ Parsed and saved book to database (ID: $bookId)"
+                    }
+
+                    withContext(Dispatchers.Main) {
+                        downloadMessage += "\nStep 4/4: ✓ Complete!\n\n✓ SUCCESS! Book added to library"
+                        isDownloading = false
+                        urlInput = "" // Clear the URL input
+                    }
+
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        downloadMessage =
+                            "ERROR: ${e.message}\n${e.stackTraceToString().take(200)}"
+                        isDownloading = false
+                    }
+                    e.printStackTrace()
                 }
-            } else {
-                downloadMessage = "Please enter a valid URL"
             }
+        } else {
+            downloadMessage = "Please enter a valid URL"
         }
+    }
 
 
-        fun clearMessage() {
-            downloadMessage = ""
-        }
+    fun clearMessage() {
+        downloadMessage = ""
+    }
 
+    fun selectedBook(bookId: Int) {
+        selectedBookId = bookId
+    }
 
-        fun selectedBook(bookId: Int) {
-            selectedBookId = bookId
-        }
+    fun toggleTocImmersiveMode() {
+        isTocImmersiveMode = !isTocImmersiveMode
+    }
 
-        fun toggleTocImmersiveMode() {
-            isTocImmersiveMode = !isTocImmersiveMode
-        }
+    fun updateTocImmersiveMode(enabled: Boolean) {
+        isTocImmersiveMode = enabled
+    }
 
-        fun updateTocImmersiveMode(enabled: Boolean) {
-            isTocImmersiveMode = enabled
-        }
+    // These functions for book reader
+    fun toggleReadingImmersiveMode() {
+        isReadingImmersiveMode = !isReadingImmersiveMode
+    }
 
-        // These functions for book reader
-        fun toggleReadingImmersiveMode() {
-            isReadingImmersiveMode = !isReadingImmersiveMode
-        }
+    fun updateReadingImmersiveMode(enabled: Boolean) {
+        isReadingImmersiveMode = enabled
+    }
 
-        fun updateReadingImmersiveMode(enabled: Boolean) {
-            isReadingImmersiveMode = enabled
-        }
-
-        fun updateCurrentChapterIndex(index: Int) {
-            currentChapterIndex = index
-        }
+    fun updateCurrentChapterIndex(index: Int) {
+        currentChapterIndex = index
+    }
 
     // Get chapter index in book's chapter list (synchronous version - use with caution)
     // Note: This is a suspend function that should be called from a coroutine context
@@ -369,20 +333,20 @@ class BookReaderViewModel @Inject constructor(
 //        return getChapterById(chapterId)?.content ?: ""
 //    }
 
-        // Useful methods for Search
-        fun updateSearchQuery(query: String) {
-            searchQuery = query
+    // Useful methods for Search
+    fun updateSearchQuery(query: String) {
+        searchQuery = query
+    }
+
+    fun performSearch() {
+        if (searchQuery.isBlank()) {
+            searchResults = emptyList()
+            return
         }
 
-        fun performSearch() {
-            if (searchQuery.isBlank()) {
-                searchResults = emptyList()
-                return
-            }
-
-            isSearching = true
-            val query = searchQuery.lowercase()
-            val results = mutableListOf<SearchResult>()
+        isSearching = true
+        val query = searchQuery.lowercase()
+        val results = mutableListOf<SearchResult>()
 
         viewModelScope.launch {
             selectedBookId?.let { bookId ->
@@ -403,11 +367,12 @@ class BookReaderViewModel @Inject constructor(
             searchResults = results
             isSearching = false
         }
+    }
 
-        fun clearSearch() {
-            searchQuery = ""
-            searchResults = emptyList()
-        }
+    fun clearSearch() {
+        searchQuery = ""
+        searchResults = emptyList()
+    }
 
     // Test function for unzipping downloaded books
     fun testUnzipBook() {
@@ -444,7 +409,8 @@ class BookReaderViewModel @Inject constructor(
                     if (success) {
                         val extractedFolder = File(zipFile.parentFile, "extracted")
                         val fileCount = extractedFolder.walkTopDown().count { it.isFile }
-                        unzipMessage = "SUCCESS: Unzipped ${zipFile.name}\nFiles extracted: $fileCount"
+                        unzipMessage =
+                            "SUCCESS: Unzipped ${zipFile.name}\nFiles extracted: $fileCount"
                     } else {
                         unzipMessage = "ERROR: Failed to unzip ${zipFile.name}"
                     }
