@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.ui.viewmodel
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -14,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.util.Log
 import java.io.File
 import javax.inject.Inject
 import com.example.mobile_dev_project.data.repository.BookParsingRepository
@@ -60,6 +62,13 @@ class BookReaderViewModel @Inject constructor(
     var isReadingImmersiveMode by mutableStateOf(false)
     var currentChapterIndex by mutableStateOf(0)
 
+    // Cache for chapter content (chapterId -> content)
+    private val chapterContentCache = mutableStateMapOf<Int, String>()
+    
+    companion object {
+        private const val TAG = "BookReaderViewModel"
+    }
+
     // Get chapters for a specific book as StateFlow
     fun getChaptersForBook(bookId: Int): StateFlow<List<Chapter>> {
         return chapterRepository.getChaptersForBook(bookId)
@@ -88,6 +97,92 @@ class BookReaderViewModel @Inject constructor(
                 started = SharingStarted.Lazily,
                 initialValue = null
             )
+    }
+
+    // Load chapter content from HTML file path
+    fun loadChapterContent(chapter: Chapter): StateFlow<String> {
+        val chapterId = chapter.chapterId
+        Log.d(TAG, "Loading content for chapter ID: $chapterId, title: ${chapter.chapterTitle}")
+        
+        // Return cached content if available
+        chapterContentCache[chapterId]?.let { cachedContent ->
+            Log.d(TAG, "Returning cached content for chapter $chapterId")
+            return flowOf(cachedContent).stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Lazily,
+                initialValue = cachedContent
+            )
+        }
+
+        // Check if file path is valid
+        val filePath = chapter.htmlFilePath
+        if (filePath.isNullOrBlank()) {
+            val errorMsg = "Chapter file path is missing for chapter $chapterId"
+            Log.e(TAG, errorMsg)
+            chapterContentCache[chapterId] = errorMsg
+            return flowOf(errorMsg).stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Lazily,
+                initialValue = errorMsg
+            )
+        }
+        
+        Log.d(TAG, "Loading chapter content from: $filePath")
+
+        // Load content from file in background
+        val contentFlow = flow {
+            val content = withContext(Dispatchers.IO) {
+                try {
+                    val file = File(filePath)
+                    if (!file.exists()) {
+                        "Chapter file not found at: $filePath"
+                    } else if (!file.isFile) {
+                        "Chapter path is not a file: $filePath"
+                    } else if (!file.canRead()) {
+                        "Cannot read chapter file: $filePath"
+                    } else {
+                        // Read HTML file and extract text content
+                        val htmlContent = file.readText(charset = Charsets.UTF_8)
+                        // Simple HTML to plain text extraction (can be improved)
+                        htmlContent
+                            .replace(Regex("<[^>]+>"), "") // Remove HTML tags
+                            .replace(Regex("&nbsp;"), " ")
+                            .replace(Regex("&amp;"), "&")
+                            .replace(Regex("&lt;"), "<")
+                            .replace(Regex("&gt;"), ">")
+                            .replace(Regex("&quot;"), "\"")
+                            .replace(Regex("&#39;"), "'")
+                            .trim()
+                    }
+                } catch (e: java.io.FileNotFoundException) {
+                    val errorMsg = "File not found: ${e.message}"
+                    Log.e(TAG, errorMsg, e)
+                    errorMsg
+                } catch (e: java.io.IOException) {
+                    val errorMsg = "IO Error reading file: ${e.message}"
+                    Log.e(TAG, errorMsg, e)
+                    errorMsg
+                } catch (e: SecurityException) {
+                    val errorMsg = "Permission denied: ${e.message}"
+                    Log.e(TAG, errorMsg, e)
+                    errorMsg
+                } catch (e: Exception) {
+                    val errorMsg = "Error loading chapter: ${e.javaClass.simpleName} - ${e.message}"
+                    Log.e(TAG, errorMsg, e)
+                    errorMsg
+                }
+            }
+            // Cache the content
+            chapterContentCache[chapterId] = content
+            Log.d(TAG, "Successfully loaded and cached content for chapter $chapterId (${content.length} chars)")
+            emit(content)
+        }
+
+        return contentFlow.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Lazily,
+            initialValue = "Loading..."
+        )
     }
 
     init {
