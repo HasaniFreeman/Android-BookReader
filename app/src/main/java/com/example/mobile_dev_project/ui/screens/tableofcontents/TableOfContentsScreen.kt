@@ -16,11 +16,12 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.entities.Chapter
 import com.example.mobile_dev_project.ui.theme.AppTheme
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
-import com.example.mobile_dev_project.ui.data_classes.Chapter
 
 /**
  * Table of Contents Screen FOR MILESTONE 1
@@ -47,13 +48,17 @@ fun TableOfContentsScreen(
         tocViewModel.selectedBook(bookId)
     }
 
-    val chapters = remember(bookId) {
+    // Collect chapters from StateFlow
+    val chaptersStateFlow = remember(bookId) {
         tocViewModel.getChaptersForBook(bookId)
     }
+    val chapters by chaptersStateFlow.collectAsStateWithLifecycle()
 
-    val book = remember(bookId) {
+    // Collect book from StateFlow
+    val bookStateFlow = remember(bookId) {
         tocViewModel.getBookById(bookId)
     }
+    val book by bookStateFlow.collectAsStateWithLifecycle()
 
     // Immersive mode state
     val isImmersive = tocViewModel.isTocImmersiveMode
@@ -141,13 +146,13 @@ fun TableOfContentsScreen(
                     contentPadding = PaddingValues(dimensionResource(id = R.dimen.padding_medium)),
                     verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small))
                 ) {
-                    items(chapters) { chapter ->
+                    items(chapters, key = { it.chapterId }) { chapter ->
                         ChapterItem(
                             chapter = chapter,
                             onChapterClick = {
                                 // Navigates to reading screen where the chapter is tapped
                                 // Reading screen needs to be implemented
-                                onNavigateToReading(chapter.id)
+                                onNavigateToReading(chapter.chapterId)
                             }
                         )
                     }
@@ -229,7 +234,7 @@ fun ChapterItem(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = chapter.title,
+                    text = chapter.chapterTitle,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
