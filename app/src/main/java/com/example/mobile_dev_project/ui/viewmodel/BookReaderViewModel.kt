@@ -5,23 +5,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.data.entities.Book
 import com.example.mobile_dev_project.data.entities.Chapter
 import com.example.mobile_dev_project.ui.data_classes.SearchResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
-import com.example.mobile_dev_project.data.entities.ReadingProgress
 import com.example.mobile_dev_project.data.repository.BookParsingRepository
 import com.example.mobile_dev_project.data.repository.BookRepository
 import com.example.mobile_dev_project.data.repository.ChapterRepository
-import kotlinx.coroutines.flow.firstOrNull
-import java.time.Instant
 
 
 @HiltViewModel
@@ -32,8 +29,13 @@ class BookReaderViewModel @Inject constructor(
     private val chapterRepository: ChapterRepository
 ) : ViewModel() {
 
-    // For Home Screen (books list)
-    var bookList by mutableStateOf(emptyList<Book>())
+    // Expose all books as StateFlow from repository
+    val books: StateFlow<List<Book>> = bookRepository.allBooks
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Lazily,
+            initialValue = emptyList()
+        )
 
     // For Download Screen (url input & message)
     var urlInput by mutableStateOf("")
