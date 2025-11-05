@@ -43,9 +43,11 @@ class BookReaderViewModel @Inject constructor(
     var urlInput by mutableStateOf("")
     var isDownloading by mutableStateOf(false)
     var downloadMessage by mutableStateOf("")
+    
+    // For Unzip testing functionality
+    var isUnzipping by mutableStateOf(false)
+    var unzipMessage by mutableStateOf("")
 
-    // Chapters List for Table of Contents Screen
-    private var chaptersList by mutableStateOf(emptyList<Chapter>())
 
     // Currently selected book
     var selectedBookId by mutableStateOf<Int?>(null)
@@ -247,11 +249,11 @@ class BookReaderViewModel @Inject constructor(
                         val zipFileName = "book.zip"
                         val destinationFile = File(bookFolder, zipFileName)
 
-                        val downloadSuccess = fileRepository.downloadFile(urlInput, destinationFile)
+                        val (downloadSuccess, errorMessage) = fileRepository.downloadFile(urlInput, destinationFile)
 
                         if (!downloadSuccess) {
                             withContext(Dispatchers.Main) {
-                                downloadMessage = "ERROR: Download failed. Please check the URL."
+                                downloadMessage = "ERROR: Download failed.\nReason: $errorMessage\n\nPlease check the URL and try again."
                                 isDownloading = false
                             }
                             return@launch
@@ -282,72 +284,31 @@ class BookReaderViewModel @Inject constructor(
                             downloadMessage += "\nStep 2/4: ✓ Unzip complete"
                         }
 
-                        // STEP 3: PARSE
+                        // STEP 3: PARSE AND SAVE TO DATABASE
                         withContext(Dispatchers.Main) {
-                            downloadMessage += "\nStep 3/4: Parsing book content..."
+                            downloadMessage += "\nStep 3/4: Parsing book content and saving to database..."
                         }
 
-                        val parsedBook = bookParsingRepository.parseBook(
+                        // Use parseAndSaveBook which handles parsing and saving
+                        val bookId = bookParsingRepository.parseAndSaveBook(
                             extractedFolder.absolutePath,
-                            bookFolder.absolutePath
+                            urlInput
                         )
 
-                        if (parsedBook == null) {
+                        if (bookId == null) {
                             withContext(Dispatchers.Main) {
-                                downloadMessage += "\nERROR: Parsing failed"
+                                downloadMessage += "\nERROR: Parsing and saving failed"
                                 isDownloading = false
                             }
                             return@launch
                         }
 
                         withContext(Dispatchers.Main) {
-                            downloadMessage += "\nStep 3/4: ✓ Parsed ${parsedBook.chapters.size} chapters"
+                            downloadMessage += "\nStep 3/4: ✓ Parsed and saved book to database (ID: $bookId)"
                         }
-
-                        // STEP 4: SAVE TO DATABASE
-                        withContext(Dispatchers.Main) {
-                            downloadMessage += "\nStep 4/4: Saving to database..."
-                        }
-
-                        // Create Book entity with current timestamp
-                        val book = Book(
-                            title = parsedBook.title,
-                            author = parsedBook.author,
-                            coverImagePath = parsedBook.coverImagePath,
-                            dateAdded = System.currentTimeMillis().toString(),
-                            dateLastAccessed = System.currentTimeMillis().toString(),
-                            folderPath = bookFolder.absolutePath,
-                            sourceUrl = urlInput
-                        )
-
-                        // Insert book and get the generated ID
-                        bookRepository.insert(book)
-
-                        // Get the inserted book to retrieve its ID
-                        val insertedBook = bookRepository.getBookById(book.bookId)
-                        var bookId = 0
-                        insertedBook.collect { foundBook ->
-                            if (foundBook != null) {
-                                bookId = foundBook.bookId
-                            }
-                        }
-
-                        // Convert ParsedChapters to Chapter entities and insert
-                        val chapters = parsedBook.chapters.map { parsedChapter ->
-                            Chapter(
-                                bookId = bookId,
-                                chapterNumber = parsedChapter.chapterNumber,
-                                chapterTitle = parsedChapter.title,
-                                htmlFilePath = parsedChapter.htmlFilePath
-                            )
-                        }
-
-                        chapterRepository.insertAll(chapters)
-
-
 
                         withContext(Dispatchers.Main) {
-                            downloadMessage += "\nStep 4/4: ✓ Saved to database\n\n✓ SUCCESS! Book added to library"
+                            downloadMessage += "\nStep 4/4: ✓ Complete!\n\n✓ SUCCESS! Book added to library"
                             isDownloading = false
                             urlInput = "" // Clear the URL input
                         }
@@ -371,10 +332,6 @@ class BookReaderViewModel @Inject constructor(
             downloadMessage = ""
         }
 
-        // Useful methods for Table of Contents
-        fun getChaptersForBook(bookId: Int): List<Chapter> {
-            return chaptersList.filter { it.bookId == bookId }
-        }
 
         fun selectedBook(bookId: Int) {
             selectedBookId = bookId
@@ -401,14 +358,12 @@ class BookReaderViewModel @Inject constructor(
             currentChapterIndex = index
         }
 
-        fun getChapterById(chapterId: Int): Chapter? {
-            return chaptersList.find { it.chapterId == chapterId }
-        }
-
-        fun getChapterIndexInBook(bookId: Int, chapterId: Int): Int {
-            return getChaptersForBook(bookId).indexOfFirst { it.chapterId == chapterId }
-                .coerceAtLeast(0)
-        }
+    // Get chapter index in book's chapter list (synchronous version - use with caution)
+    // Note: This is a suspend function that should be called from a coroutine context
+    suspend fun getChapterIndexInBook(bookId: Int, chapterId: Int): Int {
+        val chapters = chapterRepository.getChaptersForBook(bookId).first()
+        return chapters.indexOfFirst { it.chapterId == chapterId }.coerceAtLeast(0)
+    }
 
 //    fun getChapterContent(chapterId: Int): String {
 //        return getChapterById(chapterId)?.content ?: ""
@@ -429,8 +384,9 @@ class BookReaderViewModel @Inject constructor(
             val query = searchQuery.lowercase()
             val results = mutableListOf<SearchResult>()
 
+        viewModelScope.launch {
             selectedBookId?.let { bookId ->
-                val chapters = getChaptersForBook(bookId)
+                val chapters = chapterRepository.getChaptersForBook(bookId).first()
                 chapters.forEach { chapter ->
                     if (chapter.chapterTitle.lowercase().contains(query)) {
                         results.add(
@@ -444,7 +400,6 @@ class BookReaderViewModel @Inject constructor(
                     }
                 }
             }
-
             searchResults = results
             isSearching = false
         }
@@ -452,6 +407,56 @@ class BookReaderViewModel @Inject constructor(
         fun clearSearch() {
             searchQuery = ""
             searchResults = emptyList()
+        }
+
+    // Test function for unzipping downloaded books
+    fun testUnzipBook() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                withContext(Dispatchers.Main) {
+                    isUnzipping = true
+                    unzipMessage = "Searching for downloaded ZIP files..."
+                }
+
+                // Find the first ZIP file in the downloads folder
+                val tempFile = fileRepository.createFile("books", "temp")
+                val downloadsFolder = tempFile.parentFile ?: return@launch
+                val zipFiles = downloadsFolder.walkTopDown()
+                    .filter { it.isFile && it.extension.equals("zip", ignoreCase = true) }
+                    .toList()
+
+                if (zipFiles.isEmpty()) {
+                    withContext(Dispatchers.Main) {
+                        unzipMessage = "ERROR: No ZIP files found in downloads folder"
+                        isUnzipping = false
+                    }
+                    return@launch
+                }
+
+                val zipFile = zipFiles.first()
+                withContext(Dispatchers.Main) {
+                    unzipMessage = "Found ZIP: ${zipFile.name}\nUnzipping..."
+                }
+
+                val success = fileRepository.unzipBook(zipFile, "extracted")
+
+                withContext(Dispatchers.Main) {
+                    if (success) {
+                        val extractedFolder = File(zipFile.parentFile, "extracted")
+                        val fileCount = extractedFolder.walkTopDown().count { it.isFile }
+                        unzipMessage = "SUCCESS: Unzipped ${zipFile.name}\nFiles extracted: $fileCount"
+                    } else {
+                        unzipMessage = "ERROR: Failed to unzip ${zipFile.name}"
+                    }
+                    isUnzipping = false
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    unzipMessage = "ERROR: ${e.message}"
+                    isUnzipping = false
+                }
+                e.printStackTrace()
+            }
         }
     }
 }
