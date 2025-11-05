@@ -91,9 +91,17 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideBookParsingRepository(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
+        bookRepository: BookRepository,
+        chapterRepository: ChapterRepository,
+        fileRepository: FileRepository
     ): BookParsingRepository {
-        return BookParsingRepository(context)
+        return BookParsingRepository(
+            context = context,
+            bookRepository = bookRepository,
+            chapterRepository = chapterRepository,
+            fileRepository = fileRepository
+        )
     }
 
 }
