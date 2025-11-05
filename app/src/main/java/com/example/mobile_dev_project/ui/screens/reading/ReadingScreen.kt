@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
+import androidx.compose.ui.viewinterop.AndroidView
 
 /**
  * Reading Screen - PLACEHOLDER
@@ -177,10 +178,23 @@ fun ReadingScreen(
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
-                            Text(
-                                text = content ?: "Loading...",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onBackground
+                            AndroidView(
+                                modifier = Modifier.fillMaxSize(),
+                                factory = { context ->
+                                    android.webkit.WebView(context).apply {
+                                        settings.apply {
+                                            javaScriptEnabled = false
+                                            allowFileAccess = true
+                                            allowContentAccess = true
+                                        }
+                                    }
+                                },
+                                update = { webView ->
+                                    val chapterFile = java.io.File(ch.htmlFilePath)
+                                    if (chapterFile.exists()) {
+                                        webView.loadUrl("file://${ch.htmlFilePath}")
+                                    }
+                                }
                             )
                             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
                         }
