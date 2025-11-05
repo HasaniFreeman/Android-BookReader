@@ -2,12 +2,18 @@ package com.example.mobile_dev_project.data.repository
 
 import android.content.Context
 import android.util.Log
+import com.example.mobile_dev_project.data.entities.Book
+import com.example.mobile_dev_project.data.entities.Chapter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -15,7 +21,10 @@ import javax.inject.Inject
  * It will handle the extraction of book metadata, chapters, and cover images
  */
 class BookParsingRepository @Inject constructor(
-    private val context: Context
+    private val context: Context,
+    private val bookRepository: BookRepository,
+    private val chapterRepository: ChapterRepository,
+    private val fileRepository: FileRepository
 ) {
     // Companion Object, used to created a class-level string constant
     // Contains the name of the class, in this case BookParsingRepository
@@ -24,37 +33,18 @@ class BookParsingRepository @Inject constructor(
     }
 
     /**
-     * Data class that holds our parsed book information
-     */
-    data class ParsedBook(
-        val title: String,
-        val author: String,
-        val chapters: List<ParsedChapter>,
-        val coverImagePath: String?
-    )
-
-    /**
-     * Data class that holds our parsed chapter information
-     */
-    data class ParsedChapter(
-        val chapterNumber: Int,
-        val title: String,
-        val htmlFilePath: String
-    )
-
-    /**
-     * Main Entry point of the repository, parses an extracted book folder
+     * Main Entry point of the repository, parses an extracted book folder and saves to database
      *
      * @param extractedFolderPath Path to our extracted book folder
-     * @param bookFolderPath Path where our processed chapters should be saved
-     * @return ParsedBook with all the extraction information, null if the parsing fails
+     * @param sourceURL Original URL the book was downloaded from
+     * @return Book ID of inserted book or null if parsing/saving fails
      */
     // We specify that this function is suspended, used by Kotlin Coroutines, this allows us to run this function asynchronously without blocking the thread
     // withContext switches the context by suspending the current dispatcher and switching to Dispatchers.IO
     // We do this because this function waits for the result of an external source hence I/O
     // This makes sure the main thread is still free
     // Reference: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/with-context.html
-    suspend fun parseBook(extractedFolderPath: String, bookFolderPath: String): ParsedBook? = withContext(Dispatchers.IO) {
+    suspend fun parseAndSaveBook(extractedFolderPath: String, sourceUrl: String): Int? = withContext(Dispatchers.IO){
         try {
             // Android logging utility, used for debugging to Logcat
             // We use this with the constant TAG defined earlier to know what operations are happening
@@ -66,13 +56,13 @@ class BookParsingRepository @Inject constructor(
 
 
             // Checks if the file object exists or is a directory if not exits the context with null and logs an error
-            if (!extractedFolder.exists()) {
+            if (!extractedFolder.exists() || !extractedFolder.isDirectory) {
                 Log.e(TAG, "Extracted folder does not exist: $extractedFolderPath")
                 return@withContext null
             }
 
             // Finds the main HTML file of the book
-            // Depemnding on where you download from it's either index.html or pg*.html
+            // Depending on where you download from it's either index.html or pg*.html
             val mainHtmlFile = findMainHtmlFile(extractedFolder)
 
             // If mainHtmlFile is null, logs an error, exits the context
@@ -92,23 +82,75 @@ class BookParsingRepository @Inject constructor(
 
             Log.d(TAG, "Extracted metadata: Title: $title, Author: $author")
 
-            // Finds and copy the cover image if any
-            val coverImagePath = findAndCopyCoverImage(extractedFolder, bookFolderPath)
+            // Creates a new book folder using a cleaned up title
+            val cleanTitle = title
+                .lowercase()
+                .replace(Regex("[^a-z0-9_]"), "_")
+                .replace(Regex("_+"), "_")
+                .trim('_')
+                .take(50)
 
-            // Extracts the chapters
-            val chapters = extractChapters(doc, bookFolderPath)
+            val bookFolder = fileRepository.createBookFolder(cleanTitle)
 
-            Log.d(TAG, "Succesfully parsed ${chapters.size} chapters")
+            Log.d(TAG, "Created book folder at: ${bookFolder.absolutePath}")
 
-            // Create a Parsed Book Object if the book was succesfully parsed
-            ParsedBook(
+            // Gets the cover image path from the extracted folder copies it to the book folder we just created
+            val coverImagePath = findAndCopyCoverImage(extractedFolder, bookFolder.absolutePath)
+
+            // Extracts the chapters and save the HTML file to the newly created book folder
+            val chapterData = extractAndSaveChapters(doc, bookFolder.absolutePath)
+
+            Log.d(TAG, "Succesfully parsed ${chaptersData.size} chapters")
+
+            // Insert the Book into the database
+            val currentDate = getCurrentDateString()
+            val book = Book(
+                // Auto-Generated by Room
+                bookId = 0,
                 title = title,
                 author = author,
-                chapters = chapters,
-                coverImagePath = coverImagePath
+                coverImagePath = coverImagePath,
+                folderPath = bookFolder.absolutePath,
+                sourceUrl = sourceUrl,
+                dateAdded = currentDate,
+                dateLastAccessed = null
             )
+
+            bookRepository.insert(book)
+            Log.d(TAG, "Inserted book into database: $title")
+
+            // Retrieve the inserted books ID
+            // This delay ensures the insert completes
+            kotlinx.coroutines.delay(100)
+            val insertedBook = bookRepository.findBooksByTitle(title).first().firstOrNull()
+
+            if (insertedBook == null) {
+                Log.e(TAG, "Failed to retrieve inserted book from the database")
+                return@withContext null
+            }
+
+            val bookId = insertedBook.bookId
+            Log.d(TAG, "Retrieved book ID: $bookId")
+
+            // Creates Chapter entity and inserts it into the database
+            val chapters = chapterData.mapIndexed { index, (chapterTitle, htmlPath) ->
+                Chapter(
+                    chapterId = 0,
+                    bookId = bookId,
+                    chapterNumber = index + 1,
+                    chapterTitle = chapterTitle,
+                    htmlFilePath = htmlPath
+                )
+            }
+
+            chapterRepository.insertAll(chapters)
+            Log.d(TAG, "Inserted ${chapters.size} chapters into the database")
+
+            //Returns the book ID
+            bookId
         } catch (e: Exception) {
-            Log.e(TAG, "Error parsing book ${e.message}", e)
+            Log.e(TAG, "Error parsing and saving book ${e.message}", e)
+            e.printStackTrace()
             null
         }
     }
@@ -206,13 +248,13 @@ class BookParsingRepository @Inject constructor(
 
     /**
      * Helper method extracts the chapters from the HTML document
-     * Identifies the possible chapter boundaries and savves them each in a separate HTML file
+     * Saves them as separate HTML files
+     * Returns a list of chapter title, and html file path pairs
      */
-    private fun extractChapters(doc: Document, bookFolderPath: String): List<ParsedChapter> {
-        // Creates a mutable list of parsed chapters that can change
+    private fun extractAndSaveChapters(doc: Document, bookFolderPath: String): List<Pair<String, String>> {
 
-        // Finds the chapters folder if it doesn't exist create one using mkdir
-        val chapters = mutableListOf<ParsedChapter>()
+        // Reference https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-pair/
+        val chapterData = mutableListOf<Pair<String, String>>()
         val chaptersFolder = File(bookFolderPath, "chapters")
         if (!chaptersFolder.exists()) {
             chaptersFolder.mkdirs()
@@ -228,11 +270,11 @@ class BookParsingRepository @Inject constructor(
         if (chapterHeaders.isEmpty()) {
             Log.w(TAG, "No chapter headers found, book only as a single chapter then")
             // If no chapters are found saves the entire book into one chapter
-            val singleChapter = createSingleChapter(doc, bookFolderPath)
-            if (singleChapter != null) {
-                chapters.add(singleChapter)
+            val singleChapterData = createSingleChapter(doc, bookFolderPath)
+            if (singleChapterData != null) {
+                chapterData.add(singleChapterData)
             }
-            return chapters
+            return chapterData
         }
 
 
@@ -241,7 +283,6 @@ class BookParsingRepository @Inject constructor(
             try {
                 // We get the chapter number by doing index + 1, reason being it starts at 0
                 val chapterNumber = index + 1
-
 
                 // Helper method will get the chapter title cleaned up
                 val chapterTitle = cleanChapterTitle(header.text())
@@ -255,55 +296,35 @@ class BookParsingRepository @Inject constructor(
                 val htmlContent = buildChapterHtml(chapterTitle, chapterContent)
                 chapterFile.writeText(htmlContent)
 
-                // Adds a ParsedChapter object to chapters mutable list
-                chapters.add(
-                    ParsedChapter(
-                        chapterNumber = chapterNumber,
-                        title = chapterTitle,
-                        htmlFilePath = chapterFile.absolutePath
-                    )
-                )
+                chapterData.add(Pair(chapterTitle, chapterFile.absolutePath))
 
                 Log.d(TAG, "Saved Chapter $chapterNumber: $chapterTitle")
             } catch (e: Exception) {
                 Log.e(TAG, "Error processing chapter ${index + 1}: ${e.message}")
             }
         }
-        return chapters
+        return chapterData
     }
 
     /**
      * Helper method creates a single chapter from the entire document body
      * We do this if a book has no chapters
      */
-    private fun createSingleChapter(doc: Document, bookFolderPath: String): ParsedChapter? {
-        try {
+    private fun createSingleChapter(doc: Document, bookFolderPath: String): Pair<String, String>?{
+        return try {
             val chaptersFolder = File(bookFolderPath, "chapters")
+            if (!chaptersFolder.exists()) chaptersFolder.mkdirs()
 
-            // If the folder doesn't exit create one
-            if (!chaptersFolder.exists()) {
-                chaptersFolder.mkdirs()
-            }
-
-            // Gets the doucment boyd, name the file the chapter file, get the html content and write it to chapter file
             val body = doc.body()
             val fileName = "chapter_1.html"
             val chapterFile = File(chaptersFolder, fileName)
             val htmlContent = buildChapterHtml("Full Text", body.html())
             chapterFile.writeText(htmlContent)
 
-            // Created a Parsed Chapter Object
-            val parsedChapter = ParsedChapter(
-                chapterNumber = 1,
-                title = "Full Text",
-                htmlFilePath = chapterFile.absolutePath
-            )
-
-
-            return parsedChapter
+            Pair("Full Text", chapterFile.absolutePath)
         } catch (e: Exception) {
-            Log.e(TAG, "Error creating the single chapter: ${e.message}")
-            return null
+            Log.e(TAG, "Error creating single chapter: ${e.message}")
+            null
         }
     }
     /**
@@ -447,5 +468,14 @@ class BookParsingRepository @Inject constructor(
             Log.e(TAG, "Error finding/copying cover image: ${e.message}")
             return null
         }
+    }
+
+    /**
+     * Gets the current data as a formatted string
+     */
+    private fun getCurrentDateString(): String {
+        // Simple date format reference: https://developer.android.com/reference/android/icu/text/SimpleDateFormat
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        return dateFormat.format(Date())
     }
 }
