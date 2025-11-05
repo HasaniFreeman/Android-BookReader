@@ -26,11 +26,13 @@ import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 /**
  * Table of Contents Screen FOR MILESTONE 1
  * - Lists chapters of the selected book
- * - Allows navigation to Reading screen (HAS TO BE IMPLEMENTED)
+ * - Allows navigation to Reading screen
  * - Implements immersive mode toggle on tap
+ * - FIXED: Updates book's last accessed date when clicked
  *
  * Source: Week 4 Navigation lab, Material 3 documentation
- * Immersive mode reference: [https://developer.android.com/develop/ui/views/layout/immersive](https://developer.android.com/develop/ui/views/layout/immersive)
+ * Immersive mode reference: https://developer.android.com/develop/ui/views/layout/immersive
+ * Last accessed date reference: https://developer.android.com/reference/java/text/SimpleDateFormat
  */
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,18 +48,22 @@ fun TableOfContentsScreen(
     // Sets the selected book
     LaunchedEffect(bookId) {
         tocViewModel.selectedBook(bookId)
+        // FIXED: Update the book's last accessed date when TOC is opened
+        tocViewModel.updateBookLastAccessed(bookId)
     }
 
     // Collect chapters from StateFlow
     val chaptersStateFlow = remember(bookId) {
         tocViewModel.getChaptersForBook(bookId)
     }
+
     val chapters by chaptersStateFlow.collectAsStateWithLifecycle()
 
     // Collect book from StateFlow
     val bookStateFlow = remember(bookId) {
         tocViewModel.getBookById(bookId)
     }
+
     val book by bookStateFlow.collectAsStateWithLifecycle()
 
     // Immersive mode state
@@ -102,7 +108,7 @@ fun TableOfContentsScreen(
             }
         }
     ) { paddingValues ->
-        // Bos should handle tap for immersive mode
+        // Box should handle tap for immersive mode
         // When tapped app should enter immersive mode
         Box(
             modifier = Modifier
@@ -111,7 +117,7 @@ fun TableOfContentsScreen(
                 // to compensate for the hidden system bars for the box to fill the entire screen
                 .padding(if (!isImmersive) paddingValues else PaddingValues())
                 .clickable {
-                    // Toggles immersive mode on top
+                    // Toggles immersive mode on tap
                     tocViewModel.toggleTocImmersiveMode()
                 }
         ) {
@@ -151,7 +157,8 @@ fun TableOfContentsScreen(
                             chapter = chapter,
                             onChapterClick = {
                                 // Navigates to reading screen where the chapter is tapped
-                                // Reading screen needs to be implemented
+                                // FIXED: Update book last accessed date when chapter is clicked
+                                tocViewModel.updateBookLastAccessed(bookId)
                                 onNavigateToReading(chapter.chapterId)
                             }
                         )
@@ -187,6 +194,7 @@ fun TableOfContentsScreen(
  * Uses Card with Surface
  * Source: Material 3 Card documentation
  */
+
 @Composable
 fun ChapterItem(
     chapter: Chapter,
@@ -240,6 +248,7 @@ fun ChapterItem(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
+
                 Text(
                     text = stringResource(id = R.string.tap_to_read),
                     style = MaterialTheme.typography.bodySmall,
@@ -249,5 +258,3 @@ fun ChapterItem(
         }
     }
 }
-
-
