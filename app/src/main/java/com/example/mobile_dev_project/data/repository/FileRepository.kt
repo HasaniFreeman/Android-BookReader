@@ -2,6 +2,7 @@ package com.example.mobile_dev_project.data.repository
 
 import android.content.Context
 import android.os.Environment
+import android.util.Log
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import com.example.mobile_dev_project.data.util.UnzipUtils
@@ -17,6 +18,9 @@ import java.io.InputStream
  * Follows Mr. Carlton's FileRepository pattern from Week-11 example code.
  */
 class FileRepository(private val context: Context) { // this is how teacher does it, will see if he wants di
+    companion object {
+        private const val TAG = "FileRepository"
+    }
 
     /**
      * Create a file in a specified directory within app-specific storage.
@@ -49,25 +53,48 @@ class FileRepository(private val context: Context) { // this is how teacher does
      *
      * @param url The URL to download from
      * @param file The destination File where the download will be saved
-     * @return true if download succeeded, false if failed
+     * @return Pair<Boolean, String> where Boolean is success status and String is error message (empty if success)
      */
-    fun downloadFile(url: String, file: File): Boolean {
+    fun downloadFile(url: String, file: File): Pair<Boolean, String> {
         return try {
+            Log.d(TAG, "Starting download from: $url")
+            Log.d(TAG, "Destination file: ${file.absolutePath}")
+            
             val client = OkHttpClient()
             val request = Request.Builder().url(url).build()
+            
+            Log.d(TAG, "Making request to: ${request.url}")
             val response = client.newCall(request).execute()
 
-            if (!response.isSuccessful || response.body == null) return false
+            Log.d(TAG, "Response code: ${response.code}, message: ${response.message}")
+
+            if (!response.isSuccessful) {
+                val errorMsg = "HTTP ${response.code}: ${response.message}"
+                Log.e(TAG, "Download failed: $errorMsg")
+                return Pair(false, errorMsg)
+            }
+            
+            if (response.body == null) {
+                Log.e(TAG, "Download failed: Response body is null")
+                return Pair(false, "Response body is null")
+            }
 
             response.body!!.byteStream().use { inputStream ->
                 FileOutputStream(file).use { outputStream ->
                     copyStream(inputStream, outputStream)
                 }
             }
-            true
+            
+            Log.d(TAG, "Download successful: ${file.length()} bytes written to ${file.absolutePath}")
+            Pair(true, "")
         } catch (e: IOException) {
-            e.printStackTrace()
-            false
+            val errorMsg = "IO Error: ${e.message ?: e.javaClass.simpleName}"
+            Log.e(TAG, "Download failed: $errorMsg", e)
+            Pair(false, errorMsg)
+        } catch (e: Exception) {
+            val errorMsg = "Unexpected error: ${e.message ?: e.javaClass.simpleName}"
+            Log.e(TAG, "Download failed: $errorMsg", e)
+            Pair(false, errorMsg)
         }
     }
 
