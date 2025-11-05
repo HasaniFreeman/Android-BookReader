@@ -17,11 +17,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.util.Log
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
+
 import com.example.mobile_dev_project.data.repository.BookParsingRepository
 import com.example.mobile_dev_project.data.repository.BookRepository
 import com.example.mobile_dev_project.data.repository.ChapterRepository
-
 
 @HiltViewModel
 class BookReaderViewModel @Inject constructor(
@@ -43,11 +46,10 @@ class BookReaderViewModel @Inject constructor(
     var urlInput by mutableStateOf("")
     var isDownloading by mutableStateOf(false)
     var downloadMessage by mutableStateOf("")
-    
+
     // For Unzip testing functionality
     var isUnzipping by mutableStateOf(false)
     var unzipMessage by mutableStateOf("")
-
 
     // Currently selected book
     var selectedBookId by mutableStateOf<Int?>(null)
@@ -66,7 +68,11 @@ class BookReaderViewModel @Inject constructor(
 
     // Cache for chapter content (chapterId -> content)
     private val chapterContentCache = mutableStateMapOf<Int, String>()
-    
+
+    // Cache for chapter scroll positions (chapterId -> scrollPosition)
+    // Reference: https://developer.android.com/guide/topics/ui/look-and-feel/themes/material
+    private val chapterScrollPositionCache = mutableStateMapOf<Int, Int>()
+
     companion object {
         private const val TAG = "BookReaderViewModel"
     }
@@ -102,10 +108,11 @@ class BookReaderViewModel @Inject constructor(
     }
 
     // Load chapter content from HTML file path
+    // FIXED: Improved HTML parsing to remove <style>, <script>, and HTML comments
     fun loadChapterContent(chapter: Chapter): StateFlow<String> {
         val chapterId = chapter.chapterId
         Log.d(TAG, "Loading content for chapter ID: $chapterId, title: ${chapter.chapterTitle}")
-        
+
         // Return cached content if available
         chapterContentCache[chapterId]?.let { cachedContent ->
             Log.d(TAG, "Returning cached content for chapter $chapterId")
@@ -128,7 +135,7 @@ class BookReaderViewModel @Inject constructor(
                 initialValue = errorMsg
             )
         }
-        
+
         Log.d(TAG, "Loading chapter content from: $filePath")
 
         // Load content from file in background
@@ -144,17 +151,35 @@ class BookReaderViewModel @Inject constructor(
                         "Cannot read chapter file: $filePath"
                     } else {
                         // Read HTML file and extract text content
-                        val htmlContent = file.readText(charset = Charsets.UTF_8)
-                        // Simple HTML to plain text extraction (can be improved)
-                        htmlContent
-                            .replace(Regex("<[^>]+>"), "") // Remove HTML tags
-                            .replace(Regex("&nbsp;"), " ")
+                        var htmlContent = file.readText(charset = Charsets.UTF_8)
+
+                        // FIXED: Remove <style> blocks completely (includes content inside)
+                        // This prevents CSS from appearing in the text
+                        // Reference: https://stackoverflow.com/questions/1732348/regex-match-open-tags-except-xhtml-self-contained-tags
+                        htmlContent = htmlContent.replace(Regex("<style[^>]*>.*?</style>", RegexOption.DOT_MATCHES_ALL), "")
+
+                        // FIXED: Remove <script> blocks completely
+                        htmlContent = htmlContent.replace(Regex("<script[^>]*>.*?</script>", RegexOption.DOT_MATCHES_ALL), "")
+
+                        // Remove HTML comments
+                        htmlContent = htmlContent.replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
+
+                        // Remove all HTML tags
+                        htmlContent = htmlContent.replace(Regex("<[^>]+>"), "")
+
+                        // Decode HTML entities
+                        htmlContent = htmlContent
                             .replace(Regex("&amp;"), "&")
                             .replace(Regex("&lt;"), "<")
                             .replace(Regex("&gt;"), ">")
                             .replace(Regex("&quot;"), "\"")
-                            .replace(Regex("&#39;"), "'")
-                            .trim()
+                            .replace(Regex("&apos;"), "'")
+                            .replace(Regex("&nbsp;"), " ")
+                            .replace(Regex("&#\\d+;"), " ")
+
+                        // Clean up excessive whitespace
+                        htmlContent = htmlContent.replace(Regex("\\s+"), " ")
+                        htmlContent.trim()
                     }
                 } catch (e: java.io.FileNotFoundException) {
                     val errorMsg = "File not found: ${e.message}"
@@ -174,6 +199,7 @@ class BookReaderViewModel @Inject constructor(
                     errorMsg
                 }
             }
+
             // Cache the content
             chapterContentCache[chapterId] = content
             Log.d(TAG, "Successfully loaded and cached content for chapter $chapterId (${content.length} chars)")
@@ -187,8 +213,6 @@ class BookReaderViewModel @Inject constructor(
         )
     }
 
-    // init block removed - all initialization is now done through StateFlow
-
     fun updateUrlInput(newUrl: String) {
         urlInput = newUrl
     }
@@ -197,7 +221,6 @@ class BookReaderViewModel @Inject constructor(
         if (urlInput.isNotBlank()) {
             isDownloading = true
             downloadMessage = "Starting download..."
-
             viewModelScope.launch(Dispatchers.IO) {
                 try {
                     // STEP 1: DOWNLOAD
@@ -209,7 +232,6 @@ class BookReaderViewModel @Inject constructor(
                     val bookFolder = fileRepository.createBookFolder(bookName)
                     val zipFileName = "book.zip"
                     val destinationFile = File(bookFolder, zipFileName)
-
                     val (downloadSuccess, errorMessage) = fileRepository.downloadFile(
                         urlInput,
                         destinationFile
@@ -235,7 +257,6 @@ class BookReaderViewModel @Inject constructor(
                     }
 
                     val unzipSuccess = fileRepository.unzipBook(destinationFile, "extracted")
-
                     if (!unzipSuccess) {
                         withContext(Dispatchers.Main) {
                             downloadMessage += "\nERROR: Unzip failed"
@@ -284,6 +305,7 @@ class BookReaderViewModel @Inject constructor(
                             "ERROR: ${e.message}\n${e.stackTraceToString().take(200)}"
                         isDownloading = false
                     }
+
                     e.printStackTrace()
                 }
             }
@@ -292,13 +314,31 @@ class BookReaderViewModel @Inject constructor(
         }
     }
 
-
     fun clearMessage() {
         downloadMessage = ""
     }
 
     fun selectedBook(bookId: Int) {
         selectedBookId = bookId
+    }
+
+    // FIXED: New function to update book's last accessed date when clicked
+    // This updates the book record in the database with the current date
+    // Reference: https://developer.android.com/reference/java/text/SimpleDateFormat
+    fun updateBookLastAccessed(bookId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val book = bookRepository.getBookById(bookId).first()
+                if (book != null) {
+                    val currentDate = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
+                    val updatedBook = book.copy(dateLastAccessed = currentDate)
+                    bookRepository.update(updatedBook)
+                    Log.d(TAG, "Updated book $bookId last accessed date to $currentDate")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error updating book last accessed date: ${e.message}", e)
+            }
+        }
     }
 
     fun toggleTocImmersiveMode() {
@@ -322,16 +362,23 @@ class BookReaderViewModel @Inject constructor(
         currentChapterIndex = index
     }
 
+    // FIXED: New functions to handle chapter scroll position persistence
+    // Reference: https://developer.android.com/jetpack/compose/gestures
+    fun saveChapterScrollPosition(chapterId: Int, scrollPosition: Int) {
+        chapterScrollPositionCache[chapterId] = scrollPosition
+        Log.d(TAG, "Saved scroll position $scrollPosition for chapter $chapterId")
+    }
+
+    fun getChapterScrollPosition(chapterId: Int): Int {
+        return chapterScrollPositionCache[chapterId] ?: 0
+    }
+
     // Get chapter index in book's chapter list (synchronous version - use with caution)
     // Note: This is a suspend function that should be called from a coroutine context
     suspend fun getChapterIndexInBook(bookId: Int, chapterId: Int): Int {
         val chapters = chapterRepository.getChaptersForBook(bookId).first()
         return chapters.indexOfFirst { it.chapterId == chapterId }.coerceAtLeast(0)
     }
-
-//    fun getChapterContent(chapterId: Int): String {
-//        return getChapterById(chapterId)?.content ?: ""
-//    }
 
     // Useful methods for Search
     fun updateSearchQuery(query: String) {
@@ -347,7 +394,6 @@ class BookReaderViewModel @Inject constructor(
         isSearching = true
         val query = searchQuery.lowercase()
         val results = mutableListOf<SearchResult>()
-
         viewModelScope.launch {
             selectedBookId?.let { bookId ->
                 val chapters = chapterRepository.getChaptersForBook(bookId).first()
@@ -363,9 +409,9 @@ class BookReaderViewModel @Inject constructor(
                         )
                     }
                 }
+                searchResults = results
+                isSearching = false
             }
-            searchResults = results
-            isSearching = false
         }
     }
 
@@ -404,7 +450,6 @@ class BookReaderViewModel @Inject constructor(
                 }
 
                 val success = fileRepository.unzipBook(zipFile, "extracted")
-
                 withContext(Dispatchers.Main) {
                     if (success) {
                         val extractedFolder = File(zipFile.parentFile, "extracted")
@@ -416,11 +461,13 @@ class BookReaderViewModel @Inject constructor(
                     }
                     isUnzipping = false
                 }
+
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     unzipMessage = "ERROR: ${e.message}"
                     isUnzipping = false
                 }
+
                 e.printStackTrace()
             }
         }
