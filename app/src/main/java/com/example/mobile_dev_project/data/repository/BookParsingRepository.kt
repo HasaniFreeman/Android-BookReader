@@ -100,7 +100,7 @@ class BookParsingRepository @Inject constructor(
             // Extracts the chapters and save the HTML file to the newly created book folder
             val chapterData = extractAndSaveChapters(doc, bookFolder.absolutePath)
 
-            Log.d(TAG, "Succesfully parsed ${chaptersData.size} chapters")
+            Log.d(TAG, "Succesfully parsed ${chapterData.size} chapters")
 
             // Insert the Book into the database
             val currentDate = getCurrentDateString()
