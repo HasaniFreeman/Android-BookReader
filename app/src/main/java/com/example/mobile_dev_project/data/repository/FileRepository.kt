@@ -60,11 +60,27 @@ class FileRepository(private val context: Context) { // this is how teacher does
             Log.d(TAG, "Starting download from: $url")
             Log.d(TAG, "Destination file: ${file.absolutePath}")
             
-            val client = OkHttpClient()
-            val request = Request.Builder().url(url).build()
+            // Configure OkHttp client with timeouts and redirect handling
+            val client = OkHttpClient.Builder()
+                .followRedirects(true)
+                .followSslRedirects(true)
+                .connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+                .writeTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
+            
+            val request = Request.Builder()
+                .url(url)
+                .addHeader("User-Agent", "Mozilla/5.0 (Android; Mobile) rv:1.0")
+                .build()
             
             Log.d(TAG, "Making request to: ${request.url}")
             val response = client.newCall(request).execute()
+            
+            // Log if URL was redirected
+            if (response.request.url.toString() != url) {
+                Log.d(TAG, "Request was redirected to: ${response.request.url}")
+            }
 
             Log.d(TAG, "Response code: ${response.code}, message: ${response.message}")
 
@@ -79,17 +95,58 @@ class FileRepository(private val context: Context) { // this is how teacher does
                 return Pair(false, "Response body is null")
             }
 
+            // Ensure parent directory exists
+            file.parentFile?.mkdirs()
+            
             response.body!!.byteStream().use { inputStream ->
                 FileOutputStream(file).use { outputStream ->
                     copyStream(inputStream, outputStream)
                 }
             }
             
-            Log.d(TAG, "Download successful: ${file.length()} bytes written to ${file.absolutePath}")
+            // Verify file was actually written and has content
+            if (!file.exists()) {
+                val errorMsg = "File was not created at ${file.absolutePath}"
+                Log.e(TAG, "Download failed: $errorMsg")
+                return Pair(false, errorMsg)
+            }
+            
+            val fileSize = file.length()
+            if (fileSize == 0L) {
+                val errorMsg = "File was created but is empty"
+                Log.e(TAG, "Download failed: $errorMsg")
+                return Pair(false, errorMsg)
+            }
+            
+            Log.d(TAG, "Download successful: ${fileSize} bytes written to ${file.absolutePath}")
             Pair(true, "")
         } catch (e: IOException) {
-            val errorMsg = "IO Error: ${e.message ?: e.javaClass.simpleName}"
-            Log.e(TAG, "Download failed: $errorMsg", e)
+            var errorMsg = "IO Error: ${e.message ?: e.javaClass.simpleName}"
+            
+            // Provide more helpful messages for common network errors
+            when {
+                e.message?.contains("Unable to resolve host", ignoreCase = true) == true -> {
+                    errorMsg = "Cannot connect to the internet or DNS is not working.\n\n" +
+                            "Please check:\n" +
+                            "1. Your emulator/device has internet access\n" +
+                            "2. Try restarting the emulator\n" +
+                            "3. Check your computer's internet connection\n" +
+                            "4. Try using a physical device if emulator network is not working"
+                    Log.e(TAG, "Network/DNS error: ${e.message}", e)
+                }
+                e.message?.contains("timeout", ignoreCase = true) == true -> {
+                    errorMsg = "Connection timeout. The server took too long to respond.\n\nPlease try again."
+                    Log.e(TAG, "Timeout error: ${e.message}", e)
+                }
+                e.message?.contains("failed to connect", ignoreCase = true) == true -> {
+                    errorMsg = "Failed to connect to server. Please check your internet connection."
+                    Log.e(TAG, "Connection failed: ${e.message}", e)
+                }
+                else -> {
+                    Log.e(TAG, "IO Error: ${e.message}", e)
+                }
+            }
+            
             Pair(false, errorMsg)
         } catch (e: Exception) {
             val errorMsg = "Unexpected error: ${e.message ?: e.javaClass.simpleName}"
