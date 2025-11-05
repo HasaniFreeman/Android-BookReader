@@ -330,14 +330,32 @@ class BookParsingRepository @Inject constructor(
     /**
      * Collects the HTML content between 2 chapter headers
      */
+    /**
+     * Collects the HTML content between 2 chapter headers
+     * Improved version that handles nested divs and complex structures
+     */
     private fun collectChapterContent(startHeader: Element, endHeader: Element?): String {
-        // String builder reference: https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/-string-builder/
         val content = StringBuilder()
 
-        // Gets the next element
-        var currentElement = startHeader.nextElementSibling()
+        // Start collecting from the element AFTER the header's parent div (if any)
+        var currentElement = startHeader.parent()
 
-        while (currentElement != null && currentElement != endHeader) {
+        // If the header is inside a div, start from the div's next sibling
+        if (currentElement != null && currentElement.tagName() == "div") {
+            currentElement = currentElement.nextElementSibling()
+        } else {
+            // Otherwise start from the header's next sibling
+            currentElement = startHeader.nextElementSibling()
+        }
+
+        // Collect all elements until we hit the next chapter header
+        while (currentElement != null) {
+            // Stop if we've reached the next chapter header or its parent div
+            if (currentElement == endHeader ||
+                (endHeader != null && currentElement.select("h1, h2, h3").contains(endHeader))) {
+                break
+            }
+
             content.append(currentElement.outerHtml())
             currentElement = currentElement.nextElementSibling()
         }
