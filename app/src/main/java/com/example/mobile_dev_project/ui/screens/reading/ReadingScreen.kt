@@ -58,15 +58,31 @@ fun ReadingScreen(
     }
     val chapters by chaptersStateFlow.collectAsStateWithLifecycle()
 
-    val startIndex = remember(effectiveBookId, chapterId, chapters) {
-        chapters.indexOfFirst { it.chapterId == chapterId }.coerceAtLeast(0)
+    // Calculate the target index for the chapter we want to show
+    val targetIndex = remember(chapterId, chapters) {
+        if (chapters.isNotEmpty()) {
+            chapters.indexOfFirst { it.chapterId == chapterId }.coerceAtLeast(0)
+        } else {
+            0
+        }
     }
 
-    // Horizontal pager state
+    // Horizontal pager state - always create with default page 0
+    // We'll scroll to the correct page once chapters load
     val pagerState = rememberPagerState(
-        initialPage = startIndex,
+        initialPage = 0,
         pageCount = { chapters.size }
     )
+
+    // Scroll to correct page once chapters are loaded
+    LaunchedEffect(targetIndex, chapters.size) {
+        if (chapters.isNotEmpty() && targetIndex < chapters.size) {
+            // Only scroll if we're not already on the correct page
+            if (pagerState.currentPage != targetIndex) {
+                pagerState.animateScrollToPage(targetIndex)
+            }
+        }
+    }
 
     // Immersive mode flag
     val isImmersive = vm.isReadingImmersiveMode
@@ -155,12 +171,16 @@ fun ReadingScreen(
                                 .verticalScroll(scrollState),
                             horizontalAlignment = Alignment.Start
                         ) {
+                            Text(
+                                text = ch.chapterTitle ?: "Untitled Chapter",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
                             Text(
                                 text = content ?: "Loading...",
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                lineHeight = MaterialTheme.typography.bodyLarge.lineHeight
+                                color = MaterialTheme.colorScheme.onBackground
                             )
                             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
                         }

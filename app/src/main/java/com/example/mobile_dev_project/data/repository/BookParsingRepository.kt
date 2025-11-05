@@ -191,6 +191,7 @@ class BookParsingRepository @Inject constructor(
         // If it's not null
         if (!titleTag.isNullOrBlank()) {
 
+
             // Cleans up the title, if our book contains Project Gutenberk eBook of
             // Use of regex symbols
             // Reference: https://stackoverflow.com/questions/32788353/regex-with-all-special-symbols
@@ -241,15 +242,6 @@ class BookParsingRepository @Inject constructor(
             return byMatch.groupValues[1].trim()
         }
 
-        // Lastly look for author name in h2
-        val h2Author = doc.select("h2").firstOrNull {
-            it.text().contains("by", ignoreCase = true)
-        }?.text()?.replace(Regex("by\\s+", RegexOption.IGNORE_CASE), "")
-
-        if (!h2Author.isNullOrBlank()) {
-            return h2Author.trim()
-        }
-
         // If both don't find something returns a default fallback
         return "Unknown Author"
     }
@@ -298,16 +290,6 @@ class BookParsingRepository @Inject constructor(
                 // Collect the content between this header and the next available chapter header
                 val chapterContent = collectChapterContent(header, chapterHeaders.getOrNull(index + 1))
 
-                // Check if content is empty
-                if (chapterContent.trim().isEmpty()) {
-                    Log.w(TAG, "Chapter $chapterNumber has no content, skipping")
-                    return@forEachIndexed
-                }
-
-                // Include the chapter header in the content
-                val fullContent = header.outerHtml() + chapterContent
-
-
                 // Saves the chapter as a separate HTML file
                 val fileName = "chapter_$chapterNumber.html"
                 val chapterFile = File(chaptersFolder, fileName)
@@ -345,8 +327,6 @@ class BookParsingRepository @Inject constructor(
             null
         }
     }
-
-
     /**
      * Collects the HTML content between 2 chapter headers
      */
@@ -354,18 +334,11 @@ class BookParsingRepository @Inject constructor(
         // String builder reference: https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/-string-builder/
         val content = StringBuilder()
 
-        // Gets the net element
+        // Gets the next element
         var currentElement = startHeader.nextElementSibling()
 
         while (currentElement != null && currentElement != endHeader) {
-            // Skip if this element is also a chapter header
-            val isChapterHeader = currentElement.tagName() in listOf("h1", "h2", "h3") &&
-                    (currentElement.text().contains("chapter", ignoreCase = true) ||
-                            currentElement.text().contains("CHAPTER"))
-
-            if (!isChapterHeader) {
-                content.append(currentElement.outerHtml())
-            }
+            content.append(currentElement.outerHtml())
             currentElement = currentElement.nextElementSibling()
         }
 
@@ -396,8 +369,6 @@ class BookParsingRepository @Inject constructor(
      */
     private fun cleanChapterTitle(title: String): String {
         return title
-            .replace("\n", " ")  // Replace newlines with spaces (from <br> tags)
-            .replace(Regex("\\s+"), " ")  // Collapse multiple spaces
             .replace(Regex("^CHAPTER\\s+", RegexOption.IGNORE_CASE), "Chapter ")
             .trim()
     }
