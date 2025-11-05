@@ -304,7 +304,8 @@ private fun BookReaderNavHost(
             ReadingScreen(
                 chapterId = chapterId,
                 onNavigateBack = { navController.popBackStack() },
-                onImmersiveModeChange = onImmersiveModeChange
+                onImmersiveModeChange = onImmersiveModeChange,
+                vm = viewModel
             )
         }
 

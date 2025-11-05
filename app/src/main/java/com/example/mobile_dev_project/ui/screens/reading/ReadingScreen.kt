@@ -12,13 +12,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
-// imports to add
-import androidx.compose.ui.platform.testTag
 
 /**
  * Reading Screen - PLACEHOLDER
@@ -33,11 +33,14 @@ fun ReadingScreen(
     chapterId: Int,
     onNavigateBack: () -> Unit,
     onImmersiveModeChange: (Boolean) -> Unit = {},
-    vm: BookReaderViewModel = viewModel()
+    vm: BookReaderViewModel = hiltViewModel()
 ) {
 
-    // -- Context from chapterId --
-    val chapter = remember(chapterId) { vm.getChapterById(chapterId) }
+    // Get chapter by ID from StateFlow
+    val chapterStateFlow = remember(chapterId) {
+        vm.getChapterById(chapterId)
+    }
+    val chapter by chapterStateFlow.collectAsStateWithLifecycle()
     val effectiveBookId = chapter?.bookId
 
     // Keep VM in sync with selected book (for consistency with TOC/Search)
@@ -46,11 +49,17 @@ fun ReadingScreen(
     }
 
     // Chapters of the active book + starting index for pager
-    val chapters = remember(effectiveBookId) {
-        effectiveBookId?.let { vm.getChaptersForBook(it) }.orEmpty()
+    val chaptersStateFlow = remember(effectiveBookId) {
+        if (effectiveBookId != null) {
+            vm.getChaptersForBook(effectiveBookId)
+        } else {
+            kotlinx.coroutines.flow.MutableStateFlow(emptyList<com.example.mobile_dev_project.data.entities.Chapter>())
+        }
     }
-    val startIndex = remember(effectiveBookId, chapterId) {
-        if (effectiveBookId == null) 0 else vm.getChapterIndexInBook(effectiveBookId, chapterId)
+    val chapters by chaptersStateFlow.collectAsStateWithLifecycle()
+
+    val startIndex = remember(effectiveBookId, chapterId, chapters) {
+        chapters.indexOfFirst { it.chapterId == chapterId }.coerceAtLeast(0)
     }
 
     // Horizontal pager state
@@ -58,7 +67,6 @@ fun ReadingScreen(
         initialPage = startIndex,
         pageCount = { chapters.size }
     )
-    // Source (HorizontalPager): https://developer.android.com/develop/ui/compose/layouts/pager  :contentReference[oaicite:5]{index=5}
 
     // Immersive mode flag
     val isImmersive = vm.isReadingImmersiveMode
@@ -67,7 +75,7 @@ fun ReadingScreen(
     LaunchedEffect(isImmersive) { onImmersiveModeChange(isImmersive) }
 
     // Handle system back
-    BackHandler { onNavigateBack() } // Source: https://foso.github.io/Jetpack-Compose-Playground/activity/backhandler/  :contentReference[oaicite:12]{index=12}
+    BackHandler { onNavigateBack() }
 
     Scaffold(
         topBar = {
@@ -75,7 +83,7 @@ fun ReadingScreen(
                 TopAppBar(
                     modifier = Modifier.testTag("readingTopBar"),
                     title = {
-                        val currentTitle = chapters.getOrNull(pagerState.currentPage)?.title
+                        val currentTitle = chapters.getOrNull(pagerState.currentPage)?.chapterTitle
                             ?: stringResource(id = R.string.reading_title)
                         Text(
                             text = currentTitle,
@@ -101,12 +109,9 @@ fun ReadingScreen(
                 .pointerInput(isImmersive) {
                     detectTapGestures(onTap = {
                         vm.toggleReadingImmersiveMode()
-
                     })
-
                 }
                 .testTag("readingRoot")
-
         ) {
             if (chapters.isEmpty()) {
                 // Empty state placeholder
@@ -129,37 +134,59 @@ fun ReadingScreen(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize()
                 ) { page ->
-                    val ch = chapters[page]
-                    LaunchedEffect(page) { vm.updateCurrentChapterIndex(page) }
+                    val ch = chapters.getOrNull(page)
+                    if (ch != null) {
+                        LaunchedEffect(page) { vm.updateCurrentChapterIndex(page) }
 
-                    // Scrollable content for chapter text
-                    val scrollState = rememberScrollState() // Source: https://developer.android.com/reference/kotlin/androidx/compose/foundation/package-summary#verticalScroll  :contentReference[oaicite:6]{index=6}
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(dimensionResource(id = R.dimen.padding_medium))
-                            .verticalScroll(scrollState),
-                        horizontalAlignment = Alignment.Start
-                    ) {
-                        Text(
-                            text = ch.title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
-                        Text(
-                            text = vm.getChapterContent(ch.id),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight
-                        )
-                        Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
+                        // Load chapter content from HTML file
+                        // Use chapterId as key instead of chapter object to avoid reference issues
+                        val contentStateFlow = remember(ch.chapterId) {
+                            vm.loadChapterContent(ch)
+                        }
+                        val contentState = contentStateFlow.collectAsStateWithLifecycle()
+                        val content = contentState.value
+
+                        // Scrollable content for chapter text
+                        val scrollState = rememberScrollState()
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(dimensionResource(id = R.dimen.padding_medium))
+                                .verticalScroll(scrollState),
+                            horizontalAlignment = Alignment.Start
+                        ) {
+                            Text(
+                                text = ch.chapterTitle ?: "Untitled Chapter",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
+                            Text(
+                                text = content ?: "Loading...",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                lineHeight = MaterialTheme.typography.bodyLarge.lineHeight
+                            )
+                            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
+                        }
+                    } else {
+                        // Fallback for when chapter is null
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(dimensionResource(id = R.dimen.padding_medium)),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = "Chapter not found (page $page)",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
-                    // Source (nested scrolling & scroll): https://developer.android.com/develop/ui/compose/touch-input/pointer-input/scroll  :contentReference[oaicite:7]{index=7}
                 }
             }
         }
-        // Source (pointer input / detectTapGestures): https://developer.android.com/develop/ui/compose/touch-input/pointer-input  :contentReference[oaicite:8]{index=8}
     }
-    // Source (edge-to-edge / immersive visuals): https://developer.android.com/develop/ui/views/layout/edge-to-edge  :contentReference[oaicite:9]{index=9}
 }
