@@ -99,6 +99,10 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
     implementation("org.jsoup:jsoup:1.18.1")
     implementation(libs.okhttp.v4110)
+    testImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
+    androidTestImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
+
     // Coil for image loading (required by HomeScreen and BookSelectionScreen)
     implementation("io.coil-kt:coil-compose:2.5.0")
+    testImplementation(kotlin("test"))
 }

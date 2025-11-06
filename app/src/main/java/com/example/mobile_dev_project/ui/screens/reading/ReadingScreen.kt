@@ -21,12 +21,14 @@ import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 
 /**
- * Reading Screen - PLACEHOLDER
- * This is a placeholder screen that needs to be implemented by HASANI
- * For now, it just shows a message that the screen is under development
+ * Reading Screen - Displays chapter content with horizontal paging
+ * - Allows reading chapters horizontally (swipe between chapters)
+ * - Implements immersive mode toggle on tap
+ * - Persists scroll position for each chapter
  *
- * (Updated: added chapter paging and immersive mode support)
+ * Scroll state reference: https://developer.android.com/jetpack/compose/gestures
  */
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReadingScreen(
@@ -35,11 +37,11 @@ fun ReadingScreen(
     onImmersiveModeChange: (Boolean) -> Unit = {},
     vm: BookReaderViewModel = hiltViewModel()
 ) {
-
     // Get chapter by ID from StateFlow
     val chapterStateFlow = remember(chapterId) {
         vm.getChapterById(chapterId)
     }
+
     val chapter by chapterStateFlow.collectAsStateWithLifecycle()
     val effectiveBookId = chapter?.bookId
 
@@ -53,9 +55,10 @@ fun ReadingScreen(
         if (effectiveBookId != null) {
             vm.getChaptersForBook(effectiveBookId)
         } else {
-            kotlinx.coroutines.flow.MutableStateFlow(emptyList<com.example.mobile_dev_project.data.entities.Chapter>())
+            kotlinx.coroutines.flow.MutableStateFlow(emptyList())
         }
     }
+
     val chapters by chaptersStateFlow.collectAsStateWithLifecycle()
 
     // Calculate the target index for the chapter we want to show
@@ -116,7 +119,6 @@ fun ReadingScreen(
             }
         }
     ) { paddingValues ->
-
         // Root container with tap gesture for immersive toggle
         Box(
             modifier = Modifier
@@ -159,11 +161,20 @@ fun ReadingScreen(
                         val contentStateFlow = remember(ch.chapterId) {
                             vm.loadChapterContent(ch)
                         }
+
                         val contentState = contentStateFlow.collectAsStateWithLifecycle()
                         val content = contentState.value
 
-                        // Scrollable content for chapter text
-                        val scrollState = rememberScrollState()
+                        // FIXED: Scrollable content for chapter text with saved scroll position
+                        // Reference: https://developer.android.com/jetpack/compose/gestures
+                        val savedScrollPosition = vm.getChapterScrollPosition(ch.chapterId)
+                        val scrollState = rememberScrollState(initial = savedScrollPosition)
+
+                        // Save scroll position when it changes
+                        LaunchedEffect(scrollState.value) {
+                            vm.saveChapterScrollPosition(ch.chapterId, scrollState.value)
+                        }
+
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -171,17 +182,24 @@ fun ReadingScreen(
                                 .verticalScroll(scrollState),
                             horizontalAlignment = Alignment.Start
                         ) {
+                            // FIXED: Display chapter title only ONCE (not 3 times)
+                            // The chapter title is added here from the database, not extracted from HTML
                             Text(
                                 text = ch.chapterTitle ?: "Untitled Chapter",
                                 style = MaterialTheme.typography.headlineSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
+
                             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
+
+                            // FIXED: Content no longer has CSS or duplicate titles
+                            // HTML tags, <style>, <script> blocks are all removed in ViewModel
                             Text(
                                 text = content ?: "Loading...",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onBackground
                             )
+
                             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
                         }
                     } else {
