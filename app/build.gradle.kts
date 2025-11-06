@@ -74,7 +74,14 @@ dependencies {
 
     // Hilt
     implementation(libs.hilt.android)
-    implementation(libs.androidx.hilt.navigation.compose)
+
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    implementation("androidx.compose.foundation:foundation-layout-android:1.9.4")
+    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+
+    testImplementation(libs.junit.jupiter)
     kapt(libs.hilt.android.compiler)
     kapt(libs.androidx.hilt.compiler)
     androidTestImplementation(libs.hilt.android.testing)
@@ -99,19 +106,27 @@ dependencies {
     // Testing
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.junit)
-    testImplementation(kotlin("test"))
-
-    // Mockito for JVM unit tests
-    testImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
-
-    // Mockito for Android instrumentation tests
-    androidTestImplementation("org.mockito:mockito-android:5.6.0")
-    androidTestImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
-
-    // AndroidX Test
+    // Mocking library for Kotlin (for unit tests only)
+    testImplementation("io.mockk:mockk:1.13.8")
+    // Coroutines test for unit tests (ViewModel tests)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+    // Room testing dependencies (for androidTest)
+    androidTestImplementation("androidx.room:room-testing:2.6.1")
+    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
-}
+    androidTestImplementation(libs.hilt.android.testing)
+    kaptAndroidTest(libs.hilt.android.compiler)
+    // Mockito for UI tests in androidTest
+    androidTestImplementation("org.mockito:mockito-core:5.8.0")
+    androidTestImplementation("org.mockito:mockito-android:5.8.0")
+    debugImplementation(libs.androidx.ui.tooling)
+    debugImplementation(libs.androidx.ui.test.manifest)
+    implementation("org.jsoup:jsoup:1.18.1")
+    implementation(libs.okhttp.v4110)
+    testImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
+    // Note: mockito-core already includes inline mock maker, just need config file (see src/test/resources/mockito-extensions/)
+    androidTestImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
 
