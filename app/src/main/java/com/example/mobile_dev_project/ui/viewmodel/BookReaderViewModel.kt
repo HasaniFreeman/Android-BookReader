@@ -10,7 +10,7 @@ import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.data.entities.Book
 import com.example.mobile_dev_project.data.entities.Chapter
 import com.example.mobile_dev_project.ui.data_classes.SearchResult
-import dagger.hilt.android.lifecycle.HiltViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -25,6 +25,7 @@ import javax.inject.Inject
 import com.example.mobile_dev_project.data.repository.BookParsingRepository
 import com.example.mobile_dev_project.data.repository.BookRepository
 import com.example.mobile_dev_project.data.repository.ChapterRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 
 @HiltViewModel
 class BookReaderViewModel @Inject constructor(

@@ -164,7 +164,19 @@ fun ReadingScreen(
                         val content = contentState.value
 
                         // Scrollable content for chapter text
+                        val savedScrollPosition = vm.getChapterScrollPosition(ch.chapterId)
                         val scrollState = rememberScrollState()
+
+                        // Save scroll position when it changes
+                        LaunchedEffect(ch.chapterId, savedScrollPosition) {
+                            if (savedScrollPosition > 0) {
+                                scrollState.scrollTo(savedScrollPosition)
+                            }
+                        }
+                        LaunchedEffect(scrollState.value) {
+                            vm.saveChapterScrollPosition(ch.chapterId, scrollState.value)
+                        }
+
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -182,35 +194,34 @@ fun ReadingScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 factory = { context ->
                                     android.webkit.WebView(context).apply {
-                                        settings.apply {
-                                            javaScriptEnabled = false
-                                            allowFileAccess = true
-                                            allowContentAccess = true
+                                        settings.javaScriptEnabled = false
+                                        settings.allowFileAccess = true
+                                        settings.allowContentAccess = true
+
+                                        val savedY = vm.getChapterScrollPosition(ch.chapterId)
+                                        webViewClient = object : android.webkit.WebViewClient() {
+                                            override fun onPageFinished(
+                                                view: android.webkit.WebView?,
+                                                url: String?
+                                            ) {
+                                                // Delay scroll restore until layout pass is complete
+                                                view?.postDelayed({
+                                                    view.scrollTo(0, savedY)
+                                                }, 100)
+                                            }
+                                        }
+
+                                        setOnScrollChangeListener { _, _, scrollY, _, _ ->
+                                            vm.saveChapterScrollPosition(ch.chapterId, scrollY)
                                         }
                                     }
                                 },
                                 update = { webView ->
-                                    val chapterFile = java.io.File(ch.htmlFilePath)
-                                    if (chapterFile.exists()) {
+                                    val file = java.io.File(ch.htmlFilePath)
+                                    if (file.exists()) {
                                         webView.loadUrl("file://${ch.htmlFilePath}")
                                     }
                                 }
-                            )
-                            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_large)))
-                        }
-                    } else {
-                        // Fallback for when chapter is null
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(dimensionResource(id = R.dimen.padding_medium)),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = "Chapter not found (page $page)",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.error
                             )
                         }
                     }
@@ -219,3 +230,4 @@ fun ReadingScreen(
         }
     }
 }
+
