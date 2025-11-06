@@ -88,7 +88,7 @@ dependencies {
     kaptAndroidTest(libs.hilt.compiler)
     androidTestImplementation("com.google.dagger:hilt-android-testing:2.52")
     kaptAndroidTest("com.google.dagger:hilt-android-compiler:2.52")
-
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     // Room
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
@@ -129,4 +129,5 @@ dependencies {
     testImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
     // Note: mockito-core already includes inline mock maker, just need config file (see src/test/resources/mockito-extensions/)
     androidTestImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
+}
 

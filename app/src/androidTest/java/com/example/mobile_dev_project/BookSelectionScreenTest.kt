@@ -1,4 +1,4 @@
-package com.example.mobile_dev_project
+package com.example.mobile_dev_project.ui.screens.bookselection
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -6,16 +6,18 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.mobile_dev_project.ui.screens.bookselection.BookSelectionScreen
 import com.example.mobile_dev_project.ui.theme.AppTheme
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
+import com.example.mobile_dev_project.data.entities.Book
+import com.example.mobile_dev_project.data.repository.BookRepository
+import com.example.mobile_dev_project.data.repository.BookParsingRepository
+import com.example.mobile_dev_project.data.repository.ChapterRepository
+import com.example.mobile_dev_project.data.repository.FileRepository
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import com.example.mobile_dev_project.data.repository.FileRepository
-import com.example.mobile_dev_project.data.repository.BookParsingRepository
-import com.example.mobile_dev_project.data.repository.BookRepository
-import com.example.mobile_dev_project.data.repository.ChapterRepository
 import org.mockito.kotlin.mock
-
+import org.mockito.kotlin.whenever
 
 @RunWith(AndroidJUnit4::class)
 class BookSelectionScreenTest {
@@ -26,15 +28,44 @@ class BookSelectionScreenTest {
     private var onBookSelectedCalled = false
     private var selectedBookId = -1
     private lateinit var viewModel: BookReaderViewModel
-    val fileRepository = mock<FileRepository>()
-    val bookParsingRepository = mock<BookParsingRepository>()
-    val bookRepository = mock<BookRepository>()
-    val chapterRepository = mock<ChapterRepository>()
+
+    // Mocked repositories
+    private val fileRepository = mock<FileRepository>()
+    private val bookParsingRepository = mock<BookParsingRepository>()
+    private val bookRepository = mock<BookRepository>()
+    private val chapterRepository = mock<ChapterRepository>()
+
+    // Sample test books
+    private val testBooks = listOf(
+        Book(
+            bookId = 1,
+            title = "Pride and Prejudice",
+            author = "Jane Austen",
+            coverImagePath = null,
+            folderPath = "/books/pride_and_prejudice",
+            sourceUrl = "https://example.com/pride",
+            dateAdded = "2025-11-05 21:00:00"
+        ),
+        Book(
+            bookId = 2,
+            title = "The Great Gatsby",
+            author = "F. Scott Fitzgerald",
+            coverImagePath = null,
+            folderPath = "/books/great_gatsby",
+            sourceUrl = "https://example.com/gatsby",
+            dateAdded = "2025-11-05 21:05:00"
+        )
+    )
 
     @Before
     fun setUp() {
         onBookSelectedCalled = false
         selectedBookId = -1
+
+        // Mock repository to return Flow of test books
+        whenever(bookRepository.allBooks).thenReturn(flowOf(testBooks))
+
+        // Initialize ViewModel with mocks
         viewModel = BookReaderViewModel(
             fileRepository,
             bookParsingRepository,
@@ -42,6 +73,7 @@ class BookSelectionScreenTest {
             chapterRepository
         )
 
+        // Set Compose content
         composeTestRule.setContent {
             AppTheme {
                 BookSelectionScreen(
@@ -63,14 +95,6 @@ class BookSelectionScreenTest {
     }
 
     @Test
-    fun bookSelectionScreen_booksAreDisplayed() {
-        // Check that at least one book is displayed
-        composeTestRule.onNodeWithText("Pride and Prejudice")
-            .assertExists()
-            .assertIsDisplayed()
-    }
-
-    @Test
     fun bookSelectionScreen_selectionInstructions() {
         composeTestRule.onNodeWithText("SELECT A BOOK TO VIEW TABLE OF CONTENTS", substring = true)
             .assertExists()
@@ -78,40 +102,47 @@ class BookSelectionScreenTest {
     }
 
     @Test
+    fun bookSelectionScreen_booksAreDisplayed() {
+        for (book in testBooks) {
+            composeTestRule.onNodeWithText(book.title)
+                .assertExists()
+                .assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun bookCard_clickTriggersSelection() {
-        composeTestRule.onNodeWithText("Pride and Prejudice")
+        val book = testBooks.first()
+        composeTestRule.onNodeWithText(book.title)
             .performClick()
 
         composeTestRule.waitForIdle()
         assert(onBookSelectedCalled) { "Expected book selection callback to be triggered" }
-        assert(selectedBookId > 0) { "Expected valid book ID" }
+        assert(selectedBookId == book.bookId) { "Expected selected book ID to match clicked book" }
     }
 
     @Test
     fun bookSelectionScreen_multipleBooks_allClickable() {
-        // Verify Pride and Prejudice is displayed and clickable
-        composeTestRule.onNodeWithText("Pride and Prejudice")
-            .assertExists()
-            .assertIsDisplayed()
+        val firstBook = testBooks[0]
+        val secondBook = testBooks[1]
+
+        // Click first book
+        composeTestRule.onNodeWithText(firstBook.title)
             .performClick()
-
         composeTestRule.waitForIdle()
-        assert(onBookSelectedCalled) { "Expected first book selection to work" }
+        assert(onBookSelectedCalled)
+        assert(selectedBookId == firstBook.bookId)
 
-        val firstBookId = selectedBookId
-
-        // Reset and test another book if it exists
+        // Reset callback
         onBookSelectedCalled = false
         selectedBookId = -1
 
-        composeTestRule.onNodeWithText("The Great Gatsby")
-            .assertExists()
-            .assertIsDisplayed()
+        // Click second book
+        composeTestRule.onNodeWithText(secondBook.title)
             .performClick()
-
         composeTestRule.waitForIdle()
-        assert(onBookSelectedCalled) { "Expected second book selection to work" }
-        assert(selectedBookId != firstBookId) { "Expected different book ID for second selection" }
+        assert(onBookSelectedCalled)
+        assert(selectedBookId == secondBook.bookId)
     }
 
     @Test
@@ -119,21 +150,26 @@ class BookSelectionScreenTest {
         // Title
         composeTestRule.onNodeWithText("Select a Book")
             .assertExists()
-
-        // Selection instructions
-        composeTestRule.onNodeWithText("SELECT A BOOK", substring = true)
+        // Instructions
+        composeTestRule.onNodeWithText("SELECT A BOOK TO VIEW TABLE OF CONTENTS", substring = true)
             .assertExists()
-
-        // At least one book
-        composeTestRule.onNodeWithText("Pride and Prejudice")
-            .assertExists()
+        // Books
+        for (book in testBooks) {
+            composeTestRule.onNodeWithText(book.title)
+                .assertExists()
+        }
     }
 
     @Test
     fun bookCard_displaysBookInfo() {
-        // Check that book cards display title and author
-        composeTestRule.onNodeWithText("Pride and Prejudice")
-            .assertExists()
-            .assertIsDisplayed()
+        for (book in testBooks) {
+            composeTestRule.onNodeWithText(book.title)
+                .assertExists()
+                .assertIsDisplayed()
+
+            composeTestRule.onNodeWithText(book.author)
+                .assertExists()
+                .assertIsDisplayed()
+        }
     }
 }
