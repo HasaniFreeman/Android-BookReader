@@ -71,6 +71,7 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     implementation("androidx.compose.foundation:foundation-layout-android:1.9.4")
+    implementation(libs.androidx.junit.ktx)
     annotationProcessor("androidx.room:room-compiler:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
@@ -92,6 +93,10 @@ dependencies {
     kaptAndroidTest("com.google.dagger:hilt-android-compiler:2.52")
     implementation("org.jsoup:jsoup:1.18.1")
     implementation(libs.okhttp.v4110)
+    testImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
+    androidTestImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
+
     // Coil for image loading (required by HomeScreen and BookSelectionScreen)
     implementation("io.coil-kt:coil-compose:2.5.0")
+    testImplementation(kotlin("test"))
 }
