@@ -1,0 +1,59 @@
+<resources>
+    <string name="app_name">Application de lecture de livres</string>
+
+    <!-- Home Screen Strings -->
+    <string name="app_logo_description">Logo de l'application de lecture de livres</string>
+    <string name="app_description">Bienvenue dans votre application personnelle de lecture de livres avec fonction de synthèse vocale. Téléchargez et lisez des livres de Project Gutenberg et d'autres sources.</string>
+    <string name="my_bookshelf">Ma bibliothèque</string>
+    <string name="no_books_message">Pas encore de livres dans votre bibliothèque. Ajoutez votre premier livre !</string>
+    <string name="add_new_book">Ajouter un nouveau livre</string>
+    <string name="last_accessed">Dernière lecture : %1$s</string>
+
+    <!-- Download Screen Strings -->
+    <string name="download_screen_title">Télécharger un livre</string>
+    <string name="navigate_back">Revenir</string>
+    <string name="download_instructions">Entrez l’URL d’un livre au format HTML pour le télécharger dans votre bibliothèque :</string>
+    <string name="url_input_label">URL du livre</string>
+    <string name="url_input_placeholder">Entrez l’URL du livre ici !</string>
+    <string name="download_button">Télécharger le livre</string>
+    <string name="download_help_text">Formats pris en charge : livres HTML de Project Gutenberg et sources similaires</string>
+
+    <!--https- Book Download URLs -->
+    <string-array name="book_urls">
+        <item>https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip</item>
+        <item>https://www.gutenberg.org/cache/epub/11/pg11-h.zip</item>
+        <item>https://www.gutenberg.org/cache/epub/64317/pg64317-h.zip</item>
+        <item>https://gutenberg.org/cache/epub/46232/pg46232-h.zip</item>
+    </string-array>
+
+    <!-- Navigation Strings -->
+    <string name="home_tab">Accueil</string>
+    <string name="download_tab">Télécharger</string>
+
+    <!-- Table of Contents String -->
+    <string name="table_of_contents_title">Table des matières</string>
+    <string name="toc_tab">Contenu</string>
+    <string name="no_chapters_message">Aucun chapitre disponible pour ce livre</string>
+    <string name="chapter_prefix">Chapitre %1$d</string>
+    <string name="tap_to_read">Appuyez pour lire</string>
+
+    <!-- Search Screen Strings -->
+    <string name="search_title">Recherche</string>
+    <string name="search_tab">Recherche</string>
+    <string name="search_placeholder">Rechercher dans le livre</string>
+    <string name="search_button">Rechercher</string>
+    <string name="clear_search">Effacer la recherche</string>
+    <string name="no_results">Aucun résultat trouvé</string>
+    <string name="search_results">%1$d résultat(s) trouvé(s)</string>
+    <string name="searching">Recherche en cours</string>
+
+    <!-- Reading Screen Strings for Hasani  -->
+    <string name="reading_title">Lecture</string>
+
+    <!-- Immersive Mode -->
+    <string name="immersive_mode_hint">Appuyez pour basculer en plein écran</string>
+
+    <!-- General Strings -->
+    <string name="loading">Chargement</string>
+    <string name="error">Erreur</string>
+</resources>
