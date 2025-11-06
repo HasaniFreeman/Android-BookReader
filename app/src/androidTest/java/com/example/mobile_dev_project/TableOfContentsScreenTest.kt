@@ -3,6 +3,7 @@ package com.example.mobile_dev_project
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.runner.AndroidJUnit4
 import com.example.mobile_dev_project.ui.screens.tableofcontents.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.theme.AppTheme
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
