@@ -66,24 +66,8 @@ fun DownloadScreen(
         if (viewModel.isDownloading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
-        
-        // TEST: Unzip Button (for testing unzip functionality)
-        Divider(modifier = Modifier.padding(vertical = 8.dp))
-        Text(
-            "TEST: Unzip Downloaded File",
-            style = MaterialTheme.typography.titleSmall
-        )
-        Button(
-            onClick = { viewModel.testUnzipBook() },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !viewModel.isDownloading && !viewModel.isUnzipping,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary
-            )
-        ) {
-            Text(if (viewModel.isUnzipping) "Unzipping..." else "Test Unzip")
-        }
-        
+
+
         // Unzip Status Message
         if (viewModel.unzipMessage.isNotBlank()) {
             Card(
