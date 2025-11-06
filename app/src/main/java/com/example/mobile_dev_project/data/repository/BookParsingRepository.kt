@@ -20,7 +20,7 @@ import javax.inject.Inject
  * BookParsingRepository is used to parse HTML files using Jsoup
  * It will handle the extraction of book metadata, chapters, and cover images
  */
-class BookParsingRepository @Inject constructor(
+open class BookParsingRepository @Inject constructor(
     private val context: Context,
     private val bookRepository: BookRepository,
     private val chapterRepository: ChapterRepository,

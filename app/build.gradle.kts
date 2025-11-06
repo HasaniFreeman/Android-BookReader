@@ -130,3 +130,4 @@ dependencies {
     // Note: mockito-core already includes inline mock maker, just need config file (see src/test/resources/mockito-extensions/)
     androidTestImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
 }
+
