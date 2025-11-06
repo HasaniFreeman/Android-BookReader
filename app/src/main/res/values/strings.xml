@@ -18,7 +18,7 @@
     <string name="download_button">Download Book</string>
     <string name="download_help_text">Supported formats: HTML books from Project Gutenberg and similar sources</string>
 
-    <!-- Book Download URLs -->
+    <!--https- Book Download URLs -->
     <string-array name="book_urls">
         <!-- Book 1: Pride and Prejudice by Jane Austen -->
         <item>https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip</item>
