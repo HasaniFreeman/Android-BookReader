@@ -9,12 +9,17 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.repository.BookParsingRepository
+import com.example.mobile_dev_project.data.repository.BookRepository
+import com.example.mobile_dev_project.data.repository.ChapterRepository
+import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.ui.navigation.BookReaderNavigation
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.mock
 
 @RunWith(AndroidJUnit4::class)
 class NavigationTest {
@@ -23,12 +28,20 @@ class NavigationTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var viewModel: BookReaderViewModel
-
+    val fileRepository = mock<FileRepository>()
+    val bookParsingRepository = mock<BookParsingRepository>()
+    val bookRepository = mock<BookRepository>()
+    val chapterRepository = mock<ChapterRepository>()
     private fun s(id: Int) = compose.activity.getString(id)
 
     @Before
     fun setUp() {
-        viewModel = BookReaderViewModel()
+        viewModel = BookReaderViewModel(
+            fileRepository,
+            bookParsingRepository,
+            bookRepository,
+            chapterRepository
+        )
     }
 
     private fun setContent(
@@ -39,7 +52,6 @@ class NavigationTest {
             BookReaderNavigation(
                 windowSize = width,
                 onImmersiveModeChange = { /* no-op for tests */ },
-                viewModel = viewModel
             )
         }
     }
