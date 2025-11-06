@@ -200,10 +200,7 @@ fun ReadingScreen(
 
                                         val savedY = vm.getChapterScrollPosition(ch.chapterId)
                                         webViewClient = object : android.webkit.WebViewClient() {
-                                            override fun onPageFinished(
-                                                view: android.webkit.WebView?,
-                                                url: String?
-                                            ) {
+                                            override fun onPageFinished(view: android.webkit.WebView?, url: String?) {
                                                 // Delay scroll restore until layout pass is complete
                                                 view?.postDelayed({
                                                     view.scrollTo(0, savedY)
