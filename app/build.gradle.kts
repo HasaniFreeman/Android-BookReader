@@ -100,6 +100,7 @@ dependencies {
     implementation("org.jsoup:jsoup:1.18.1")
     implementation(libs.okhttp.v4110)
     testImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
+    // Note: mockito-core already includes inline mock maker, just need config file (see src/test/resources/mockito-extensions/)
     androidTestImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
 
     // Coil for image loading (required by HomeScreen and BookSelectionScreen)
