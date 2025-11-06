@@ -1,15 +1,12 @@
 package com.example.mobile_dev_project
 
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.mobile_dev_project.data.repository.BookParsingRepository
+import com.example.mobile_dev_project.data.repository.BookRepository
+import com.example.mobile_dev_project.data.repository.ChapterRepository
+import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.ui.screens.download.DownloadScreen
 import com.example.mobile_dev_project.ui.theme.AppTheme
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
@@ -17,168 +14,154 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mock
-import org.mockito.Mockito.verify
-import org.mockito.MockitoAnnotations
+import org.mockito.kotlin.mock
 
-//Run with JUnit test runner provided by Android Testing Framework
 @RunWith(AndroidJUnit4::class)
 class DownloadScreenTest {
 
-    //Establish a Compose rule to get access to the composable component
-    @get: Rule
+    @get:Rule
     val composeTestRule = createComposeRule()
 
-    @Mock
-    private lateinit var mockOnNavigateBack: () -> Unit
-
+    private var onNavigateBackCalled = false
     private lateinit var viewModel: BookReaderViewModel
+    val fileRepository = mock<FileRepository>()
+    val bookParsingRepository = mock<BookParsingRepository>()
+    val bookRepository = mock<BookRepository>()
+    val chapterRepository = mock<ChapterRepository>()
 
-    //Set up the content before running each test
     @Before
     fun setUp() {
-        MockitoAnnotations.openMocks(this)
-        viewModel = BookReaderViewModel()
+        onNavigateBackCalled = false
+        viewModel = BookReaderViewModel(
+            fileRepository,
+            bookParsingRepository,
+            bookRepository,
+            chapterRepository
+        )
 
         composeTestRule.setContent {
             AppTheme {
                 DownloadScreen(
-                    onNavigateBack = mockOnNavigateBack,
-                    downloadViewModel = viewModel
+                    viewModel = viewModel,
+                    onNavigateBack = { onNavigateBackCalled = true }
                 )
             }
         }
     }
 
     @Test
-    fun downloadScreen_backButtonIsDisplayed() {
-        // Check if back navigation icon is displayed
-        composeTestRule.onNodeWithContentDescription("Navigate Back")
-            .assertExists()
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun downloadScreen_instructionsTextIsDisplayed() {
-        // Check if instructions text is displayed
-        composeTestRule.onNodeWithText("Enter the URL of an HTML-formatted book to download it to your library:")
+    fun downloadScreen_headingIsDisplayed() {
+        composeTestRule.onNodeWithText("Download Book")
             .assertExists()
             .assertIsDisplayed()
     }
 
     @Test
     fun downloadScreen_urlInputFieldIsDisplayed() {
-        // Check if URL input field is displayed using test tag
-        composeTestRule.onNodeWithTag("url_input_field")
-            .assertExists()
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun downloadScreen_urlInputLabelIsDisplayed() {
-        // Check if URL input label is displayed
-        composeTestRule.onNodeWithText("Book URL")
+        composeTestRule.onNodeWithText("Enter Book ZIP URL", substring = true)
             .assertExists()
             .assertIsDisplayed()
     }
 
     @Test
     fun downloadScreen_downloadButtonIsDisplayed() {
-        // Check if download button is displayed using test tag
-        composeTestRule.onNodeWithTag("download_button")
-            .assertExists()
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun downloadScreen_helpTextIsDisplayed() {
-        // Check if help text is displayed
-        composeTestRule.onNodeWithText("Supported formats: HTML books from Project Gutenberg and similar sources")
+        composeTestRule.onNodeWithText("Download", substring = true)
             .assertExists()
             .assertIsDisplayed()
     }
 
     @Test
     fun downloadButton_isDisabled_whenUrlInputIsEmpty() {
-        // Initially, the URL input should be empty and button should be disabled
-        val downloadButton = composeTestRule.onNodeWithTag("download_button")
+        // Initial state: URL input is empty, button should be disabled
+        viewModel.updateUrlInput("")
+        composeTestRule.waitForIdle()
 
-        // Verify button exists but is disabled
-        downloadButton.assertExists()
-            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Download")
             .assertIsNotEnabled()
     }
 
     @Test
     fun downloadButton_isEnabled_whenUrlInputHasText() {
-        // Enter text in the URL field using test tag
-        val urlInputField = composeTestRule.onNodeWithTag("url_input_field")
-        urlInputField.performTextInput("https://example.com/book.epub")
+        // Enter text in URL field
+        viewModel.updateUrlInput("https://example.com/book.zip")
+        composeTestRule.waitForIdle()
 
-        // Now the download button should be enabled
-        val downloadButton = composeTestRule.onNodeWithTag("download_button")
-        downloadButton.assertExists()
-            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Download")
             .assertIsEnabled()
     }
 
     @Test
     fun urlInputField_acceptsTextInput() {
-        val testUrl = "https://www.gutenberg.org/files/1342/1342-0.txt"
-
-        // Find the URL input field using test tag and enter text
-        val urlInputField = composeTestRule.onNodeWithTag("url_input_field")
-        urlInputField.assertExists()
-            .assertIsDisplayed()
-
-        // Perform text input
-        urlInputField.performTextInput(testUrl)
+        val testUrl = "https://www.example.com/book.zip"
+        
+        // Update the view model directly (simulating user input)
+        viewModel.updateUrlInput(testUrl)
+        
+        composeTestRule.waitForIdle()
+        
+        // Verify the button is now enabled
+        composeTestRule.onNodeWithText("Download")
+            .assertIsEnabled()
     }
 
     @Test
-    fun downloadButton_clickTriggers_downloadMessage() {
-        // Enter a URL to enable the button using test tag
-        val urlInputField = composeTestRule.onNodeWithTag("url_input_field")
-        urlInputField.performTextInput("https://example.com/book.pdf")
-
-        // Click the download button using test tag
-        val downloadButton = composeTestRule.onNodeWithTag("download_button")
-        downloadButton.performClick()
-
-        // Verify download message appears
+    fun downloadButton_clickWhenEmpty_doesNotTriggerDownload() {
+        viewModel.updateUrlInput("")
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Download functionality will be implemented in future milestones")
+
+        val downloadButton = composeTestRule.onNodeWithText("Download")
+        downloadButton.assertIsNotEnabled()
+    }
+
+    @Test
+    fun downloadScreen_progressIndicator_showsWhenDownloading() {
+        viewModel.updateUrlInput("https://example.com/book.zip")
+        composeTestRule.waitForIdle()
+
+        // Simulate download starting
+        viewModel.isDownloading = true
+        composeTestRule.waitForIdle()
+
+        // Button text should change to "Downloading..."
+        composeTestRule.onNodeWithText("Downloading...", substring = true)
+            .assertExists()
+    }
+
+    @Test
+    fun downloadScreen_statusMessageDisplays() {
+        viewModel.updateUrlInput("https://example.com/book.zip")
+        composeTestRule.waitForIdle()
+
+        // Simulate message
+        viewModel.downloadMessage = "Download complete!"
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Download complete!")
             .assertExists()
             .assertIsDisplayed()
     }
 
     @Test
     fun backButton_clickTriggersNavigation() {
-        // Find the back navigation button
-        val backButton = composeTestRule.onNodeWithContentDescription("Navigate Back")
+        composeTestRule.onNodeWithText("Back", substring = true)
+            .performClick()
 
-        // Verify button exists and is displayed
-        backButton.assertExists()
-            .assertIsDisplayed()
-
-        // Perform click action
-        backButton.performClick()
-
-        // Verify that navigation callback was called using Mockito
-        verify(mockOnNavigateBack).invoke()
+        composeTestRule.waitForIdle()
+        assert(onNavigateBackCalled) { "Expected back navigation to be triggered" }
     }
 
     @Test
-    fun downloadScreen_handlesLongUrls() {
-        // Test with a very long URL to ensure the input field handles it properly
-        val longUrl = "https://www.example-very-long-domain-name.com/path/to/very/long/book/file/with/extended/name/book-with-very-long-title.epub"
+    fun downloadScreen_allMainComponentsExist() {
+        composeTestRule.onNodeWithText("Download Book")
+            .assertExists()
 
-        val urlInputField = composeTestRule.onNodeWithTag("url_input_field")
-        urlInputField.performTextInput(longUrl)
+        composeTestRule.onNodeWithText("Enter Book ZIP URL", substring = true)
+            .assertExists()
 
-        // Button should be enabled with long URL
-        val downloadButton = composeTestRule.onNodeWithTag("download_button")
-        downloadButton.assertIsEnabled()
+        composeTestRule.onNodeWithText("Download", substring = true)
+            .assertExists()
+
+        composeTestRule.onNodeWithText("Back", substring = true)
+            .assertExists()
     }
-
 }
