@@ -177,7 +177,7 @@ class BookParsingRepository @Inject constructor(
     /**
      * Helper method to copy all image files from the extracted folder to the book's images folder
      * This ensures all inline images referenced in chapters are available for display
-     * Looks for multiple common images folder names
+     * Looks in multiple common image folder locations (root, images/, Images/, img/)
      *
      * @param extractedFolder The original extracted book folder
      * @param destImagesFolder The destination images folder in the book directory
@@ -187,7 +187,7 @@ class BookParsingRepository @Inject constructor(
             // Common image file extensions to look for
             val imageExtensions = listOf("jpg", "jpeg", "png", "gif", "bmp", "webp")
 
-            // Common subfolder image names
+            // Look in root folder and common image subfolder names
             val sourceFolders = listOf(
                 extractedFolder,
                 File(extractedFolder, "images"),
@@ -197,11 +197,11 @@ class BookParsingRepository @Inject constructor(
 
             var copiedCount = 0
 
-            // Iterate through each possible source folder
+            // Iterate through each potential source folder
             for (sourceFolder in sourceFolders) {
                 if (!sourceFolder.exists() || !sourceFolder.isDirectory) continue
 
-                // Find all the images in the current folder
+                // Find all image files in the current folder
                 sourceFolder.listFiles { file ->
                     file.isFile && file.extension.lowercase() in imageExtensions
                 }?.forEach { imageFile ->
@@ -258,7 +258,6 @@ class BookParsingRepository @Inject constructor(
 
         // If it's not null
         if (!titleTag.isNullOrBlank()) {
-
 
             // Cleans up the title, if our book contains Project Gutenberg eBook of
             // Use of regex symbols
@@ -332,11 +331,23 @@ class BookParsingRepository @Inject constructor(
             chaptersFolder.mkdirs()
         }
 
+        // Find all potential chapter headers using multiple detection methods:
+        // 1. Headers containing "chapter" keyword
+        // 2. Headers that are just Roman numerals like "I", "II"
+        // 3. Headers with id attributes containing "chapter"
         val chapterHeaders = doc.select("h1, h2, h3").filter { header ->
             val text = header.text()
 
-            // Matches roman numeral is a helper method that takes into consideration what if the chapters are numbered by roman numbers
-            text.contains("chapter", ignoreCase = true) || text.contains("CHAPTER", ignoreCase = false) || matchesRomanNumeral(text)
+            // Check if text contains "chapter" keyword
+            val hasChapterKeyword = text.contains("chapter", ignoreCase = true)
+
+            // Check if text is or contains a Roman numeral (for books like Gatsby that use just "I", "II", etc.)
+            val hasRomanNumeral = matchesRomanNumeral(text)
+
+            // Check if the header has an id attribute containing "chapter" (common pattern)
+            val hasChapterId = header.id().contains("chapter", ignoreCase = true)
+
+            hasChapterKeyword || hasRomanNumeral || hasChapterId
         }
 
         if (chapterHeaders.isEmpty()) {
@@ -406,7 +417,6 @@ class BookParsingRepository @Inject constructor(
 
     /**
      * Collects the HTML content between 2 chapter headers
-     * Tries to handle book structure generically
      *
      * @param startHeader The header element marking the start of the chapter
      * @param endHeader The header element marking the start of the next chapter (or null if last chapter)
@@ -419,10 +429,13 @@ class BookParsingRepository @Inject constructor(
         var parentDiv = startHeader.parent()
         var isInsideChapterDiv = false
 
-        // Check if parent is a div with class containing "chapter" or "section"
+        // Check if parent is a div with class OR id containing "chapter" or "section"
+        // This handles books like Alice in Wonderland (class="chapter") and Gatsby (id="chapter-1")
         if (parentDiv != null && parentDiv.tagName() == "div") {
             val parentClass = parentDiv.className().lowercase()
-            if (parentClass.contains("chapter") || parentClass.contains("section")) {
+            val parentId = parentDiv.id().lowercase()
+            if (parentClass.contains("chapter") || parentClass.contains("section") ||
+                parentId.contains("chapter") || parentId.contains("section")) {
                 isInsideChapterDiv = true
             }
         }
@@ -430,7 +443,7 @@ class BookParsingRepository @Inject constructor(
         // Determine starting point based on structure
         var currentElement: Element? = if (isInsideChapterDiv) {
             // If header is in a chapter div, include everything in that div after the header
-            // This gets sibling elements within the same chapter div
+            // This gets sibling elements within the same chapter div (e.g., <p> tags after <h2>)
             startHeader.nextElementSibling()
         } else {
             // Otherwise skip the header's parent div if it exists and start from the next element
@@ -444,19 +457,20 @@ class BookParsingRepository @Inject constructor(
 
         // Collect all elements until we hit the next chapter header
         while (currentElement != null) {
-            // Stop if we've reached the end header
+            // Stop if we've reached the end header (next chapter's header element)
             if (currentElement == endHeader) {
                 break
             }
 
-            // Stop if this element contains the end header
+            // Stop if this element contains the end header (next chapter header is nested inside)
             if (endHeader != null && currentElement.select("h1, h2, h3").contains(endHeader)) {
                 break
             }
 
-            // If we're inside a chapter div, stop at the end of that div
-            // This prevents collecting content from the next chapter
-            if (isInsideChapterDiv && currentElement == parentDiv?.nextElementSibling()) {
+            // If we're inside a chapter div, check if we've left that div's scope
+            // We know we've left when the current element's parent is no longer our parentDiv
+            // This prevents collecting content from the next chapter div
+            if (isInsideChapterDiv && currentElement.parent() != parentDiv) {
                 break
             }
 
@@ -470,13 +484,14 @@ class BookParsingRepository @Inject constructor(
 
     /**
      * Builds a complete HTML document for a chapter
-     * Updates image paths to correctly reference the images folder
+     * Updates image paths to use relative paths (../images/filename.jpg)
      *
      * @param title The chapter title
      * @param content The chapter HTML content
-     * @param imagesFolderPath Path to the images folder for fixing image src attributes
+     * @param imagesFolderPath Path to the images folder (passed for compatibility, not used)
      */
     private fun buildChapterHtml(title: String, content: String, imagesFolderPath: String): String {
+        // Update image paths to use relative paths that work with WebView
         val updatedContent = updateImagePaths(content, imagesFolderPath)
 
         return """
@@ -495,9 +510,9 @@ class BookParsingRepository @Inject constructor(
     }
 
     /**
-     * Updates image src paths in HTML content to point to images folder
+     * Updates image src paths in HTML content to point to the correct images folder
      * Uses relative paths since chapter HTML files are stored in book_folder/chapters/
-     * and images are in book_folder/images/
+     * and images are in book_folder/images/, so we use ../images/filename.jpg
      *
      * @param htmlContent The HTML content containing images
      * @param imagesFolderPath Absolute path to the images folder (not used, kept for compatibility)
@@ -510,10 +525,10 @@ class BookParsingRepository @Inject constructor(
         images.forEach { img ->
             val src = img.attr("src")
             if (src.isNotEmpty()) {
-                // Extract just the filename from the path (handles relative and absolute paths)
+                // Extract just the filename from the path
                 val fileName = File(src).name
-                // Use relative path: ../images/filename.jpg
-                // Chapter files are in chapters/ folder, images are in images/ folder (both siblings)
+                // Uses relative path
+                // Chapter files are in chapters/ folder, images are in images/ folder
                 img.attr("src", "../images/$fileName")
             }
         }
@@ -523,24 +538,49 @@ class BookParsingRepository @Inject constructor(
 
     /**
      * Cleans up a chapter title
+     * Handles various formats like "CHAPTER I", "I hope Mr. Bingley will like it. CHAPTER II.", just "I"
+     * Done because of the 4 books that we have
      */
     private fun cleanChapterTitle(title: String): String {
+        // First, try to extract just the "CHAPTER X" part if it exists
+        val chapterMatch = Regex("CHAPTER\\s+[IVXLCDM]+\\.?", RegexOption.IGNORE_CASE).find(title)
+        if (chapterMatch != null) {
+            return chapterMatch.value
+                .replace(Regex("^CHAPTER\\s+", RegexOption.IGNORE_CASE), "Chapter ")
+                .trim()
+        }
+
+        // If no "CHAPTER X" pattern, check if it's just a Roman numeral
+        val trimmedTitle = title.trim()
+        if (matchesRomanNumeral(trimmedTitle)) {
+            return "Chapter $trimmedTitle"
+        }
+
+        // Otherwise return as-is with basic cleanup
         return title
             .replace(Regex("^CHAPTER\\s+", RegexOption.IGNORE_CASE), "Chapter ")
             .trim()
     }
 
     /**
-     * Helper method checks if a text contains Roman numeral numbers
+     * Helper method checks if a text contains or is a Roman numeral
+     * Handles both standalone Roman numerals (like "I", "II") and text containing them
      */
     private fun matchesRomanNumeral(text: String): Boolean {
         // Reference: https://stackoverflow.com/questions/267399/how-do-you-match-only-valid-roman-numerals-with-a-regular-expression
         val romanPattern = Regex("^(M{0,3})(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$")
+
+        // First check if the entire trimmed text is a Roman numeral (for headers like <h2>I</h2>)
+        val trimmedText = text.trim().uppercase()
+        if (romanPattern.matches(trimmedText)) {
+            return true
+        }
+
+        // Then check if any word in the text is a Roman numeral
         return text.split(" ").any { word ->
             romanPattern.matches(word.trim().uppercase())
         }
     }
-
 
     /**
      * Gets the current date as a formatted string
