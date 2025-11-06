@@ -28,7 +28,6 @@ android {
         arg("room.expandProjection", "true")
     }
 
-
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -38,23 +37,29 @@ android {
             )
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
     kotlinOptions {
         jvmTarget = "11"
     }
+
     buildFeatures {
         compose = true
     }
 }
 
 dependencies {
+    // Core Android / Kotlin
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.3")
     implementation(libs.androidx.activity.compose)
+
+    // Compose
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
@@ -64,8 +69,10 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.7.5")
     implementation("androidx.compose.material3:material3-window-size-class")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation(libs.androidx.hilt.navigation.compose)
-    implementation(libs.androidx.work.runtime.ktx)
+    debugImplementation(libs.androidx.ui.tooling)
+    debugImplementation(libs.androidx.ui.test.manifest)
+
+    // Hilt
     implementation(libs.hilt.android)
 
     implementation("androidx.room:room-runtime:2.6.1")
@@ -77,7 +84,27 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     kapt(libs.hilt.android.compiler)
     kapt(libs.androidx.hilt.compiler)
-    implementation(libs.androidx.runner)
+    androidTestImplementation(libs.hilt.android.testing)
+    kaptAndroidTest(libs.hilt.compiler)
+    androidTestImplementation("com.google.dagger:hilt-android-testing:2.52")
+    kaptAndroidTest("com.google.dagger:hilt-android-compiler:2.52")
+
+    // Room
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
+    annotationProcessor("androidx.room:room-compiler:2.6.1")
+
+    // WorkManager
+    implementation(libs.androidx.work.runtime.ktx)
+
+    // Networking / parsing
+    implementation("org.jsoup:jsoup:1.18.1")
+    implementation(libs.okhttp.v4110)
+    implementation("io.coil-kt:coil-compose:2.5.0")
+
+    // Testing
+    testImplementation(libs.junit.jupiter)
     testImplementation(libs.junit)
     // Mocking library for Kotlin (for unit tests only)
     testImplementation("io.mockk:mockk:1.13.8")
@@ -103,7 +130,3 @@ dependencies {
     // Note: mockito-core already includes inline mock maker, just need config file (see src/test/resources/mockito-extensions/)
     androidTestImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
 
-    // Coil for image loading (required by HomeScreen and BookSelectionScreen)
-    implementation("io.coil-kt:coil-compose:2.5.0")
-    testImplementation(kotlin("test"))
-}

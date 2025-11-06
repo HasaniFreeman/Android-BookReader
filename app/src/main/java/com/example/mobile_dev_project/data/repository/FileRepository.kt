@@ -17,7 +17,7 @@ import java.io.InputStream
  *
  * Follows Mr. Carlton's FileRepository pattern from Week-11 example code.
  */
-class FileRepository(private val context: Context) { // this is how teacher does it, will see if he wants di
+open class FileRepository(private val context: Context) { // this is how teacher does it, will see if he wants di
     companion object {
         private const val TAG = "FileRepository"
     }
