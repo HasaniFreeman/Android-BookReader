@@ -98,13 +98,11 @@ dependencies {
     implementation(libs.okhttp.v4110)
     implementation("io.coil-kt:coil-compose:2.5.0")
 
-    // ==================== UNIT TESTING ====================
+    // Unit Testing
     testImplementation(libs.junit)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
-    testImplementation("io.mockk:mockk:1.13.8")  // MockK for mocking
-    testImplementation("io.mockk:mockk-android:1.13.8")  // MockK Android support
-
-    // ==================== ANDROID TESTING ====================
+    testImplementation("io.mockk:mockk:1.13.8")
+    testImplementation("io.mockk:mockk-android:1.13.8")
     androidTestImplementation("androidx.room:room-testing:2.6.1")
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     androidTestImplementation(libs.androidx.junit)
