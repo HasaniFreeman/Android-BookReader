@@ -1,5 +1,3 @@
-import org.gradle.kotlin.dsl.androidTestImplementation
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -50,6 +48,12 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests {
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 dependencies {
@@ -74,26 +78,17 @@ dependencies {
 
     // Hilt
     implementation(libs.hilt.android)
+    kapt(libs.hilt.android.compiler)
+    kapt(libs.androidx.hilt.compiler)
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
+    // Room
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     implementation("androidx.compose.foundation:foundation-layout-android:1.9.4")
     ksp("androidx.room:room-compiler:2.6.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
-
-    testImplementation(libs.junit.jupiter)
-    kapt(libs.hilt.android.compiler)
-    kapt(libs.androidx.hilt.compiler)
-    androidTestImplementation(libs.hilt.android.testing)
-    kaptAndroidTest(libs.hilt.compiler)
-    androidTestImplementation("com.google.dagger:hilt-android-testing:2.52")
-    kaptAndroidTest("com.google.dagger:hilt-android-compiler:2.52")
-    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
-    // Room
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
-    ksp("androidx.room:room-compiler:2.6.1")
     annotationProcessor("androidx.room:room-compiler:2.6.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
 
     // WorkManager
     implementation(libs.androidx.work.runtime.ktx)
@@ -103,14 +98,13 @@ dependencies {
     implementation(libs.okhttp.v4110)
     implementation("io.coil-kt:coil-compose:2.5.0")
 
-    // Testing
-    testImplementation(libs.junit.jupiter)
+    // ==================== UNIT TESTING ====================
     testImplementation(libs.junit)
-    // Mocking library for Kotlin (for unit tests only)
-    testImplementation("io.mockk:mockk:1.13.8")
-    // Coroutines test for unit tests (ViewModel tests)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
-    // Room testing dependencies (for androidTest)
+    testImplementation("io.mockk:mockk:1.13.8")  // MockK for mocking
+    testImplementation("io.mockk:mockk-android:1.13.8")  // MockK Android support
+
+    // ==================== ANDROID TESTING ====================
     androidTestImplementation("androidx.room:room-testing:2.6.1")
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     androidTestImplementation(libs.androidx.junit)
@@ -119,15 +113,7 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     androidTestImplementation(libs.hilt.android.testing)
     kaptAndroidTest(libs.hilt.android.compiler)
-    // Mockito for UI tests in androidTest
-    androidTestImplementation("org.mockito:mockito-core:5.8.0")
-    androidTestImplementation("org.mockito:mockito-android:5.8.0")
+
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-    implementation("org.jsoup:jsoup:1.18.1")
-    implementation(libs.okhttp.v4110)
-    testImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
-    // Note: mockito-core already includes inline mock maker, just need config file (see src/test/resources/mockito-extensions/)
-    androidTestImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
 }
-
