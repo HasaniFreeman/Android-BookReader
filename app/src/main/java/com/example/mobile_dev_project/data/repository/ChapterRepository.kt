@@ -5,7 +5,7 @@ import com.example.mobile_dev_project.data.entities.Chapter
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 //repo for chapter
-open class ChapterRepository @Inject constructor(
+class ChapterRepository @Inject constructor(
     private val chapterDao: ChapterDao
 ) {
 
