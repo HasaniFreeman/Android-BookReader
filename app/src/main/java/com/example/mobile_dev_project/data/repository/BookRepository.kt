@@ -14,53 +14,53 @@ class BookRepository @Inject constructor(
     val allBooks: Flow<List<Book>> = bookDao.getAllBooks()
 
     //inserts book through dao
-    suspend fun insert(book: Book) {
+    open suspend fun insert(book: Book) {
         // Delegate to DAO - DAO handles the actual SQL execution
         bookDao.insert(book)
     }
 
     //inserts multiple books through dao
-    suspend fun insertAll(books: List<Book>) {
+    open suspend fun insertAll(books: List<Book>) {
         bookDao.insertAll(books)
     }
 
     //updates book through dao
-    suspend fun update(book: Book) {
+    open suspend fun update(book: Book) {
         bookDao.update(book)
     }
 
     //deletes book thruogh dao
-    suspend fun delete(book: Book) {
+    open suspend fun delete(book: Book) {
         bookDao.delete(book)
     }
 
     //deletes book from title through dao
-    suspend fun deleteByTitle(title: String) {
+    open suspend fun deleteByTitle(title: String) {
         bookDao.deleteByTitle(title)
     }
 
     //gets book by id through doa
-    fun getBookById(bookId: Int): Flow<Book?> {
+    open fun getBookById(bookId: Int): Flow<Book?> {
         return bookDao.getBookById(bookId)
     }
 
     //gets book by title through dao
-    fun findBooksByTitle(searchQuery: String): Flow<List<Book>> {
+    open fun findBooksByTitle(searchQuery: String): Flow<List<Book>> {
         return bookDao.findBooksByTitle(searchQuery)
     }
 
     //gets books by author through dao
-    fun getBooksByAuthor(author: String): Flow<List<Book>> {
+    open fun getBooksByAuthor(author: String): Flow<List<Book>> {
         return bookDao.getBooksByAuthor(author)
     }
 
     //gets recently accessed books from dao
-    fun getRecentlyAccessedBooks(limit: Int): Flow<List<Book>> {
+    open fun getRecentlyAccessedBooks(limit: Int): Flow<List<Book>> {
         return bookDao.getRecentlyAccessedBooks(limit)
     }
 
     //gets recently added books from dao
-    fun getRecentlyAddedBooks(limit: Int): Flow<List<Book>> {
+    open fun getRecentlyAddedBooks(limit: Int): Flow<List<Book>> {
         return bookDao.getRecentlyAddedBooks(limit)
     }
 }

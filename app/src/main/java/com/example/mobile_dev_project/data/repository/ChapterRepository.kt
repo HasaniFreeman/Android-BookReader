@@ -10,58 +10,58 @@ class ChapterRepository @Inject constructor(
 ) {
 
     //insert chapter using dao
-    suspend fun insert(chapter: Chapter) {
+    open suspend fun insert(chapter: Chapter) {
         chapterDao.insert(chapter)
     }
 
     //insert list of chapters using dao
-    suspend fun insertAll(chapters: List<Chapter>) {
+    open suspend fun insertAll(chapters: List<Chapter>) {
         chapterDao.insertAll(chapters)
     }
 
     //update chapter through dao
-    suspend fun update(chapter: Chapter) {
+    open suspend fun update(chapter: Chapter) {
         chapterDao.update(chapter)
     }
 
     //delete chapter using dao
-    suspend fun delete(chapter: Chapter) {
+    open suspend fun delete(chapter: Chapter) {
         chapterDao.delete(chapter)
     }
 
     //delete all chapters of a book through dao
-    suspend fun deleteChaptersByBookId(bookId: Int) {
+    open suspend fun deleteChaptersByBookId(bookId: Int) {
         chapterDao.deleteChaptersByBookId(bookId)
     }
 
     //get chapters for a book using dao
-    fun getChaptersForBook(bookId: Int): Flow<List<Chapter>> {
+    open fun getChaptersForBook(bookId: Int): Flow<List<Chapter>> {
         return chapterDao.getChaptersForBook(bookId)
     }
 
     //get chapter by id with dao
-    fun getChapterById(chapterId: Int): Flow<Chapter?> {
+    open fun getChapterById(chapterId: Int): Flow<Chapter?> {
         return chapterDao.getChapterById(chapterId)
     }
 
     //get chapter by book and chapter number with dao
-    fun getChapterByNumber(bookId: Int, chapterNumber: Int): Flow<Chapter?> {
+    open fun getChapterByNumber(bookId: Int, chapterNumber: Int): Flow<Chapter?> {
         return chapterDao.getChapterByNumber(bookId, chapterNumber)
     }
 
     //get total chapters in a book using dao
-    fun getChapterCount(bookId: Int): Flow<Int> {
+    open fun getChapterCount(bookId: Int): Flow<Int> {
         return chapterDao.getChapterCount(bookId)
     }
 
 
     //get first chapter of a book uisng dao
-    fun getFirstChapter(bookId: Int): Flow<Chapter?> {
+    open fun getFirstChapter(bookId: Int): Flow<Chapter?> {
         return chapterDao.getFirstChapter(bookId)
     }
 
     //get last chapter of a book from dao
-    fun getLastChapter(bookId: Int): Flow<Chapter?> {
+    open fun getLastChapter(bookId: Int): Flow<Chapter?> {
         return chapterDao.getLastChapter(bookId)
     }
 }
