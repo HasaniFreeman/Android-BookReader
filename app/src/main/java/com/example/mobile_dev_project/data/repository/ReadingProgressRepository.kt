@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 //repo for reading progress
-open class ReadingProgressRepository @Inject constructor(
+class ReadingProgressRepository @Inject constructor(
     private val readingProgressDao: ReadingProgressDao
 ) {
 
