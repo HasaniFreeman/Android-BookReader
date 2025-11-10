@@ -2,6 +2,7 @@ package com.example.mobile_dev_project
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.mobile_dev_project.data.dao.BookDao
 import com.example.mobile_dev_project.data.dao.ChapterDao
@@ -35,8 +36,12 @@ class BookParsingRepositoryTest {
     fun setup() {
         context = ApplicationProvider.getApplicationContext()
 
-        // Use in-memory database for tests
-        database = BookReaderDatabase.getInstance(context)
+        database = Room.inMemoryDatabaseBuilder(
+            context,
+            BookReaderDatabase::class.java
+        )
+            .allowMainThreadQueries()
+            .build()
         bookDao = database.bookDao()
         chapterDao = database.chapterDao()
 
@@ -54,6 +59,8 @@ class BookParsingRepositoryTest {
 
     @After
     fun cleanup() {
+        database.clearAllTables()
+        database.close()
         // Remove test files
         val testDir = File(context.getExternalFilesDir(null), "test_books")
         testDir.deleteRecursively()
@@ -75,8 +82,10 @@ class BookParsingRepositoryTest {
 
         val books = bookRepository.allBooks.first()
         assertTrue("Books list should not be empty", books.isNotEmpty())
-        assertEquals("Book title mismatch", "Test Book by Test Author", books[0].title)
-        assertEquals("Book author mismatch", "Test Author", books[0].author)
+        val insertedBook = books.firstOrNull { it.bookId == bookId }
+        assertNotNull("Inserted book should be present", insertedBook)
+        assertEquals("Book title mismatch", "Test Book by Test Author", insertedBook!!.title)
+        assertEquals("Book author mismatch", "Test Author", insertedBook.author)
 
         val chapters = chapterRepository.getChaptersForBook(bookId!!).first()
         assertTrue("Chapters list should not be empty", chapters.isNotEmpty())
@@ -113,10 +122,10 @@ class BookParsingRepositoryTest {
         )
 
         val book = bookRepository.getBookById(bookId!!).first()
-
-        assertEquals("Book title mismatch", "Test Book by Test Author", book?.title)
-        assertEquals("Book author mismatch", "Test Author", book?.author)
-        assertEquals("Source URL mismatch", "https://test.com/book.zip", book?.sourceUrl)
+        assertNotNull("Book should be found by ID", book)
+        assertEquals("Book title mismatch", "Test Book by Test Author", book!!.title)
+        assertEquals("Book author mismatch", "Test Author", book.author)
+        assertEquals("Source URL mismatch", "https://test.com/book.zip", book.sourceUrl)
     }
 
     /**
@@ -132,11 +141,8 @@ class BookParsingRepositoryTest {
         )
 
         val booksDir = File(context.getExternalFilesDir(null), "Download/books")
-        val bookFolders = booksDir.listFiles()
-        assertNotNull("Book folder should exist", bookFolders)
-        assertTrue("Book folder should contain files", bookFolders!!.isNotEmpty())
-
-        val chaptersFolder = File(bookFolders[0], "chapters")
+        val expectedFolderName = "test_book_by_test_author"
+        val chaptersFolder = File(booksDir, "$expectedFolderName/chapters")
         assertTrue("Chapters folder should exist", chaptersFolder.exists())
         assertTrue("Chapters folder should contain files", chaptersFolder.listFiles()?.isNotEmpty() == true)
     }
@@ -166,6 +172,7 @@ class BookParsingRepositoryTest {
      */
     private fun createMockExtractedBook(): File {
         val testDir = File(context.getExternalFilesDir(null), "test_books/mock_book")
+        testDir.deleteRecursively()
         testDir.mkdirs()
 
         // Create simple HTML with title, author, and 2 chapters

@@ -45,3 +45,58 @@ The immersive screen where the user reads the actual content of a chapter. The n
 Allows users to search their library and discover chapters or books using keywords.
 
 `![Search Screen](./screenshots/searchscreen.png)
+
+## course Material Used
+lecture notes from week 1-6 provided by Carlton Davis.
+code from the following code labs
+https://developer.android.com/codelabs/basic-android-kotlin-compose-first-app
+https://developer.android.com/codelabs/basic-android-kotlin-compose-emulator
+https://developer.android.com/codelabs/basic-android-kotlin-compose-connect-device
+https://developer.android.com/codelabs/basic-android-kotlin-compose-add-images
+https://developer.android.com/codelabs/basic-android-kotlin-compose-build-a-dice-roller-app
+https://developer.android.com/codelabs/basic-android-kotlin-compose-using-state
+https://developer.android.com/codelabs/basic-android-kotlin-compose-calculate-tip
+https://developer.android.com/codelabs/basic-android-kotlin-compose-text-composables
+https://developer.android.com/codelabs/basic-android-kotlin-compose-navigation
+https://developer.android.com/codelabs/basic-android-kotlin-compose-conditionals
+https://developer.android.com/codelabs/basic-android-kotlin-compose-nullability
+https://developer.android.com/codelabs/basic-android-kotlin-compose-classes-and-objects
+https://developer.android.com/codelabs/basic-android-kotlin-compose-function-types-and-lambda
+https://developer.android.com/codelabs/basic-android-kotlin-compose-viewmodel-and-state
+https://developer.android.com/codelabs/basic-android-kotlin-compose-generics
+https://developer.android.com/codelabs/basic-android-kotlin-compose-collections
+https://developer.android.com/codelabs/basic-android-kotlin-compose-higher-order-functions
+https://kotlinlang.org/docs/sealed-classes.html
+https://developer.android.com/reference/kotlin/androidx/compose/foundation/package-summary#verticalScroll
+https://developer.android.com/jetpack/compose/designsystems/material3
+https://developer.android.com/reference/java/text/NumberFormat
+https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.math/round.html
+https://kotlinlang.org/docs/data-classes.html
+https://github.com/google/gson https://github.com/journeyapps/zxing-android-embedded
+and gitlab repos provided in class
+https://gitlab.com/crdavis/mobiledev-stateexample
+https://gitlab.com/crdavis/democode
+https://gitlab.com/crdavis/boxlayoutdemo
+https://gitlab.com/crdavis/texttoqrcode
+https://gitlab.com/crdavis/scrollableexample
+https://gitlab.com/crdavis/navigationexamplecode
+https://gitlab.com/crdavis/bottombarexamplecode
+https://gitlab.com/crdavis/intentsexamplecode
+https://gitlab.com/crdavis/internationalizingstarter
+https://gitlab.com/crdavis/internationalizingexamplecode
+https://gitlab.com/crdavis/numberdatecurrencyinternationalization
+https://developer.android.com/codelabs/basic-android-kotlin-compose-test-viewmodel#4
+https://jsoup.org/
+https://developer.android.com/codelabs/basic-android-kotlin-compose-coroutines-android-studio#6
+https://developer.android.com/codelabs/basic-android-kotlin-compose-load-images#5
+https://developer.android.com/codelabs/basic-android-kotlin-compose-update-data-room#4
+https://developer.android.com/codelabs/basic-android-kotlin-compose-test-viewmodel#4
+https://developer.android.com/codelabs/basic-android-kotlin-compose-coroutines-android-studio
+https://developer.android.com/codelabs/basic-android-kotlin-compose-load-images
+https://developer.android.com/codelabs/basic-android-kotlin-compose-getting-data-internet
+https://developer.android.com/codelabs/basic-android-kotlin-compose-add-repository
+https://developer.android.com/codelabs/basic-android-kotlin-compose-add-repository
+https://developer.android.com/codelabs/basic-android-kotlin-compose-adaptive-navigation-for-large-screens
+https://developer.android.com/codelabs/jetpack-compose-theming 
+ 
+

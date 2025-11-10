@@ -105,7 +105,8 @@ fun ReadingScreen(
                         Text(
                             text = currentTitle,
                             color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1
+                            maxLines = 1,
+                            modifier = Modifier.testTag("readingTopBarTitle")
                         )
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -167,14 +168,10 @@ fun ReadingScreen(
                         val savedScrollPosition = vm.getChapterScrollPosition(ch.chapterId)
                         val scrollState = rememberScrollState()
 
-                        // Save scroll position when it changes
                         LaunchedEffect(ch.chapterId, savedScrollPosition) {
                             if (savedScrollPosition > 0) {
                                 scrollState.scrollTo(savedScrollPosition)
                             }
-                        }
-                        LaunchedEffect(scrollState.value) {
-                            vm.saveChapterScrollPosition(ch.chapterId, scrollState.value)
                         }
 
                         Column(
@@ -187,7 +184,8 @@ fun ReadingScreen(
                             Text(
                                 text = ch.chapterTitle ?: "Untitled Chapter",
                                 style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.testTag("readingChapterTitle")
                             )
                             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
                             AndroidView(

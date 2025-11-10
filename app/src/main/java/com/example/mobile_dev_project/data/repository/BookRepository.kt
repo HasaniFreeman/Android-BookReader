@@ -6,12 +6,12 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 //repository for book, adds a layer between vm and db
-class BookRepository @Inject constructor(
+open class BookRepository @Inject constructor(
     private val bookDao: BookDao
 ) {
 
     //calls get all books from the dao
-    val allBooks: Flow<List<Book>> = bookDao.getAllBooks()
+    open val allBooks: Flow<List<Book>> = bookDao.getAllBooks()
 
     //inserts book through dao
     open suspend fun insert(book: Book) {
