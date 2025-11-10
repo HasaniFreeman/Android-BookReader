@@ -53,8 +53,9 @@ fun BookReaderNavigation(
     windowSize: WindowWidthSizeClass = WindowWidthSizeClass.Compact,
     navController: NavHostController = rememberNavController(),
     onImmersiveModeChange: (Boolean) -> Unit = {},
+    viewModelOverride: BookReaderViewModel? = null,
 ) {
-    val viewModel: BookReaderViewModel = hiltViewModel()
+    val viewModel: BookReaderViewModel = viewModelOverride ?: hiltViewModel()
     // Get current route for navigation highlighting
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route ?: BookReaderScreens.Home.route
