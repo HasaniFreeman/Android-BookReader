@@ -1,3 +1,4 @@
+
 package com.example.mobile_dev_project.ui.screens.search
 
 import androidx.compose.foundation.clickable
@@ -17,29 +18,27 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.AppTheme
-import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
+import com.example.mobile_dev_project.ui.viewmodel.SearchViewModel
 import com.example.mobile_dev_project.ui.data_classes.SearchResult
 import androidx.compose.ui.platform.testTag
 
-
 /**
  * Search screen
- * -Contains a TextField for searching content within a currently displayed book
- * - Displays the search results
+ * - Contains a TextField for searching content within a currently displayed book
+ * - Displays the search results with context-rich snippets
+ * - Uses SearchViewModel for architectural consistency
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
-    searchViewModel: BookReaderViewModel,
+    searchViewModel: SearchViewModel = hiltViewModel(),
     onNavigateToChapter: (chapterId: Int) -> Unit = {}
 ) {
-    // Triggers focus on an specific element
-    //Reference for focus requester: https://developer.android.com/develop/ui/compose/touch-input/focus/change-focus-behavior#:~:text=kt-,Request%20keyboard%20focus%20with%20FocusRequester,it%20%7D%2C%20modifier%20=%20Modifier.
+    // Triggers focus on the search field
     val focusRequester = remember { FocusRequester() }
-
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
     }
@@ -50,8 +49,7 @@ fun SearchScreen(
                 title = {
                     Text(
                         text = stringResource(id = R.string.search_title),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.testTag("SearchTopBarTitle")
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -67,16 +65,15 @@ fun SearchScreen(
                 .padding(paddingValues)
                 .padding(dimensionResource(id = R.dimen.padding_medium))
         ) {
-            // Search a TextField
-            // Contains a TextField that allows a user to search for content
-            // Within the currently displayed book
+            // Search TextField
             OutlinedTextField(
                 value = searchViewModel.searchQuery,
                 onValueChange = { searchViewModel.updateSearchQuery(it) },
                 label = {
                     Text(
                         text = stringResource(id = R.string.search_title),
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("TopBarTitle")
                     )
                 },
                 placeholder = {
@@ -94,14 +91,12 @@ fun SearchScreen(
                 },
                 trailingIcon = {
                     if (searchViewModel.searchQuery.isNotEmpty()) {
-                        IconButton(
-                            onClick = { searchViewModel.clearSearch() },
-                            modifier = Modifier.testTag("SearchIcon")
-                        ) {
+                        IconButton(onClick = { searchViewModel.clearSearch() }) {
                             Icon(
                                 imageVector = Icons.Filled.Clear,
                                 contentDescription = stringResource(id = R.string.clear_search),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("SearchIcon")
                             )
                         }
                     }
@@ -114,13 +109,14 @@ fun SearchScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .testTag("SearchInput"),
+                    .focusRequester(focusRequester),
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium
             )
 
-            //Search button
+            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_medium)))
+
+            // Search button
             Button(
                 onClick = { searchViewModel.performSearch() },
                 enabled = searchViewModel.searchQuery.isNotBlank() && !searchViewModel.isSearching,
@@ -135,14 +131,11 @@ fun SearchScreen(
                     .testTag("SearchButton")
             ) {
                 if (searchViewModel.isSearching) {
-                    // Reference for Circular Progress Indicator
                     CircularProgressIndicator(
                         modifier = Modifier.size(dimensionResource(id = R.dimen.icon_size)),
                         color = MaterialTheme.colorScheme.onPrimary
                     )
-
                     Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.padding_small)))
-
                     Text(
                         text = stringResource(id = R.string.searching),
                         style = MaterialTheme.typography.labelLarge
@@ -161,13 +154,15 @@ fun SearchScreen(
                 }
             }
 
-            // Search results
-            if (searchViewModel.searchQuery.isNotEmpty() && !searchViewModel.isSearching) {
+            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_medium)))
+
+            // Only show results section if search has been performed
+            if (searchViewModel.hasSearched && !searchViewModel.isSearching) {
                 if (searchViewModel.searchResults.isEmpty()) {
-                    // No results message is search resutls is empty
+                    // No results message - only shown after a search is performed
                     Card(
                         colors = CardDefaults.cardColors(
-                            containerColor =  MaterialTheme.colorScheme.surfaceVariant
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -192,7 +187,14 @@ fun SearchScreen(
                         }
                     }
                 } else {
-                    // Results List
+                    // Results List - show result count
+                    Text(
+                        text = "Found ${searchViewModel.searchResults.size} result(s)",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = dimensionResource(id = R.dimen.padding_small))
+                    )
+
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small)),
                         modifier = Modifier.fillMaxSize()
@@ -201,8 +203,6 @@ fun SearchScreen(
                             SearchResultItem(
                                 result = result,
                                 onResultClick = {
-                                    // When you click on the item of a search result
-                                    // it navigates to the chapter containing the result
                                     onNavigateToChapter(result.chapterId)
                                 }
                             )
@@ -216,7 +216,7 @@ fun SearchScreen(
 
 /**
  * Individual search result item composable
- * Uses cards
+ * Displays chapter title and context snippet
  */
 @Composable
 fun SearchResultItem(
@@ -233,18 +233,17 @@ fun SearchResultItem(
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(id = R.dimen.search_results_height))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(dimensionResource(id = R.dimen.padding_medium)),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
             Column(
                 modifier = Modifier.weight(1f)
             ) {
-                // Chapter title here
+                // Chapter title
                 Text(
                     text = result.chapterTitle,
                     style = MaterialTheme.typography.titleSmall,
@@ -253,28 +252,25 @@ fun SearchResultItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
-
-                // Search snippet
+                // Search snippet with context - shows actual text surrounding the match
                 Text(
                     text = result.snippet,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-
             Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.padding_small)))
-
-            // Position badge
+            // Position indicator
             Surface(
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 shape = MaterialTheme.shapes.small,
                 tonalElevation = dimensionResource(id = R.dimen.surface_elevation)
             ) {
                 Text(
-                    text = result.position.toString(),
-                    style = MaterialTheme.typography.labelMedium,
+                    text = "At Position: ${result.position}",
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.padding(
                         horizontal = dimensionResource(id = R.dimen.padding_small),
@@ -285,5 +281,3 @@ fun SearchResultItem(
         }
     }
 }
-
-
