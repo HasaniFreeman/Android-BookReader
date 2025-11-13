@@ -22,23 +22,22 @@ class SearchViewModel @Inject constructor(
 
     // Search query entered by user
     var searchQuery by mutableStateOf("")
-        private set
 
     // Search results list
     var searchResults by mutableStateOf<List<SearchResult>>(emptyList())
-        private set
+
 
     // Search in progress flag
     var isSearching by mutableStateOf(false)
-        private set
+
 
     // Currently selected book ID to search within
     var selectedBookId by mutableStateOf<Int?>(null)
-        private set
+
 
     // Track whether a search has been performed
     var hasSearched by mutableStateOf(false)
-        private set
+
 
     /**
      * Update the search query
