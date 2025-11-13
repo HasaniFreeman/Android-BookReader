@@ -10,6 +10,7 @@ import com.example.mobile_dev_project.data.repository.ChapterRepository
 import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.data.repository.ReadingProgressRepository
 import com.example.mobile_dev_project.data.repository.BookParsingRepository
+import com.example.mobile_dev_project.data.repository.SearchRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,6 +23,18 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
+
+    @Provides
+    @Singleton
+    fun provideSearchRepository(
+        chapterRepository: ChapterRepository,
+        fileRepository: FileRepository
+    ): SearchRepository {
+        return SearchRepository(
+            chapterRepository = chapterRepository,
+            fileRepository = fileRepository
+        )
+    }
 
     // Provide the Room database as a singleton
     @Provides

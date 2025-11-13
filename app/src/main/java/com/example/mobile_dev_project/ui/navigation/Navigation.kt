@@ -25,6 +25,7 @@ import com.example.mobile_dev_project.ui.screens.search.SearchScreen
 import com.example.mobile_dev_project.ui.screens.reading.ReadingScreen
 import com.example.mobile_dev_project.ui.screens.bookselection.BookSelectionScreen
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
+import com.example.mobile_dev_project.ui.viewmodel.SearchViewModel
 
 // Routes as sealed class - from Week 4 Navigation standards
 sealed class BookReaderScreens(val route: String) {
@@ -45,6 +46,7 @@ sealed class BookReaderScreens(val route: String) {
  * Milestone 1 Requirements:
  * - Adaptive navigation based on screen size
  * - Navigation between all 5+ screens
+ * - Integrated SearchViewModel for search functionality
  *
  * Source: Week 4 Navigation lab, Material 3 Adaptive Navigation
  */
@@ -206,6 +208,12 @@ fun BookReaderNavigation(
 
 /**
  * NavHost containing all screen destinations
+ *
+ * Navigation behavior:
+ * - SearchViewModel manages search state independently
+ * - Search results navigate to Reading screen
+ * - Back from Reading returns to previous screen (Search or TOC)
+ * - Prevents navigation stack issues by using proper popUpTo behavior
  */
 @Composable
 private fun BookReaderNavHost(
@@ -214,6 +222,9 @@ private fun BookReaderNavHost(
     onImmersiveModeChange: (Boolean) -> Unit = {},
     viewModel: BookReaderViewModel
 ) {
+    // Inject SearchViewModel for search functionality
+    val searchViewModel: SearchViewModel = hiltViewModel()
+
     NavHost(
         navController = navController,
         startDestination = BookReaderScreens.Home.route,
@@ -229,7 +240,8 @@ private fun BookReaderNavHost(
                     // Navigate to Table of Contents when book is clicked from Home
                     navController.navigate(BookReaderScreens.TableOfContents.createRoute(bookId))
                     viewModel.selectedBook(bookId)
-
+                    // Set the selected book context for search
+                    searchViewModel.setSelectedBook(bookId)
                 },
                 viewModel = viewModel
             )
@@ -262,6 +274,8 @@ private fun BookReaderNavHost(
                             popUpTo(BookReaderScreens.Home.route)
                         }
                         viewModel.selectedBook(bookId)
+                        // Set the selected book context for search
+                        searchViewModel.setSelectedBook(bookId)
                     },
                     viewModel = viewModel,
                 )
@@ -287,16 +301,19 @@ private fun BookReaderNavHost(
             )
         }
 
-        // SEARCH SCREEN IMPLEMENTATION
+        // SEARCH SCREEN
+        // Uses SearchViewModel for managing search state and results
         composable(route = BookReaderScreens.Search.route) {
             SearchScreen(
+                searchViewModel = searchViewModel,
                 onNavigateToChapter = { chapterId ->
+                    // Navigate to reading screen, allowing back to return to search
                     navController.navigate(BookReaderScreens.Reading.createRoute(chapterId))
-                },
-                searchViewModel = viewModel
+                }
             )
         }
-// Reading Screen
+
+        // Reading Screen
         composable(
             route = BookReaderScreens.Reading.route,
             arguments = listOf(navArgument("chapterId") { type = NavType.IntType })
@@ -309,7 +326,5 @@ private fun BookReaderNavHost(
                 vm = viewModel
             )
         }
-
-
     }
 }

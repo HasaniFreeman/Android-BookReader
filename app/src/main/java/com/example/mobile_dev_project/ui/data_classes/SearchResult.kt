@@ -1,15 +1,13 @@
 package com.example.mobile_dev_project.ui.data_classes
 
 /**
- * Data class representing a search result within a book
- * Used for search functionality
+ * Data class representing a single search result
  * 
- * @param chapterId ID of the chapter where the match was found
- * @param chapterTitle Title of the chapter containing the match
- * @param snippet A snippet of text showing the search match context
- * @param position Position of the match within the chapter
+ * @param chapterId The ID of the chapter containing the match
+ * @param chapterTitle The title of the chapter
+ * @param snippet Context-rich snippet showing text around the match
+ * @param position The character position of the match in the chapter text
  */
-// at some point we should delete this because it is in the room entity.
 data class SearchResult(
     val chapterId: Int,
     val chapterTitle: String,
