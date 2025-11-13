@@ -281,3 +281,10 @@ fun SearchResultItem(
         }
     }
 }
+/*
+Sources:
+- Compose basics and OutlinedTextField: https://developer.android.com/jetpack/compose/text
+- Compose LazyColumn: https://developer.android.com/reference/kotlin/androidx/compose/foundation/lazy/package-summary
+- Compose Button, Snackbar patterns: https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary
+- UI logic for conditional display: https://developer.android.com/jetpack/compose/lists
+*/

@@ -328,3 +328,10 @@ private fun BookReaderNavHost(
         }
     }
 }
+
+/*
+Sources:
+- Android Jetpack Navigation Compose: https://developer.android.com/jetpack/compose/navigation
+- Passing arguments with Compose navigation: https://developer.android.com/jetpack/compose/navigation#arguments
+- Navigation UI patterns: https://developer.android.com/jetpack/compose/navigation#navhost
+*/

@@ -225,4 +225,13 @@ fun ReadingScreen(
         }
     }
 }
+/*
+Sources:
+- Android WebView documentation: https://developer.android.com/reference/android/webkit/WebView
+- JavaScript injection into WebView: https://developer.android.com/guide/webapps/webview
+- Text highlighting using <mark>: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/mark
+- Scrolling to highlighted text with JS: https://stackoverflow.com/questions/15076464/scroll-to-specific-element-using-javascript
+- Compose + AndroidView: https://developer.android.com/jetpack/compose/ui-views/interoperability
+*/
+
 

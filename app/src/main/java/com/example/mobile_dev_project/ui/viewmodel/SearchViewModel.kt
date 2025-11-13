@@ -95,3 +95,10 @@ class SearchViewModel @Inject constructor(
         hasSearched = false
     }
 }
+
+/*
+Sources:
+- Kotlin State management in ViewModel: https://developer.android.com/topic/libraries/architecture/viewmodel
+- StateFlow, MutableState: https://developer.android.com/kotlin/flow/stateflow-and-sharedflow
+- Kotlin property delegates: https://kotlinlang.org/docs/delegated-properties.html
+*/

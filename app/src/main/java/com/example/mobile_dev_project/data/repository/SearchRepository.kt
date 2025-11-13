@@ -202,3 +202,10 @@ class SearchRepository @Inject constructor(
         return snippet
     }
 }
+/*
+Sources:
+- String search with indexOf: https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/index-of.html
+- Regex for cleaning/extracting HTML: https://developer.android.com/reference/java/util/regex/Pattern
+- Kotlin snippeting logic: https://stackoverflow.com/questions/4380736/how-to-extract-a-part-of-a-string-in-kotlin
+- Clean code for substrings and ellipsis: https://stackoverflow.com/q/3707057
+*/
