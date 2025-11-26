@@ -480,5 +480,6 @@ Sources:
 - MutableStateMap for caching: https://kotlinlang.org/docs/reference/mutable-map.html
 - Kotlin coroutines for background operations: https://developer.android.com/kotlin/coroutines
 - Saving and restoring scroll position: https://developer.android.com/guide/topics/ui/look-and-feel/themes/material
+- MutableStateMapOf: https://stackoverflow.com/questions/75604668/initialize-mutablestatemapof-variable-with-a-for-loop-in-kotlin
 */
 

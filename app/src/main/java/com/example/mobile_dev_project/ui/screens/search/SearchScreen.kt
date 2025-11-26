@@ -1,4 +1,3 @@
-
 package com.example.mobile_dev_project.ui.screens.search
 
 import androidx.compose.foundation.clickable
@@ -30,15 +29,17 @@ import androidx.compose.ui.platform.testTag
  * - Contains a TextField for searching content within a currently displayed book
  * - Displays the search results with context-rich snippets
  * - Uses SearchViewModel for architectural consistency
+ * - FIXED: Now passes search query and position when navigating to reading screen
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
     searchViewModel: SearchViewModel = hiltViewModel(),
-    onNavigateToChapter: (chapterId: Int) -> Unit = {}
+    onNavigateToChapter: (chapterId: Int, searchQuery: String, searchPosition: Int) -> Unit = { _, _, _ -> }
 ) {
     // Triggers focus on the search field
     val focusRequester = remember { FocusRequester() }
+
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
     }
@@ -135,7 +136,9 @@ fun SearchScreen(
                         modifier = Modifier.size(dimensionResource(id = R.dimen.icon_size)),
                         color = MaterialTheme.colorScheme.onPrimary
                     )
+
                     Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.padding_small)))
+
                     Text(
                         text = stringResource(id = R.string.searching),
                         style = MaterialTheme.typography.labelLarge
@@ -146,7 +149,9 @@ fun SearchScreen(
                         contentDescription = null,
                         modifier = Modifier.size(dimensionResource(id = R.dimen.icon_size))
                     )
+
                     Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.padding_small)))
+
                     Text(
                         text = stringResource(id = R.string.search_button),
                         style = MaterialTheme.typography.labelLarge
@@ -178,7 +183,9 @@ fun SearchScreen(
                                 modifier = Modifier.size(dimensionResource(id = R.dimen.icon_size_large)),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+
                             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
+
                             Text(
                                 text = stringResource(id = R.string.no_results),
                                 style = MaterialTheme.typography.bodyLarge,
@@ -202,8 +209,14 @@ fun SearchScreen(
                         items(searchViewModel.searchResults) { result ->
                             SearchResultItem(
                                 result = result,
+                                searchQuery = searchViewModel.searchQuery,
                                 onResultClick = {
-                                    onNavigateToChapter(result.chapterId)
+                                    // FIXED: Pass search query and position when navigating
+                                    onNavigateToChapter(
+                                        result.chapterId,
+                                        searchViewModel.searchQuery,
+                                        result.position
+                                    )
                                 }
                             )
                         }
@@ -217,10 +230,12 @@ fun SearchScreen(
 /**
  * Individual search result item composable
  * Displays chapter title and context snippet
+ * FIXED: Now passes search info for highlighting when clicked
  */
 @Composable
 fun SearchResultItem(
     result: SearchResult,
+    searchQuery: String = "",
     onResultClick: () -> Unit
 ) {
     Card(
@@ -251,7 +266,9 @@ fun SearchResultItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
+
                 // Search snippet with context - shows actual text surrounding the match
                 Text(
                     text = result.snippet,
@@ -260,16 +277,29 @@ fun SearchResultItem(
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
+
+                Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_small)))
+
+                // Show search term found
+                if (searchQuery.isNotEmpty()) {
+                    Text(
+                        text = "\"$searchQuery\" found at position ${result.position}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
+
             Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.padding_small)))
-            // Position indicator
+
+            // Position indicator badge
             Surface(
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 shape = MaterialTheme.shapes.small,
                 tonalElevation = dimensionResource(id = R.dimen.surface_elevation)
             ) {
                 Text(
-                    text = "At Position: ${result.position}",
+                    text = "Pos: ${result.position}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.padding(
@@ -281,6 +311,7 @@ fun SearchResultItem(
         }
     }
 }
+
 /*
 Sources:
 - Compose basics and OutlinedTextField: https://developer.android.com/jetpack/compose/text
