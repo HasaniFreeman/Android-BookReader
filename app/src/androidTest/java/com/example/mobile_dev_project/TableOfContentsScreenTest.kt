@@ -1,177 +1,121 @@
 package com.example.mobile_dev_project
 
-import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.mobile_dev_project.testutil.TestEnvironment
+import com.example.mobile_dev_project.testutil.createTestEnvironment
 import com.example.mobile_dev_project.ui.screens.tableofcontents.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.theme.AppTheme
-import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mock
-import org.mockito.Mockito.verify
-import org.mockito.MockitoAnnotations
 
 @RunWith(AndroidJUnit4::class)
 class TableOfContentsScreenTest {
 
     @get:Rule
-    val composeTestRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    @Mock
-    private lateinit var mockOnNavigateBack: () -> Unit
-
-    @Mock
-    private lateinit var mockOnNavigateToReading: (Int) -> Unit
-
-    @Mock
-    private lateinit var mockOnImmersiveModeChange: (Boolean) -> Unit
-
-    private lateinit var viewModel: BookReaderViewModel
+    private lateinit var env: TestEnvironment
 
     @Before
-    fun setUp() {
-        MockitoAnnotations.openMocks(this)
+    fun setup() {
+        env = createTestEnvironment(composeRule.activity)
+        composeRule.runOnUiThread {
+            env.viewModel.selectedBook(env.books.first().bookId)
+        }
+    }
 
-        // View model has sample data in it just use its instance here
-        viewModel = BookReaderViewModel()
-
-        composeTestRule.setContent {
+    private fun setContent(
+        environment: TestEnvironment,
+        onNavigateBack: () -> Unit = {},
+        onNavigateToReading: (Int) -> Unit = {},
+        onImmersiveModeChange: (Boolean) -> Unit = {}
+    ) {
+        composeRule.setContent {
             AppTheme {
                 TableOfContentsScreen(
-                    bookId = 1,  // Pride and Prejudice
-                    onNavigateBack = mockOnNavigateBack,
-                    onNavigateToReading = mockOnNavigateToReading,
-                    onImmersiveModeChange = mockOnImmersiveModeChange,
-                    tocViewModel = viewModel
+                    bookId = environment.books.firstOrNull()?.bookId ?: 0,
+                    onNavigateBack = onNavigateBack,
+                    onNavigateToReading = onNavigateToReading,
+                    onImmersiveModeChange = onImmersiveModeChange,
+                    tocViewModel = environment.viewModel
                 )
             }
         }
     }
 
-    // Initial state
     @Test
-    fun tableOfContentsScreen_backButtonIsDisplayed() {
-        composeTestRule.onNodeWithContentDescription("Navigate Back")
-            .assertExists()
-            .assertIsDisplayed()
+    fun rendersBookTitleAndChapters() {
+        setContent(env)
+        composeRule.onNodeWithText(env.books.first().title).assertIsDisplayed()
+        composeRule.onNodeWithText(env.chapters.first { it.bookId == env.books.first().bookId }.chapterTitle).assertIsDisplayed()
     }
 
     @Test
-    fun tableOfContentsScreen_bookTitleIsDisplayed() {
-        // ViewModel has Pride and Prejudice as book ID 1
-        composeTestRule.onNodeWithText("Pride and Prejudice")
-            .assertExists()
-            .assertIsDisplayed()
+    fun tappingChapterInvokesCallback() {
+        var selectedChapter: Int? = null
+        setContent(env, onNavigateToReading = { selectedChapter = it })
+        val chapter = env.chapters.first { it.bookId == env.books.first().bookId }
+        composeRule.onNodeWithText(chapter.chapterTitle).performClick()
+        composeRule.waitForIdle()
+        assertEquals(chapter.chapterId, selectedChapter)
     }
 
     @Test
-    fun tableOfContentsScreen_allMainComponentsExist() {
-        // Book title
-        composeTestRule.onNodeWithText("Pride and Prejudice").assertExists()
-
-        // Back button
-        composeTestRule.onNodeWithContentDescription("Navigate Back").assertExists()
-    }
-
-    // Navigation tests
-    @Test
-    fun tableOfContentsScreen_backButton_triggersNavigation() {
-        composeTestRule.onNodeWithContentDescription("Navigate Back")
-            .performClick()
-
-        verify(mockOnNavigateBack).invoke()
-    }
-
-
-    // Navigate Chapter Test
-    @Test
-    fun tableOfContentsScreen_chaptersAreDisplayed() {
-        // Pride and Prejudice has 5 chapters in the ViewModel
-        composeTestRule.onNodeWithText("Chapter 1: Price and Prejudice 1")
-            .assertExists()
-            .assertIsDisplayed()
-
-        composeTestRule.onNodeWithText("Chapter 2: Price and Prejudice 2")
-            .assertExists()
-            .assertIsDisplayed()
+    fun backButtonTriggersCallback() {
+        var backCalled = false
+        setContent(env, onNavigateBack = { backCalled = true })
+        composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.navigate_back)).performClick()
+        composeRule.waitForIdle()
+        assertTrue(backCalled)
     }
 
     @Test
-    fun tableOfContentsScreen_chapterNumbers_areDisplayed() {
-        // Chapter number badges should be visible
-        composeTestRule.onNodeWithText("1")
-            .assertExists()
-            .assertIsDisplayed()
-
-        composeTestRule.onNodeWithText("2")
-            .assertExists()
-            .assertIsDisplayed()
-    }
-
-
-    // Chapter navigation test
-    @Test
-    fun tableOfContentsScreen_chapterClick_triggersNavigation() {
-        // Click on first chapter
-        composeTestRule.onNodeWithText("Chapter 1: Price and Prejudice 1")
-            .performClick()
-
-        // Should navigate to chapter with ID 1
-        verify(mockOnNavigateToReading).invoke(1)
+    fun immersiveModeTogglesHidesTopBar() {
+        val states = mutableListOf<Boolean>()
+        setContent(env, onImmersiveModeChange = { states.add(it) })
+        composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.navigate_back)).assertIsDisplayed()
+        composeRule.runOnUiThread { env.viewModel.toggleTocImmersiveMode() }
+        composeRule.waitForIdle()
+        assertTrue(states.contains(true))
+        composeRule.onAllNodesWithContentDescription(composeRule.activity.getString(R.string.navigate_back)).assertCountEquals(0)
     }
 
     @Test
-    fun tableOfContentsScreen_differentChapterClick_navigatesToCorrectChapter() {
-        // Click on third chapter
-        composeTestRule.onNodeWithText("Chapter 3: Price and Prejudice 3")
-            .performClick()
-
-        // Should navigate to chapter with ID 3
-        verify(mockOnNavigateToReading).invoke(3)
-    }
-
-    // Scrolling
-    @Test
-    fun tableOfContentsScreen_allChapters_canBeScrolled() {
-        // Pride and Prejudice has 5 chapters
-        // All should exist
-        composeTestRule.onNodeWithText("Chapter 1: Price and Prejudice 1").assertExists()
-        composeTestRule.onNodeWithText("Chapter 2: Price and Prejudice 2").assertExists()
-        composeTestRule.onNodeWithText("Chapter 3: Price and Prejudice 3").assertExists()
-        composeTestRule.onNodeWithText("Chapter 4: Price and Prejudice 4").assertExists()
-        composeTestRule.onNodeWithText("Chapter 5: Price and Prejudice 5").assertExists()
-    }
-
-    // Use flow tests
-    @Test
-    fun tableOfContentsScreen_completeFlow_viewAndNavigate() {
-        // Verify book title
-        composeTestRule.onNodeWithText("Pride and Prejudice").assertExists()
-
-        // Verify chapters
-        composeTestRule.onNodeWithText("Chapter 1: Price and Prejudice 1").assertExists()
-
-        // Verify Click on chapter
-        composeTestRule.onNodeWithText("Chapter 2: Price and Prejudice 2")
-            .performClick()
-
-        // Verify navigation was triggered
-        verify(mockOnNavigateToReading).invoke(2)
+    fun immersiveModeExitRestoresTopBar() {
+        val states = mutableListOf<Boolean>()
+        setContent(env, onImmersiveModeChange = { states.add(it) })
+        composeRule.runOnUiThread {
+            env.viewModel.toggleTocImmersiveMode()
+            env.viewModel.toggleTocImmersiveMode()
+        }
+        composeRule.waitForIdle()
+        assertTrue(states.contains(false))
+        composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.navigate_back)).assertIsDisplayed()
     }
 
     @Test
-    fun tableOfContentsScreen_backNavigation_works() {
-        // Verify on screen
-        composeTestRule.onNodeWithText("Pride and Prejudice").assertExists()
-
-        // Click back button
-        composeTestRule.onNodeWithContentDescription("Navigate Back")
-            .performClick()
-
-        // Verify callback was invoked
-        verify(mockOnNavigateBack).invoke()
+    fun showsEmptyStateWhenNoChapters() {
+        val emptyEnv = createTestEnvironment(
+            context = composeRule.activity,
+            booksOverride = env.books,
+            chaptersOverride = emptyList()
+        )
+        composeRule.runOnUiThread {
+            emptyEnv.viewModel.selectedBook(emptyEnv.books.first().bookId)
+        }
+        setContent(emptyEnv)
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.no_chapters_message)).assertIsDisplayed()
     }
 }

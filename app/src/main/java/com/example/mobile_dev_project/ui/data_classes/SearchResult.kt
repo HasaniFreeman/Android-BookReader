@@ -9,6 +9,7 @@ package com.example.mobile_dev_project.ui.data_classes
  * @param snippet A snippet of text showing the search match context
  * @param position Position of the match within the chapter
  */
+// at some point we should delete this because it is in the room entity.
 data class SearchResult(
     val chapterId: Int,
     val chapterTitle: String,

@@ -50,7 +50,8 @@ fun SearchScreen(
                 title = {
                     Text(
                         text = stringResource(id = R.string.search_title),
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.testTag("SearchTopBarTitle")
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -75,8 +76,7 @@ fun SearchScreen(
                 label = {
                     Text(
                         text = stringResource(id = R.string.search_title),
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.testTag("TopBarTitle")
+                        color = MaterialTheme.colorScheme.primary
                     )
                 },
                 placeholder = {
@@ -94,12 +94,14 @@ fun SearchScreen(
                 },
                 trailingIcon = {
                     if (searchViewModel.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchViewModel.clearSearch() }) {
+                        IconButton(
+                            onClick = { searchViewModel.clearSearch() },
+                            modifier = Modifier.testTag("SearchIcon")
+                        ) {
                             Icon(
                                 imageVector = Icons.Filled.Clear,
                                 contentDescription = stringResource(id = R.string.clear_search),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.testTag("SearchIcon")
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -112,7 +114,8 @@ fun SearchScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(focusRequester),
+                    .focusRequester(focusRequester)
+                    .testTag("SearchInput"),
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium
             )

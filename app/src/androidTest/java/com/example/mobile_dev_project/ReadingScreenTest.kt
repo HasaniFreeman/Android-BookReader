@@ -1,16 +1,21 @@
 package com.example.mobile_dev_project
 
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.mobile_dev_project.testutil.TestEnvironment
+import com.example.mobile_dev_project.testutil.createTestEnvironment
 import com.example.mobile_dev_project.ui.screens.reading.ReadingScreen
 import com.example.mobile_dev_project.ui.theme.AppTheme
-import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -20,120 +25,93 @@ import org.junit.runner.RunWith
 class ReadingScreenTest {
 
     @get:Rule
-    val composeTestRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    // Create simple callback variables instead of mocking lambdas
-    private var onNavigateBackCallCount = 0
-    private var onImmersiveModeChangeCallCount = 0
-    private var lastImmersiveModeValue: Boolean? = null
-
-    private val mockOnNavigateBack: () -> Unit = { onNavigateBackCallCount++ }
-    private val mockOnImmersiveModeChange: (Boolean) -> Unit = { enabled ->
-        onImmersiveModeChangeCallCount++
-        lastImmersiveModeValue = enabled
-    }
-
-    private lateinit var vm: BookReaderViewModel
-    private val startChapterId = 1
+    private lateinit var env: TestEnvironment
 
     @Before
-    fun setUp() {
-        // Reset callback counters
-        onNavigateBackCallCount = 0
-        onImmersiveModeChangeCallCount = 0
-        lastImmersiveModeValue = null
+    fun setup() {
+        env = createTestEnvironment(composeRule.activity)
+        composeRule.runOnUiThread {
+            env.viewModel.selectedBook(env.books.first().bookId)
+        }
+    }
 
-        vm = BookReaderViewModel()
-
-        composeTestRule.setContent {
+    private fun setContent(
+        environment: TestEnvironment,
+        chapterId: Int,
+        onImmersiveModeChange: (Boolean) -> Unit = {},
+        onNavigateBack: () -> Unit = {}
+    ) {
+        composeRule.setContent {
             AppTheme {
                 ReadingScreen(
-                    chapterId = startChapterId,
-                    onNavigateBack = mockOnNavigateBack,
-                    onImmersiveModeChange = mockOnImmersiveModeChange,
-                    vm = vm
+                    chapterId = chapterId,
+                    onNavigateBack = onNavigateBack,
+                    onImmersiveModeChange = onImmersiveModeChange,
+                    vm = environment.viewModel
                 )
             }
         }
-
-        // Let first composition settle and wait for root tag
-        waitForRootTag()
-
-        // Reset counters after initial composition is complete
-        onImmersiveModeChangeCallCount = 0
-        lastImmersiveModeValue = null
-    }
-
-    // --- Helpers ---
-    private fun waitForRootTag() {
-        // Simplified - just wait for idle instead of checking for specific tag
-        composeTestRule.waitForIdle()
-    }
-
-    private fun root() =
-        composeTestRule.onNodeWithTag("readingRoot", useUnmergedTree = true)
-
-    // --- Tests ---
-
-    @Test
-    fun readingScreen_showsTopBarTitle_forCurrentChapter() {
-        // Check that the top bar exists
-        composeTestRule
-            .onNodeWithTag("readingTopBar", useUnmergedTree = true)
-            .assertIsDisplayed()
-
-        // Check that the chapter content is displayed (this will be unique)
-        composeTestRule
-            .onNodeWithText("Lorem ipsum", substring = true)
-            .assertIsDisplayed()
     }
 
     @Test
-    fun readingScreen_swipeLeft_movesToNextChapter_and_updatesTitle() {
-        // Start on Chapter 1
-        composeTestRule
-            .onNodeWithText("Lorem ipsum", substring = true)
-            .assertIsDisplayed()
-
-        // Swipe to next chapter
-        root().performTouchInput { swipeLeft() }
-
-        // Check that we moved to Chapter 2 by looking for unique content
-        // (We can't check the title because it appears twice, so we check the top bar exists)
-        composeTestRule
-            .onNodeWithTag("readingTopBar", useUnmergedTree = true)
-            .assertIsDisplayed()
+    fun rendersChapterTitleAndTopBar() {
+        val chapter = env.chapters.first { it.bookId == env.books.first().bookId }
+        setContent(env, chapter.chapterId)
+        composeRule.onNodeWithTag("readingTopBar").assertIsDisplayed()
+        composeRule.onNodeWithTag("readingTopBarTitle").assertIsDisplayed()
+        composeRule.onNodeWithTag("readingChapterTitle").assertIsDisplayed()
     }
 
     @Test
-    fun readingScreen_tap_togglesImmersive_hidesAndShowsTopBar_and_invokesCallback() {
-        // Verify initial state
-        assert(onImmersiveModeChangeCallCount == 0) { "Expected 0 initial callbacks, got $onImmersiveModeChangeCallCount" }
-
-        // First tap -> should trigger immersive mode
-        root().performClick()
-        composeTestRule.waitForIdle()
-
-        // Check that callback was called with true
-        assert(onImmersiveModeChangeCallCount > 0) { "Expected callback to be called, got $onImmersiveModeChangeCallCount" }
-        assert(lastImmersiveModeValue == true) { "Expected immersive mode to be true, got $lastImmersiveModeValue" }
-
-        // Reset for second test
-        val firstCallCount = onImmersiveModeChangeCallCount
-
-        // Second tap -> should exit immersive mode
-        root().performClick()
-        composeTestRule.waitForIdle()
-
-        // Check that another callback was made with false
-        assert(onImmersiveModeChangeCallCount > firstCallCount) { "Expected more callbacks after second tap, got $onImmersiveModeChangeCallCount" }
-        assert(lastImmersiveModeValue == false) { "Expected immersive mode to be false, got $lastImmersiveModeValue" }
+    fun immersiveModeTogglesVisibility() {
+        val chapter = env.chapters.first { it.bookId == env.books.first().bookId }
+        val states = mutableListOf<Boolean>()
+        setContent(env, chapter.chapterId, onImmersiveModeChange = { states.add(it) })
+        composeRule.onNodeWithTag("readingRoot").performClick()
+        composeRule.waitForIdle()
+        assertTrue(states.contains(true))
+        composeRule.onNodeWithTag("readingRoot").performClick()
+        composeRule.waitForIdle()
+        assertTrue(states.contains(false))
+        composeRule.onNodeWithTag("readingTopBar").assertIsDisplayed()
     }
 
     @Test
-    fun readingScreen_rendersChapterContent_loremIpsumVisible() {
-        composeTestRule
-            .onNodeWithText("Lorem ipsum", substring = true)
-            .assertIsDisplayed()
+    fun horizontalSwipeChangesChapter() {
+        val chapter = env.chapters.first { it.bookId == env.books.first().bookId }
+        setContent(env, chapter.chapterId)
+        composeRule.onNodeWithTag("readingRoot").performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        assertEquals(1, env.viewModel.currentChapterIndex)
+        composeRule.onNodeWithTag("readingRoot").performTouchInput { swipeRight() }
+        composeRule.waitForIdle()
+        assertEquals(0, env.viewModel.currentChapterIndex)
+    }
+
+    @Test
+    fun lastKnownScrollPositionRestored() {
+        val chapter = env.chapters.first { it.bookId == env.books.first().bookId }
+        composeRule.runOnUiThread {
+            env.viewModel.saveChapterScrollPosition(chapter.chapterId, 200)
+        }
+        setContent(env, chapter.chapterId)
+        composeRule.waitForIdle()
+        assertEquals(200, env.viewModel.getChapterScrollPosition(chapter.chapterId))
+    }
+
+    @Test
+    fun showsEmptyStateWhenNoChapters() {
+        val emptyEnv = createTestEnvironment(
+            context = composeRule.activity,
+            booksOverride = env.books,
+            chaptersOverride = emptyList()
+        )
+        composeRule.runOnUiThread {
+            emptyEnv.viewModel.selectedBook(emptyEnv.books.first().bookId)
+        }
+        setContent(emptyEnv, chapterId = 0)
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.no_chapters_message)).assertIsDisplayed()
     }
 }

@@ -8,9 +8,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -18,10 +21,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
-import com.example.mobile_dev_project.ui.data_classes.Book
 import com.example.mobile_dev_project.ui.theme.AppTheme
+import com.example.mobile_dev_project.data.entities.Book
+import java.io.File
 
 @Composable
 fun HomeScreen(
@@ -30,6 +36,9 @@ fun HomeScreen(
     onBookClick: (Int) -> Unit = {},
     viewModel: BookReaderViewModel
 ) {
+    val books by viewModel.books.collectAsState()
+    val isDownloading = viewModel.isDownloading
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -66,7 +75,7 @@ fun HomeScreen(
         )
 
         // Book List - using LazyRow for horizontal scrolling as taught in Week 3
-        if (viewModel.bookList.isEmpty()) {
+        if (books.isEmpty()) {
             Text(
                 text = stringResource(id = R.string.no_books_message),
                 style = MaterialTheme.typography.bodyMedium,
@@ -80,11 +89,11 @@ fun HomeScreen(
                     .padding(bottom = dimensionResource(id = R.dimen.padding_large))
                     .testTag("books_list")
             ) {
-                items(viewModel.bookList) { book ->
+                items(books) { book ->
                     BookCard(
                         book = book,
                         onClick = {
-                            onBookClick(book.id)
+                            onBookClick(book.bookId)
                         },
                     )
                 }
@@ -94,6 +103,7 @@ fun HomeScreen(
         // Add New Book Button - using Button composable with theme colors
         Button(
             onClick = onNavigateToDownload,
+            enabled = !isDownloading,
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -116,6 +126,18 @@ fun BookCard(
     book: Book,
     onClick: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val imageModel = if (!book.coverImagePath.isNullOrBlank()) {
+        ImageRequest.Builder(context)
+            .data(File(book.coverImagePath))
+            .crossfade(true)
+            .build()
+    } else {
+        ImageRequest.Builder(context)
+            .data(R.drawable.default_book)
+            .build()
+    }
+
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(
@@ -130,9 +152,11 @@ fun BookCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Book Cover Image
-            Image(
-                painter = painterResource(id = book.coverImageRes),
+            AsyncImage(
+                model = imageModel,
                 contentDescription = book.title,
+                placeholder = painterResource(id = R.drawable.default_book),
+                error = painterResource(id = R.drawable.default_book),
                 modifier = Modifier
                     .size(dimensionResource(id = R.dimen.book_cover_size))
                     .padding(bottom = dimensionResource(id = R.dimen.padding_small)),
@@ -150,7 +174,10 @@ fun BookCard(
 
             // Last Accessed Date
             Text(
-                text = stringResource(id = R.string.last_accessed, book.lastAccessedDate),
+                text = stringResource(
+                    id = R.string.last_accessed,
+                    book.dateLastAccessed ?: "N/A"
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
