@@ -37,12 +37,13 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
-        jvmTarget = "11"
+        jvmTarget = "17"
     }
 
     buildFeatures {
@@ -57,6 +58,14 @@ android {
 }
 
 dependencies {
+    // Core library desugaring
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.2")
+    
+    // Readium Kotlin Toolkit
+    implementation("org.readium.kotlin-toolkit:readium-shared:3.1.1")
+    implementation("org.readium.kotlin-toolkit:readium-navigator:3.1.1")
+    implementation("org.readium.kotlin-toolkit:readium-streamer:3.1.1")
+    
     // Core Android / Kotlin
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

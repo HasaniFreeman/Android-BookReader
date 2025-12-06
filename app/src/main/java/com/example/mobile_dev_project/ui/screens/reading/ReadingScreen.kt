@@ -19,6 +19,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
+import com.example.mobile_dev_project.ui.viewmodel.TtsViewModel
+import com.example.mobile_dev_project.ui.tts.TtsControlBar
 import androidx.compose.ui.viewinterop.AndroidView
 import android.webkit.WebView
 import android.util.Log
@@ -39,7 +41,8 @@ fun ReadingScreen(
     searchPosition: Int = -1,
     onNavigateBack: () -> Unit,
     onImmersiveModeChange: (Boolean) -> Unit = {},
-    vm: BookReaderViewModel = hiltViewModel()
+    vm: BookReaderViewModel = hiltViewModel(),
+    ttsViewModel: TtsViewModel = hiltViewModel()
 ) {
 
     val TAG = "ReadingScreen"
@@ -101,6 +104,11 @@ fun ReadingScreen(
     // Notify Activity when immersive state changes
     LaunchedEffect(isImmersive) { onImmersiveModeChange(isImmersive) }
 
+    // Prepare TTS when chapter changes
+    LaunchedEffect(chapterId) {
+        ttsViewModel.prepare(chapterId)
+    }
+
     // Handle system back
     BackHandler { onNavigateBack() }
 
@@ -123,6 +131,14 @@ fun ReadingScreen(
                         containerColor = MaterialTheme.colorScheme.surface,
                         titleContentColor = MaterialTheme.colorScheme.onSurface
                     )
+                )
+            }
+        },
+        bottomBar = {
+            if (!isImmersive) {
+                TtsControlBar(
+                    viewModel = ttsViewModel,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
