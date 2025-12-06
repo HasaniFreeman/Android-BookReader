@@ -25,6 +25,7 @@ import com.example.mobile_dev_project.ui.screens.search.SearchScreen
 import com.example.mobile_dev_project.ui.screens.reading.ReadingScreen
 import com.example.mobile_dev_project.ui.screens.bookselection.BookSelectionScreen
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
+import com.example.mobile_dev_project.ui.viewmodel.SearchViewModel
 
 // Routes as sealed class - from Week 4 Navigation standards
 sealed class BookReaderScreens(val route: String) {
@@ -35,8 +36,9 @@ sealed class BookReaderScreens(val route: String) {
         fun createRoute(bookId: Int) = "toc_screen/$bookId"
     }
     object Search : BookReaderScreens("search_screen")
-    object Reading : BookReaderScreens("reading_screen/{chapterId}") {
-        fun createRoute(chapterId: Int) = "reading_screen/$chapterId"
+    object Reading : BookReaderScreens("reading_screen/{chapterId}?searchQuery={searchQuery}&searchPosition={searchPosition}") {
+        fun createRoute(chapterId: Int, searchQuery: String? = null, searchPosition: Int = -1) =
+            "reading_screen/$chapterId?searchQuery=${searchQuery ?: ""}&searchPosition=$searchPosition"
     }
 }
 
@@ -45,6 +47,7 @@ sealed class BookReaderScreens(val route: String) {
  * Milestone 1 Requirements:
  * - Adaptive navigation based on screen size
  * - Navigation between all 5+ screens
+ * - Integrated SearchViewModel for search functionality
  *
  * Source: Week 4 Navigation lab, Material 3 Adaptive Navigation
  */
@@ -56,6 +59,7 @@ fun BookReaderNavigation(
     viewModelOverride: BookReaderViewModel? = null,
 ) {
     val viewModel: BookReaderViewModel = viewModelOverride ?: hiltViewModel()
+
     // Get current route for navigation highlighting
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route ?: BookReaderScreens.Home.route
@@ -65,7 +69,6 @@ fun BookReaderNavigation(
 
     // Determine navigation type based on window size
     val navigationType = getNavigationType(windowSize)
-
     when (navigationType) {
         NavigationType.BOTTOM_NAVIGATION -> {
             // Compact Screen for Bottom Navigation
@@ -81,6 +84,7 @@ fun BookReaderNavigation(
                         viewModel = viewModel
                     )
                 }
+
                 // Bottom Nav Bar - ONLY show if NOT in immersive mode
                 if (!isInImmersiveMode) {
                     BookReaderBottomNavigation(
@@ -98,7 +102,6 @@ fun BookReaderNavigation(
                                 isInImmersiveMode = false
                             } else {
                                 navController.navigate(route) {
-                                    // This pops up back to start destination, I don't want a large call stack
                                     popUpTo(BookReaderScreens.Home.route) {
                                         saveState = true
                                     }
@@ -111,7 +114,6 @@ fun BookReaderNavigation(
                 }
             }
         }
-
         NavigationType.NAVIGATION_RAIL -> {
             // Navigation Rail for Medium Screens
             Row(modifier = Modifier.fillMaxSize()) {
@@ -143,7 +145,7 @@ fun BookReaderNavigation(
                         }
                     )
                 }
-                // Main Content
+
                 Box(modifier = Modifier.weight(1f)) {
                     BookReaderNavHost(
                         navController = navController,
@@ -156,24 +158,20 @@ fun BookReaderNavigation(
                 }
             }
         }
-
         NavigationType.NAVIGATION_DRAWER -> {
-            //  Navigation Drawer for large screens
+            // Navigation Drawer for Large Screens
             Row(modifier = Modifier.fillMaxSize()) {
-                // Navigation Drawer - ONLY show if NOT in immersive mode
                 if (!isInImmersiveMode) {
                     BookReaderNavigationDrawer(
                         currentRoute = currentRoute,
                         onNavigate = { route ->
                             if (route == BookReaderScreens.Home.route) {
-                                // For home navigation, clear everything and reset immersive mode
                                 navController.navigate(route) {
-                                    popUpTo(0) { // Clear entire back stack
+                                    popUpTo(0) {
                                         inclusive = false
                                     }
                                     launchSingleTop = true
                                 }
-                                // Reset immersive mode when going to home
                                 onImmersiveModeChange(false)
                                 isInImmersiveMode = false
                             } else {
@@ -188,7 +186,7 @@ fun BookReaderNavigation(
                         }
                     )
                 }
-                // Main content next to the drawer
+
                 Box(modifier = Modifier.weight(1f)) {
                     BookReaderNavHost(
                         navController = navController,
@@ -205,111 +203,108 @@ fun BookReaderNavigation(
 }
 
 /**
- * NavHost containing all screen destinations
+ * NavHost containing all the screens
  */
 @Composable
-private fun BookReaderNavHost(
+fun BookReaderNavHost(
     navController: NavHostController,
-    modifier: Modifier = Modifier,
-    onImmersiveModeChange: (Boolean) -> Unit = {},
-    viewModel: BookReaderViewModel
+    onImmersiveModeChange: (Boolean) -> Unit,
+    viewModel: BookReaderViewModel,
 ) {
+    val searchViewModel: SearchViewModel = hiltViewModel()
+
     NavHost(
         navController = navController,
-        startDestination = BookReaderScreens.Home.route,
-        modifier = modifier,
+        startDestination = BookReaderScreens.Home.route
     ) {
-        // Home Screen
-        composable(route = BookReaderScreens.Home.route) {
+        composable(BookReaderScreens.Home.route) {
             HomeScreen(
-                onNavigateToDownload = {
-                    navController.navigate(BookReaderScreens.Download.route)
-                },
+                onNavigateToDownload = { navController.navigate(BookReaderScreens.Download.route) },
                 onBookClick = { bookId ->
-                    // Navigate to Table of Contents when book is clicked from Home
+                    searchViewModel.setSelectedBook(bookId)
                     navController.navigate(BookReaderScreens.TableOfContents.createRoute(bookId))
-                    viewModel.selectedBook(bookId)
-
                 },
                 viewModel = viewModel
             )
         }
 
-        // Download Screen
-        composable(route = BookReaderScreens.Download.route) {
+        composable(BookReaderScreens.Download.route) {
             DownloadScreen(
-                viewModel = viewModel,
-                onNavigateBack = {
-                    navController.popBackStack()
-                }
+                onNavigateBack = { navController.popBackStack() },
+                viewModel = viewModel
             )
         }
 
-        // BOOK SELECTION SCREEN - SHOWS ONLY WHEN CLICKING TOC FROM HOME
-        composable(route = BookReaderScreens.BookSelection.route) {
-            val selectedBookId = viewModel.selectedBookId
-
-            if (selectedBookId != null) {
-                LaunchedEffect(Unit) {
-                    navController.navigate(BookReaderScreens.TableOfContents.createRoute(selectedBookId)) {
-                        popUpTo(BookReaderScreens.Home.route)
-                    }
-                }
-            } else {
-                BookSelectionScreen(
-                    onBookSelected = { bookId ->
-                        navController.navigate(BookReaderScreens.TableOfContents.createRoute(bookId)) {
-                            popUpTo(BookReaderScreens.Home.route)
-                        }
-                        viewModel.selectedBook(bookId)
-                    },
-                    viewModel = viewModel,
-                )
-            }
+        composable(BookReaderScreens.BookSelection.route) {
+            BookSelectionScreen(
+                onBookSelected = { bookId ->
+                    searchViewModel.setSelectedBook(bookId)
+                    navController.navigate(BookReaderScreens.TableOfContents.createRoute(bookId))
+                },
+                viewModel = viewModel
+            )
         }
 
-        // TABLE OF CONTENT SCREEN
         composable(
             route = BookReaderScreens.TableOfContents.route,
             arguments = listOf(navArgument("bookId") { type = NavType.IntType })
         ) { backStackEntry ->
-            val bookId = backStackEntry.arguments?.getInt("bookId") ?: 1
+            val bookId = backStackEntry.arguments?.getInt("bookId") ?: 0
             TableOfContentsScreen(
                 bookId = bookId,
-                onNavigateBack = {
-                    navController.popBackStack()
-                },
+                onNavigateBack = { navController.popBackStack() },
                 onNavigateToReading = { chapterId ->
                     navController.navigate(BookReaderScreens.Reading.createRoute(chapterId))
                 },
-                onImmersiveModeChange = onImmersiveModeChange,
-                tocViewModel = viewModel
+                tocViewModel = viewModel,
+                onImmersiveModeChange = onImmersiveModeChange
             )
         }
 
-        // SEARCH SCREEN IMPLEMENTATION
-        composable(route = BookReaderScreens.Search.route) {
+        composable(BookReaderScreens.Search.route) {
             SearchScreen(
-                onNavigateToChapter = { chapterId ->
-                    navController.navigate(BookReaderScreens.Reading.createRoute(chapterId))
-                },
-                searchViewModel = viewModel
+                searchViewModel = searchViewModel,
+                onNavigateToChapter = { chapterId, searchQuery, searchPosition ->
+                    navController.navigate(
+                        BookReaderScreens.Reading.createRoute(chapterId, searchQuery, searchPosition)
+                    )
+                }
             )
         }
-// Reading Screen
+
         composable(
             route = BookReaderScreens.Reading.route,
-            arguments = listOf(navArgument("chapterId") { type = NavType.IntType })
+            arguments = listOf(
+                navArgument("chapterId") { type = NavType.IntType },
+                navArgument("searchQuery") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+                navArgument("searchPosition") {
+                    type = NavType.IntType
+                    defaultValue = -1
+                }
+            )
         ) { backStackEntry ->
             val chapterId = backStackEntry.arguments?.getInt("chapterId") ?: 1
+            val searchQuery = backStackEntry.arguments?.getString("searchQuery") ?: ""
+            val searchPosition = backStackEntry.arguments?.getInt("searchPosition") ?: -1
+
             ReadingScreen(
                 chapterId = chapterId,
+                searchQuery = searchQuery,
+                searchPosition = searchPosition,
                 onNavigateBack = { navController.popBackStack() },
                 onImmersiveModeChange = onImmersiveModeChange,
                 vm = viewModel
             )
         }
-
-
     }
 }
+
+/*
+Sources:
+- Android Jetpack Navigation Compose: https://developer.android.com/jetpack/compose/navigation
+- Passing arguments with Compose navigation: https://developer.android.com/jetpack/compose/navigation#arguments
+- Navigation UI patterns: https://developer.android.com/jetpack/compose/navigation#navhost
+*/
