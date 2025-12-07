@@ -55,4 +55,17 @@
     <!-- General Strings -->
     <string name="loading">Chargement</string>
     <string name="error">Erreur</string>
+
+    <!-- TTS Strings -->
+    <string name="tts_play">Lire</string>
+    <string name="tts_pause">Pause</string>
+    <string name="tts_stop">Arrêter</string>
+    <string name="tts_playing">Lecture</string>
+    <string name="tts_paused">En pause</string>
+    <string name="tts_preparing">Préparation</string>
+    <string name="tts_stopped">Arrêté</string>
+    <string name="tts_error">Erreur</string>
+    <string name="tts_idle">Inactif</string>
+    <string name="tts_rate">Vitesse: %1$s</string>
+    <string name="tts_pitch">Ton: %1$s</string>
 </resources>
