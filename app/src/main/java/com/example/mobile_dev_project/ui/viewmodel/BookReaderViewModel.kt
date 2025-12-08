@@ -59,6 +59,7 @@ class BookReaderViewModel @Inject constructor(
     var searchQuery by mutableStateOf("")
     var searchResults by mutableStateOf(emptyList<SearchResult>())
     var isSearching by mutableStateOf(false)
+    var hasSearched by mutableStateOf(false)
 
     // Immersive mode state for TOC screen
     var isTocImmersiveMode by mutableStateOf(false)
@@ -393,6 +394,7 @@ class BookReaderViewModel @Inject constructor(
         }
 
         isSearching = true
+        hasSearched = true
         val query = searchQuery.lowercase()
         val results = mutableListOf<SearchResult>()
         viewModelScope.launch {
@@ -419,6 +421,7 @@ class BookReaderViewModel @Inject constructor(
     fun clearSearch() {
         searchQuery = ""
         searchResults = emptyList()
+        hasSearched = false
     }
 
     // Test function for unzipping downloaded books

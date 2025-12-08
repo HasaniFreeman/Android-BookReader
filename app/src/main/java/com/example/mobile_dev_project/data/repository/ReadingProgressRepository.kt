@@ -55,3 +55,4 @@ open class ReadingProgressRepository @Inject constructor(
         return readingProgressDao.getBooksInProgress(limit)
     }
 }
+
