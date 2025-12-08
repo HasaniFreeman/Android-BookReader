@@ -1,6 +1,5 @@
 package com.example.mobile_dev_project.ui.screens.search
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,13 +15,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.theme.AppTheme
-import com.example.mobile_dev_project.ui.viewmodel.SearchViewModel
 import com.example.mobile_dev_project.ui.data_classes.SearchResult
 import androidx.compose.ui.platform.testTag
+import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 
 /**
  * Search screen
@@ -34,8 +31,8 @@ import androidx.compose.ui.platform.testTag
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
-    searchViewModel: SearchViewModel = hiltViewModel(),
-    onNavigateToChapter: (chapterId: Int, searchQuery: String, searchPosition: Int) -> Unit = { _, _, _ -> }
+    searchViewModel: BookReaderViewModel = hiltViewModel(),
+    onNavigateToChapter: (Int, String, Int) -> Unit = { _, _, _ -> }
 ) {
     // Triggers focus on the search field
     val focusRequester = remember { FocusRequester() }

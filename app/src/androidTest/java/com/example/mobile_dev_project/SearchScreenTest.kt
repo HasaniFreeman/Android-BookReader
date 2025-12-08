@@ -40,7 +40,7 @@ class SearchScreenTest {
             AppTheme {
                 SearchScreen(
                     searchViewModel = env.viewModel,
-                    onNavigateToChapter = onNavigateToChapter
+                    onNavigateToChapter = onNavigateToChapter as (Int, String, Int) -> Unit
                 )
             }
         }

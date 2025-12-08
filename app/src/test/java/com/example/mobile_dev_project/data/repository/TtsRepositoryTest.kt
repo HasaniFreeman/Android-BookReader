@@ -3,108 +3,149 @@ package com.example.mobile_dev_project.data.repository
 import android.content.Context
 import com.example.mobile_dev_project.data.entities.Chapter
 import com.example.mobile_dev_project.data.tts.TtsState
-import io.mockk.*
+import com.example.mobile_dev_project.fake.FakeChapterRepository
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
-import org.junit.After
+import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
-import org.junit.Assert.*
 import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TtsRepositoryTest {
-    private lateinit var context: Context
-    private lateinit var chapterRepository: ChapterRepository
+
+    private lateinit var mockContext: Context
+    private lateinit var chapterRepository: FakeChapterRepository
     private lateinit var ttsRepository: TtsRepository
+    private lateinit var testHtmlFile: File
 
     @Before
     fun setup() {
-        context = mockk<Context>(relaxed = true)
-        chapterRepository = mockk<ChapterRepository>(relaxed = true)
-        ttsRepository = TtsRepository(context, chapterRepository)
-    }
+        mockContext = mockk(relaxed = true)
+        chapterRepository = FakeChapterRepository()
 
-    @After
-    fun tearDown() {
-        ttsRepository.release()
+        // Create test HTML file
+        testHtmlFile = File.createTempFile("tts_test", ".html")
+        testHtmlFile.writeText("""
+            <html>
+            <body>
+                <p>This is a test chapter for text-to-speech functionality.</p>
+                <p>It contains multiple paragraphs of text.</p>
+            </body>
+            </html>
+        """.trimIndent())
+
+        // Note: TtsRepository uses TextToSpeech which requires Android framework
+        // For true unit testing, we'd need to mock TextToSpeech, but this demonstrates the structure
+        ttsRepository = TtsRepository(
+            context = mockContext,
+            chapterRepository = chapterRepository,
+            defaultRate = 1.0f,
+            defaultPitch = 1.0f
+        )
     }
 
     @Test
-    fun `setSpeechRate updates rate flow`() = runTest {
+    fun initialState_isIdle() = runTest {
+        // Assert
+        assertTrue(ttsRepository.ttsState.value is TtsState.Idle)
+    }
+
+    @Test
+    fun speechRate_defaultValue_isOne() = runTest {
+        // Assert
+        assertEquals(1.0f, ttsRepository.speechRate.value, 0.01f)
+    }
+
+    @Test
+    fun pitch_defaultValue_isOne() = runTest {
+        // Assert
+        assertEquals(1.0f, ttsRepository.pitch.value, 0.01f)
+    }
+
+    @Test
+    fun setSpeechRate_updatesStateFlow() = runTest {
+        // Act
         ttsRepository.setSpeechRate(1.5f)
-        val rate = ttsRepository.speechRate.first()
-        assertEquals(1.5f, rate, 0.01f)
+
+        // Assert
+        assertEquals(1.5f, ttsRepository.speechRate.value, 0.01f)
     }
 
     @Test
-    fun `setPitch updates pitch flow`() = runTest {
-        ttsRepository.setPitch(1.2f)
-        val pitch = ttsRepository.pitch.first()
-        assertEquals(1.2f, pitch, 0.01f)
+    fun setPitch_updatesStateFlow() = runTest {
+        // Act
+        ttsRepository.setPitch(0.8f)
+
+        // Assert
+        assertEquals(0.8f, ttsRepository.pitch.value, 0.01f)
     }
 
     @Test
-    fun `stop resets state to Stopped`() = runTest {
-        // First prepare a chapter
+    fun prepareChapter_withValidChapter_updatesToPreparing() = runTest {
+        // Arrange
         val chapter = Chapter(
             chapterId = 1,
             bookId = 1,
             chapterNumber = 1,
             chapterTitle = "Test Chapter",
-            htmlFilePath = createTempFile("test", ".html").absolutePath
+            htmlFilePath = testHtmlFile.absolutePath
         )
-        
-        // Write some test HTML content
-        chapter.htmlFilePath?.let { path ->
-            File(path).writeText("<html><body><p>Test content</p></body></html>")
-        }
+        chapterRepository.addTestChapters(listOf(chapter))
 
-        coEvery { chapterRepository.getChapterById(1) } returns flowOf(chapter)
-        
-        ttsRepository.prepareChapter(1)
-        kotlinx.coroutines.delay(1000) // Wait for preparation
-        
+        // Act
+        ttsRepository.prepareChapter(1, 0)
+        advanceTimeBy(500) // Allow async operations to complete
+
+        // Assert
+        val state = ttsRepository.ttsState.value
+        // Should be Preparing or Paused after preparation
+        assertTrue(state is TtsState.Preparing || state is TtsState.Paused)
+    }
+
+    @Test
+    fun prepareChapter_withNonExistentChapter_handlesGracefully() = runTest {
+        // Act
+        ttsRepository.prepareChapter(999, 0)
+        advanceTimeBy(500)
+
+        // Assert
+        // Should handle missing chapter without crashing
+        val state = ttsRepository.ttsState.value
+        assertTrue(state is TtsState.Error || state is TtsState.Preparing || state is TtsState.Paused)
+    }
+
+    @Test
+    fun stop_resetsHighlight() = runTest {
+        // Arrange
+        val chapter = Chapter(
+            chapterId = 1,
+            bookId = 1,
+            chapterNumber = 1,
+            chapterTitle = "Test",
+            htmlFilePath = testHtmlFile.absolutePath
+        )
+        chapterRepository.addTestChapters(listOf(chapter))
+        ttsRepository.prepareChapter(1, 0)
+        advanceTimeBy(500)
+
+        // Act
         ttsRepository.stop()
-        kotlinx.coroutines.delay(100)
-        
-        val state = ttsRepository.ttsState.first()
-        assertTrue(state is TtsState.Stopped)
+
+        // Assert
+        assertNull(ttsRepository.highlight.value)
+        assertTrue(ttsRepository.ttsState.value is TtsState.Stopped)
     }
 
     @Test
-    fun `pause moves state to Paused`() = runTest {
-        val chapter = Chapter(
-            chapterId = 1,
-            bookId = 1,
-            chapterNumber = 1,
-            chapterTitle = "Test Chapter",
-            htmlFilePath = createTempFile("test", ".html").absolutePath
-        )
-        
-        chapter.htmlFilePath?.let { path ->
-            File(path).writeText("<html><body><p>Test content</p></body></html>")
-        }
+    fun release_cleansUpResources() = runTest {
+        // Act
+        ttsRepository.release()
 
-        coEvery { chapterRepository.getChapterById(1) } returns flowOf(chapter)
-        
-        ttsRepository.prepareChapter(1)
-        kotlinx.coroutines.delay(1000)
-        
-        // Note: pause() requires TTS engine to be ready, which may not be in unit tests
-        // This test verifies the method exists and can be called
-        ttsRepository.pause()
-    }
-
-    private fun createTempFile(prefix: String, suffix: String): File {
-        val file = File.createTempFile(prefix, suffix)
-        file.deleteOnExit()
-        return file
+        // Assert
+        assertTrue(ttsRepository.ttsState.value is TtsState.Idle)
     }
 }
-
-
-
-
