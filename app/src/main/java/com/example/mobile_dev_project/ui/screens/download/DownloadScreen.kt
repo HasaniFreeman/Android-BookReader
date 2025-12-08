@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 
 @Composable
@@ -21,7 +23,7 @@ fun DownloadScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            "Download Book",
+            stringResource(R.string.download_screen_title),
             style = MaterialTheme.typography.headlineSmall
         )
 
@@ -29,10 +31,10 @@ fun DownloadScreen(
         TextField(
             value = viewModel.urlInput,
             onValueChange = { viewModel.updateUrlInput(it) },
-            label = { Text("Enter Book ZIP URL") },
+            label = { Text(stringResource(R.string.url_input_label_zip)) },
             modifier = Modifier.fillMaxWidth(),
             enabled = !viewModel.isDownloading,
-            placeholder = { Text("https://example.com/book.zip") }
+            placeholder = { Text(stringResource(R.string.url_input_placeholder_example)) }
         )
 
         // Download Button
@@ -41,7 +43,7 @@ fun DownloadScreen(
             modifier = Modifier.fillMaxWidth(),
             enabled = !viewModel.isDownloading
         ) {
-            Text(if (viewModel.isDownloading) "Downloading..." else "Download")
+            Text(if (viewModel.isDownloading) stringResource(R.string.downloading) else stringResource(R.string.download_button))
         }
 
         // Status Message
@@ -99,7 +101,7 @@ fun DownloadScreen(
                 .padding(top = 8.dp),
             enabled = !viewModel.isDownloading && !viewModel.isUnzipping
         ) {
-            Text("Back")
+            Text(stringResource(R.string.back))
         }
     }
  }

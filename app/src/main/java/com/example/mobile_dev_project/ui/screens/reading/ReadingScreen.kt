@@ -200,7 +200,7 @@ fun ReadingScreen(
                             horizontalAlignment = Alignment.Start
                         ) {
                             Text(
-                                text = ch.chapterTitle ?: "Untitled Chapter",
+                                text = ch.chapterTitle ?: stringResource(R.string.untitled_chapter),
                                 style = MaterialTheme.typography.headlineSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.testTag("readingChapterTitle")
