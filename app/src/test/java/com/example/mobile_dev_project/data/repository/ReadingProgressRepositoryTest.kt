@@ -55,6 +55,22 @@ class ReadingProgressRepositoryTest {
     }
 
     @Test
+    fun `delete removes progress from repository`() = runTest {
+        val progress = ReadingProgress(
+            bookId = 1,
+            chapterId = 1,
+            scrollPosition = 100,
+            lastUpdated = "2024-01-01T10:00:00"
+        )
+        repository.insert(progress)
+
+        repository.delete(progress)
+
+        val retrieved = repository.getProgressForBook(1).first()
+        assertNull(retrieved)
+    }
+
+    @Test
     fun `deleteByBookId removes progress for book`() = runTest {
         val progress1 = ReadingProgress(bookId = 1, chapterId = 1, scrollPosition = 100, lastUpdated = "2024-01-01")
         val progress2 = ReadingProgress(bookId = 2, chapterId = 2, scrollPosition = 200, lastUpdated = "2024-01-01")
