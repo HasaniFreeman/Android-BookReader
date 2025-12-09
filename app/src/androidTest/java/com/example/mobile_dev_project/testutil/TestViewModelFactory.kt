@@ -14,6 +14,13 @@ import com.example.mobile_dev_project.ui.viewmodel.TtsViewModel
  * This eliminates the need for Hilt in UI tests
  */
 object TestViewModelFactory {
+<<<<<<< HEAD
+=======
+
+    /**
+     * Create a BookReaderViewModel with fake repositories
+     */
+>>>>>>> 130c20f4cd85d998617f68b4a5be604f64c3247a
     fun createBookReaderViewModel(
         context: Context,
         books: List<Book> = emptyList(),
@@ -30,15 +37,29 @@ object TestViewModelFactory {
             fileRepository
         )
 
+<<<<<<< HEAD
+=======
+        // Create ViewModel with fake dependencies
+>>>>>>> 130c20f4cd85d998617f68b4a5be604f64c3247a
         return BookReaderViewModel(
             fileRepository = fileRepository,
             bookParsingRepository = bookParsingRepository,
             bookRepository = bookRepository,
+<<<<<<< HEAD
             chapterRepository = chapterRepository,
             context = context
         )
     }
 
+=======
+            chapterRepository = chapterRepository
+        )
+    }
+
+    /**
+     * Create a SearchViewModel with fake repositories
+     */
+>>>>>>> 130c20f4cd85d998617f68b4a5be604f64c3247a
     fun createSearchViewModel(
         context: Context,
         books: List<Book> = emptyList(),
@@ -57,6 +78,12 @@ object TestViewModelFactory {
         return SearchViewModel(searchRepository)
     }
 
+<<<<<<< HEAD
+=======
+    /**
+     * Create a TtsViewModel with fake repository
+     */
+>>>>>>> 130c20f4cd85d998617f68b4a5be604f64c3247a
     fun createTtsViewModel(
         context: Context,
         chapters: List<Chapter> = emptyList()
