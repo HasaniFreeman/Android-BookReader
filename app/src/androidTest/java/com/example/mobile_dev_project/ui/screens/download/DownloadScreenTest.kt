@@ -32,8 +32,6 @@ class DownloadScreenTest {
         composeTestRule.onRoot().assertExists()
     }
 
-<<<<<<< HEAD
-=======
     @Test
     fun downloadScreen_titleVisible() {
         val viewModel = TestViewModelFactory.createBookReaderViewModel(context)
@@ -52,7 +50,6 @@ class DownloadScreenTest {
         }
     }
 
->>>>>>> 130c20f4cd85d998617f68b4a5be604f64c3247a
 
     @Test
     fun downloadScreen_urlInputFieldVisible() {
@@ -151,8 +148,6 @@ class DownloadScreenTest {
 
 
     @Test
-<<<<<<< HEAD
-=======
     fun downloadScreen_downloadButtonVisible() {
         val viewModel = TestViewModelFactory.createBookReaderViewModel(context)
 
@@ -171,7 +166,6 @@ class DownloadScreenTest {
     }
 
     @Test
->>>>>>> 130c20f4cd85d998617f68b4a5be604f64c3247a
     fun downloadScreen_backButtonWorks() {
         val viewModel = TestViewModelFactory.createBookReaderViewModel(context)
         var backPressed = false
