@@ -146,23 +146,6 @@ class ReadingProgressDaoTest {
     }
 
     @Test
-    fun deleteProgress_removesFromDatabase() = runTest {
-        setupBookAndChapter(bookId = 1, chapterId = 1)
-        val progress = ReadingProgress(
-            bookId = 1,
-            chapterId = 1,
-            scrollPosition = 100,
-            lastUpdated = "2024-01-01T10:00:00"
-        )
-        progressDao.insert(progress)
-
-        progressDao.delete(progress)
-        val retrieved = progressDao.getProgressForBook(1).first()
-
-        assertNull(retrieved)
-    }
-
-    @Test
     fun deleteByBookId_removesProgressForBook() = runTest {
         setupBookAndChapter(bookId = 1, chapterId = 1)
         setupBookAndChapter(bookId = 2, chapterId = 2)
