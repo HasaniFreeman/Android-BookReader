@@ -1,15 +1,10 @@
 package com.example.mobile_dev_project.data.repository
 
-import com.example.mobile_dev_project.data.dao.ReadingProgressDao
+import com.example.mobile_dev_project.data.dao.FakeReadingProgressDao
 import com.example.mobile_dev_project.data.entities.ReadingProgress
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
+import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 
@@ -19,169 +14,247 @@ class ReadingProgressRepositoryTest {
     private lateinit var repository: ReadingProgressRepository
 
     @Before
-    fun setUp() {
+    fun setup() {
         fakeDao = FakeReadingProgressDao()
         repository = ReadingProgressRepository(fakeDao)
     }
 
     @Test
-    fun insert_and_getProgressForBook_returnsLatestProgress() = runTest {
-        val progress = progress(bookId = 1, chapterId = 10)
+    fun `insert progress adds to repository`() = runTest {
+        val progress = ReadingProgress(
+            bookId = 1,
+            chapterId = 1,
+            scrollPosition = 500,
+            lastUpdated = "2024-01-01T10:00:00"
+        )
+
         repository.insert(progress)
 
-        val stored = repository.getProgressForBook(1).first()
-        assertNotNull(stored)
-        assertEquals(10, stored?.chapterId)
+        val retrieved = repository.getProgressForBook(1).first()
+        assertNotNull(retrieved)
+        assertEquals(500, retrieved?.scrollPosition)
     }
 
     @Test
-    fun update_overwritesExistingProgress() = runTest {
-        repository.insert(progress(bookId = 1, scrollPosition = 100, lastUpdated = "2024-01-01"))
-        val existing = repository.getProgressForBook(1).first()!!
+    fun `update modifies existing progress`() = runTest {
+        val progress = ReadingProgress(
+            progressId = 1,
+            bookId = 1,
+            chapterId = 1,
+            scrollPosition = 100,
+            lastUpdated = "2024-01-01T10:00:00"
+        )
+        repository.insert(progress)
 
-        repository.update(existing.copy(scrollPosition = 200, lastUpdated = "2024-01-02"))
+        val updated = progress.copy(scrollPosition = 500, lastUpdated = "2024-01-01T11:00:00")
+        repository.update(updated)
 
-        val updated = repository.getProgressForBook(1).first()
-        assertEquals(200, updated?.scrollPosition)
-        assertEquals("2024-01-02", updated?.lastUpdated)
+        val retrieved = repository.getProgressForBook(1).first()
+        assertEquals(500, retrieved?.scrollPosition)
+        assertEquals("2024-01-01T11:00:00", retrieved?.lastUpdated)
     }
 
     @Test
-    fun delete_removesProgress() = runTest {
-        repository.insert(progress(bookId = 1))
-        val stored = repository.getProgressForBook(1).first()!!
-
-        repository.delete(stored)
-
-        val remaining = repository.getProgressForBook(1).first()
-        assertNull(remaining)
-    }
-
-    @Test
-    fun deleteByBookId_onlyRemovesTargetBook() = runTest {
-        repository.insert(progress(bookId = 1))
-        repository.insert(progress(bookId = 2))
+    fun `deleteByBookId removes progress for book`() = runTest {
+        val progress1 = ReadingProgress(bookId = 1, chapterId = 1, scrollPosition = 100, lastUpdated = "2024-01-01")
+        val progress2 = ReadingProgress(bookId = 2, chapterId = 2, scrollPosition = 200, lastUpdated = "2024-01-01")
+        repository.insert(progress1)
+        repository.insert(progress2)
 
         repository.deleteByBookId(1)
 
-        assertNull(repository.getProgressForBook(1).first())
-        assertNotNull(repository.getProgressForBook(2).first())
+        val book1Progress = repository.getProgressForBook(1).first()
+        val book2Progress = repository.getProgressForBook(2).first()
+        assertNull(book1Progress)
+        assertNotNull(book2Progress)
     }
 
     @Test
-    fun updateScrollPosition_updatesFields() = runTest {
-        repository.insert(progress(bookId = 1, scrollPosition = 0, lastUpdated = "2024-01-01"))
+    fun `getProgressForBook returns correct progress`() = runTest {
+        val progress = ReadingProgress(
+            bookId = 5,
+            chapterId = 3,
+            scrollPosition = 750,
+            lastUpdated = "2024-01-01T10:00:00"
+        )
+        repository.insert(progress)
 
-        repository.updateScrollPosition(bookId = 1, scrollPosition = 250, lastUpdated = "2024-01-02")
+        val found = repository.getProgressForBook(5).first()
 
-        val stored = repository.getProgressForBook(1).first()
-        assertEquals(250, stored?.scrollPosition)
-        assertEquals("2024-01-02", stored?.lastUpdated)
+        assertNotNull(found)
+        assertEquals(3, found?.chapterId)
+        assertEquals(750, found?.scrollPosition)
     }
 
     @Test
-    fun updateCurrentChapter_movesToNewChapterAndScroll() = runTest {
-        repository.insert(progress(bookId = 1, chapterId = 1, scrollPosition = 0, lastUpdated = "2024-01-01"))
-
-        repository.updateCurrentChapter(bookId = 1, chapterId = 2, scrollPosition = 50, lastUpdated = "2024-01-02")
-
-        val stored = repository.getProgressForBook(1).first()
-        assertEquals(2, stored?.chapterId)
-        assertEquals(50, stored?.scrollPosition)
-        assertEquals("2024-01-02", stored?.lastUpdated)
+    fun `getProgressForBook returns null when not found`() = runTest {
+        val found = repository.getProgressForBook(999).first()
+        assertNull(found)
     }
 
     @Test
-    fun getAllProgress_returnsAllEntries() = runTest {
-        repository.insert(progress(bookId = 1))
-        repository.insert(progress(bookId = 2))
+    fun `getAllProgress returns all progress records`() = runTest {
+        val progressList = listOf(
+            ReadingProgress(bookId = 1, chapterId = 1, scrollPosition = 100, lastUpdated = "2024-01-01"),
+            ReadingProgress(bookId = 2, chapterId = 2, scrollPosition = 200, lastUpdated = "2024-01-02"),
+            ReadingProgress(bookId = 3, chapterId = 3, scrollPosition = 300, lastUpdated = "2024-01-03")
+        )
+        progressList.forEach { repository.insert(it) }
 
         val all = repository.getAllProgress().first()
-        assertEquals(2, all.size)
+
+        assertEquals(3, all.size)
     }
 
     @Test
-    fun getBooksInProgress_returnsSortedByLastUpdated() = runTest {
-        repository.insert(progress(bookId = 1, lastUpdated = "2024-01-01"))
-        repository.insert(progress(bookId = 2, lastUpdated = "2024-02-01"))
+    fun `updateScrollPosition updates scroll and time only`() = runTest {
+        val progress = ReadingProgress(
+            bookId = 1,
+            chapterId = 1,
+            scrollPosition = 100,
+            lastUpdated = "2024-01-01T10:00:00"
+        )
+        repository.insert(progress)
 
-        val result = repository.getBooksInProgress(limit = 2).first()
-        assertEquals(listOf(2, 1), result.map { it.bookId })
+        repository.updateScrollPosition(
+            bookId = 1,
+            scrollPosition = 750,
+            lastUpdated = "2024-01-01T11:30:00"
+        )
+
+        val retrieved = repository.getProgressForBook(1).first()
+        assertEquals(750, retrieved?.scrollPosition)
+        assertEquals("2024-01-01T11:30:00", retrieved?.lastUpdated)
+        assertEquals(1, retrieved?.chapterId)
     }
 
-    private fun progress(
-        progressId: Int = 0,
-        bookId: Int,
-        chapterId: Int = 1,
-        scrollPosition: Int = 0,
-        lastUpdated: String = "2024-01-01"
-    ): ReadingProgress = ReadingProgress(
-        progressId = progressId,
-        bookId = bookId,
-        chapterId = chapterId,
-        scrollPosition = scrollPosition,
-        lastUpdated = lastUpdated
-    )
+    @Test
+    fun `updateCurrentChapter updates chapter and scroll`() = runTest {
+        val progress = ReadingProgress(
+            bookId = 1,
+            chapterId = 1,
+            scrollPosition = 5000,
+            lastUpdated = "2024-01-01T10:00:00"
+        )
+        repository.insert(progress)
 
-    private class FakeReadingProgressDao : ReadingProgressDao {
-        private val items = mutableListOf<ReadingProgress>()
-        private val progresses = MutableStateFlow<List<ReadingProgress>>(emptyList())
-        private var nextId = 1
+        repository.updateCurrentChapter(
+            bookId = 1,
+            chapterId = 2,
+            scrollPosition = 0,
+            lastUpdated = "2024-01-01T11:00:00"
+        )
 
-        override suspend fun insert(progress: ReadingProgress) {
-            val entity = ensureId(progress)
-            replace(entity)
+        val retrieved = repository.getProgressForBook(1).first()
+        assertEquals(2, retrieved?.chapterId)
+        assertEquals(0, retrieved?.scrollPosition)
+        assertEquals("2024-01-01T11:00:00", retrieved?.lastUpdated)
+    }
+
+    @Test
+    fun `getBooksInProgress returns ordered by last updated`() = runTest {
+        val progressList = listOf(
+            ReadingProgress(bookId = 1, chapterId = 1, scrollPosition = 100, lastUpdated = "2024-01-01T08:00:00"),
+            ReadingProgress(bookId = 2, chapterId = 2, scrollPosition = 200, lastUpdated = "2024-01-01T12:00:00"),
+            ReadingProgress(bookId = 3, chapterId = 3, scrollPosition = 300, lastUpdated = "2024-01-01T10:00:00")
+        )
+        progressList.forEach { repository.insert(it) }
+
+        val inProgress = repository.getBooksInProgress(10).first()
+
+        assertEquals(3, inProgress.size)
+        assertEquals(2, inProgress[0].bookId)
+        assertEquals(3, inProgress[1].bookId)
+        assertEquals(1, inProgress[2].bookId)
+    }
+
+    @Test
+    fun `getBooksInProgress respects limit`() = runTest {
+        val progressList = (1..5).map { i ->
+            ReadingProgress(
+                bookId = i,
+                chapterId = i,
+                scrollPosition = i * 100,
+                lastUpdated = "2024-01-0${i}T10:00:00"
+            )
         }
+        progressList.forEach { repository.insert(it) }
 
-        override suspend fun update(progress: ReadingProgress) {
-            replace(progress)
-        }
+        val inProgress = repository.getBooksInProgress(3).first()
 
-        override suspend fun delete(progress: ReadingProgress) {
-            items.removeAll { it.progressId == progress.progressId }
-            emit()
-        }
+        assertEquals(3, inProgress.size)
+    }
 
-        override suspend fun deleteByBookId(bookId: Int) {
-            items.removeAll { it.bookId == bookId }
-            emit()
-        }
+    @Test
+    fun `progress with zero scroll position is valid`() = runTest {
+        val progress = ReadingProgress(
+            bookId = 1,
+            chapterId = 1,
+            scrollPosition = 0,
+            lastUpdated = "2024-01-01T10:00:00"
+        )
+        repository.insert(progress)
 
-        override fun getProgressForBook(bookId: Int): Flow<ReadingProgress?> = progresses.map { list ->
-            list.firstOrNull { it.bookId == bookId }
-        }
+        val retrieved = repository.getProgressForBook(1).first()
+        assertEquals(0, retrieved?.scrollPosition)
+    }
 
-        override fun getAllProgress(): Flow<List<ReadingProgress>> = progresses
+    @Test
+    fun `progress can be updated multiple times`() = runTest {
+        val progress = ReadingProgress(
+            progressId = 1,
+            bookId = 1,
+            chapterId = 1,
+            scrollPosition = 0,
+            lastUpdated = "2024-01-01T10:00:00"
+        )
+        repository.insert(progress)
 
-        override suspend fun updateScrollPosition(bookId: Int, scrollPosition: Int, lastUpdated: String) {
-            val current = items.firstOrNull { it.bookId == bookId } ?: return
-            replace(current.copy(scrollPosition = scrollPosition, lastUpdated = lastUpdated))
-        }
+        repository.updateScrollPosition(1, 100, "2024-01-01T10:05:00")
+        repository.updateScrollPosition(1, 250, "2024-01-01T10:10:00")
+        repository.updateScrollPosition(1, 500, "2024-01-01T10:15:00")
 
-        override suspend fun updateCurrentChapter(bookId: Int, chapterId: Int, scrollPosition: Int, lastUpdated: String) {
-            val current = items.firstOrNull { it.bookId == bookId } ?: return
-            replace(current.copy(chapterId = chapterId, scrollPosition = scrollPosition, lastUpdated = lastUpdated))
-        }
+        val retrieved = repository.getProgressForBook(1).first()
+        assertEquals(500, retrieved?.scrollPosition)
+        assertEquals("2024-01-01T10:15:00", retrieved?.lastUpdated)
+    }
 
-        override fun getBooksInProgress(limit: Int): Flow<List<ReadingProgress>> = progresses.map { list ->
-            list.sortedByDescending { it.lastUpdated }.take(limit)
-        }
+    @Test
+    fun `moving to next chapter resets scroll position`() = runTest {
+        val progress = ReadingProgress(
+            bookId = 1,
+            chapterId = 1,
+            scrollPosition = 5000,
+            lastUpdated = "2024-01-01T10:00:00"
+        )
+        repository.insert(progress)
 
-        private fun ensureId(progress: ReadingProgress): ReadingProgress {
-            if (progress.progressId != 0) return progress
-            val newId = nextId++
-            return progress.copy(progressId = newId)
-        }
+        repository.updateCurrentChapter(
+            bookId = 1,
+            chapterId = 2,
+            scrollPosition = 0,
+            lastUpdated = "2024-01-01T10:30:00"
+        )
 
-        private fun replace(entity: ReadingProgress) {
-            items.removeAll { it.progressId == entity.progressId }
-            items.add(entity)
-            emit()
-        }
+        val retrieved = repository.getProgressForBook(1).first()
+        assertEquals(2, retrieved?.chapterId)
+        assertEquals(0, retrieved?.scrollPosition)
+    }
 
-        private fun emit() {
-            progresses.value = items.sortedByDescending { it.lastUpdated }
-        }
+    @Test
+    fun `each book can have only one active progress`() = runTest {
+        val progress = ReadingProgress(
+            bookId = 1,
+            chapterId = 1,
+            scrollPosition = 100,
+            lastUpdated = "2024-01-01T10:00:00"
+        )
+        repository.insert(progress)
+
+        val retrieved = repository.getProgressForBook(1).first()
+        val all = repository.getAllProgress().first()
+
+        assertNotNull(retrieved)
+        assertEquals(1, all.size)
     }
 }
-

@@ -3,7 +3,6 @@ package com.example.mobile_dev_project.ui.navigation
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -263,7 +262,7 @@ fun BookReaderNavHost(
 
         composable(BookReaderScreens.Search.route) {
             SearchScreen(
-                searchViewModel = searchViewModel,
+                searchViewModel = viewModel,
                 onNavigateToChapter = { chapterId, searchQuery, searchPosition ->
                     navController.navigate(
                         BookReaderScreens.Reading.createRoute(chapterId, searchQuery, searchPosition)

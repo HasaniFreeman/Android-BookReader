@@ -69,7 +69,7 @@ open class FileRepository(
      * @param file The destination File where the download will be saved
      * @return Pair<Boolean, String> where Boolean is success status and String is error message (empty if success)
      */
-    fun downloadFile(url: String, file: File): Pair<Boolean, String> {
+    open fun downloadFile(url: String, file: File): Pair<Boolean, String> {
         return try {
             Log.d(TAG, "Starting download from: $url")
             Log.d(TAG, "Destination file: ${file.absolutePath}")
@@ -200,7 +200,7 @@ open class FileRepository(
      * @param bookName Name of the book (will be sanitized for folder name)
      * @return File object pointing to the book's folder
      */
-    fun createBookFolder(bookName: String): File {
+    open fun createBookFolder(bookName: String): File {
         val sanitizedName = bookName
             .lowercase()
             .replace(Regex("[^a-z0-9_]"), "_")
@@ -232,7 +232,7 @@ open class FileRepository(
      * @param destinationFolderName Name of the folder to extract to (inside the book's folder)
      * @return true if unzip succeeded, false if failed
      */
-    fun unzipBook(zipFile: File, destinationFolderName: String): Boolean {
+    open fun unzipBook(zipFile: File, destinationFolderName: String): Boolean {
         return try {
             // Get the book's folder (parent of zipFile)
             val bookFolder = zipFile.parentFile
