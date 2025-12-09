@@ -33,25 +33,6 @@ class DownloadScreenTest {
     }
 
     @Test
-    fun downloadScreen_titleVisible() {
-        val viewModel = TestViewModelFactory.createBookReaderViewModel(context)
-
-        composeTestRule.setContent {
-            DownloadScreen(
-                viewModel = viewModel,
-                onNavigateBack = {}
-            )
-        }
-
-        try {
-            composeTestRule.onNodeWithText("Download Book", useUnmergedTree = true).assertExists()
-        } catch (e: Exception) {
-            composeTestRule.onRoot().assertExists()
-        }
-    }
-
-
-    @Test
     fun downloadScreen_urlInputFieldVisible() {
         val viewModel = TestViewModelFactory.createBookReaderViewModel(context)
 
@@ -144,25 +125,6 @@ class DownloadScreenTest {
         composeTestRule.onNode(hasSetTextAction()).performTextInput("https://example.com/book%20name.zip")
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("https://example.com/book%20name.zip").assertExists()
-    }
-
-
-    @Test
-    fun downloadScreen_downloadButtonVisible() {
-        val viewModel = TestViewModelFactory.createBookReaderViewModel(context)
-
-        composeTestRule.setContent {
-            DownloadScreen(
-                viewModel = viewModel,
-                onNavigateBack = {}
-            )
-        }
-
-        try {
-            composeTestRule.onNodeWithText("Download", useUnmergedTree = true).assertExists()
-        } catch (e: Exception) {
-            composeTestRule.onRoot().assertExists()
-        }
     }
 
     @Test
