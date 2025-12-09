@@ -68,4 +68,49 @@
     <string name="tts_idle">Inactif</string>
     <string name="tts_rate">Vitesse: %1$s</string>
     <string name="tts_pitch">Ton: %1$s</string>
+    
+    <!-- TTS Error Messages -->
+    <string name="tts_error_during_playback">Erreur TTS pendant la lecture</string>
+    <string name="tts_init_failed">Échec de l\'initialisation de la synthèse vocale (statut: %1$d)</string>
+    <string name="tts_engine_init_failed">Échec de l\'initialisation du moteur TTS</string>
+    <string name="tts_could_not_load_chapter">Impossible de charger le texte du chapitre. Le fichier peut être manquant ou vide.</string>
+    <string name="tts_engine_not_ready">Le moteur TTS n\'est pas prêt. Veuillez réessayer.</string>
+    <string name="tts_no_chapter_prepared">Aucun chapitre préparé pour la TTS. Veuillez attendre le chargement du chapitre.</string>
+    
+    <!-- Reading Screen Additional Strings -->
+    <string name="untitled_chapter">Chapitre sans titre</string>
+    
+    <!-- Download Screen Additional Strings -->
+    <string name="url_input_label_zip">Entrez l\'URL ZIP du livre</string>
+    <string name="url_input_placeholder_example">https://exemple.com/livre.zip</string>
+    <string name="downloading">Téléchargement en cours…</string>
+    <string name="back">Retour</string>
+    
+    <!-- Download/Unzip Status Messages -->
+    <string name="download_starting">Démarrage du téléchargement…</string>
+    <string name="download_step_1">Étape 1/4 : Téléchargement du livre…</string>
+    <string name="download_error_failed">ERREUR : Échec du téléchargement.\nRaison : %1$s\n\nVeuillez vérifier l\'URL et réessayer.</string>
+    <string name="download_step_1_complete">Étape 1/4 : ✓ Téléchargement terminé (%1$d Ko)</string>
+    <string name="download_step_2">Étape 2/4 : Extraction des fichiers…</string>
+    <string name="download_error_unzip_failed">ERREUR : Échec de l\'extraction</string>
+    <string name="download_error_invalid_url">Veuillez entrer une URL valide</string>
+    <string name="unzip_searching">Recherche de fichiers ZIP téléchargés…</string>
+    <string name="unzip_no_files_found">ERREUR : Aucun fichier ZIP trouvé dans le dossier de téléchargement</string>
+    <string name="unzip_found_zipping">ZIP trouvé : %1$s\nExtraction…</string>
+    <string name="unzip_success">SUCCÈS : Extraction de %1$s terminée</string>
+    <string name="unzip_failed">ERREUR : Échec de l\'extraction de %1$s</string>
+    <string name="unzip_error">ERREUR : %1$s</string>
+    <string name="files_extracted">Fichiers extraits : %1$d</string>
+    <string name="download_step_2_complete">Étape 2/4 : ✓ Extraction terminée</string>
+    <string name="download_step_3">Étape 3/4 : Analyse du contenu du livre et sauvegarde dans la base de données…</string>
+    <string name="download_step_3_complete">Étape 3/4 : ✓ Livre analysé et sauvegardé dans la base de données (ID : %1$d)</string>
+    <string name="download_step_4_complete">Étape 4/4 : ✓ Terminé !</string>
+    <string name="download_success">✓ SUCCÈS ! Livre ajouté à la bibliothèque</string>
+    <string name="download_error_parsing_failed">ERREUR : Échec de l\'analyse et de l\'enregistrement</string>
+    <string name="download_error_generic">ERREUR : %1$s</string>
+    <string name="loading_placeholder">Chargement…</string>
+
+    <!-- Book Selection Strings -->
+    <string name="select_book_title">Sélectionnez un livre</string>
+    <string name="select_book_subtitle">SÉLECTIONNEZ UN LIVRE POUR VOIR LA TABLE DES MATIÈRES</string>
 </resources>
