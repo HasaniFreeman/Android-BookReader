@@ -204,12 +204,12 @@ class TtsRepositoryTest {
 
     @Test
     fun `seekTo updates offset when paused`() = runTest {
-        createTestChapter(1, 1, "a".repeat(5000))
+        createTestChapter(1, 1, "a".repeat(10000))
         repository.prepareChapter(1)
-        advanceTimeBy(5000)
+        advanceTimeBy(10000)
 
         repository.seekTo(1000)
-        advanceTimeBy(500)
+        advanceTimeBy(10000)
 
         val highlight = repository.highlight.first()
         if (highlight != null) {

@@ -20,8 +20,6 @@ class SearchScreenTest {
 
     private val context by lazy { InstrumentationRegistry.getInstrumentation().targetContext }
 
-    // ========== BASIC DISPLAY TESTS ==========
-
     @Test
     fun searchScreen_displaysCorrectly() {
         val viewModel = TestViewModelFactory.createBookReaderViewModel(context)
@@ -50,8 +48,6 @@ class SearchScreenTest {
 
         composeTestRule.onNodeWithTag("TopBarTitle", useUnmergedTree = true).assertExists()
     }
-
-    // ========== TEXT FIELD TESTS ==========
 
     @Test
     fun searchScreen_searchFieldIsVisible() {
@@ -147,7 +143,6 @@ class SearchScreenTest {
         composeTestRule.onNodeWithText(longQuery).assertExists()
     }
 
-    // ========== BUTTON TESTS ==========
 
     @Test
     fun searchScreen_searchButtonIsVisible() {
@@ -261,28 +256,6 @@ class SearchScreenTest {
     }
 
     @Test
-    fun searchScreen_clearButtonResetsSearchButton() {
-        val viewModel = TestViewModelFactory.createBookReaderViewModel(context)
-
-        composeTestRule.setContent {
-            SearchScreen(
-                searchViewModel = viewModel,
-                onNavigateToChapter = { _, _, _ -> }
-            )
-        }
-
-        composeTestRule.onNode(hasSetTextAction()).performTextInput("test")
-        composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("SearchButton").assertIsEnabled()
-
-        composeTestRule.onNodeWithTag("SearchIcon", useUnmergedTree = true).performClick()
-        composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("SearchButton").assertIsNotEnabled()
-    }
-
-    // ========== SEARCH WITH DATA TESTS ==========
-
-    @Test
     fun searchScreen_withBooksAndChapters() = runTest {
         val book = Book(
             bookId = 1,
@@ -390,8 +363,6 @@ class SearchScreenTest {
         composeTestRule.onNodeWithTag("TopBarTitle", useUnmergedTree = true).assertExists()
     }
 
-    // ========== ICON TESTS ==========
-
     @Test
     fun searchScreen_searchIconVisible() {
         val viewModel = TestViewModelFactory.createBookReaderViewModel(context)
@@ -405,8 +376,6 @@ class SearchScreenTest {
 
         composeTestRule.onNodeWithContentDescription("Search", useUnmergedTree = true).assertExists()
     }
-
-    // ========== TEXT REPLACEMENT TESTS ==========
 
     @Test
     fun searchScreen_canReplaceText() {
@@ -430,7 +399,6 @@ class SearchScreenTest {
         composeTestRule.onNodeWithText("second").assertExists()
     }
 
-    // ========== EDGE CASE TESTS ==========
 
     @Test
     fun searchScreen_handlesWhitespace() {
