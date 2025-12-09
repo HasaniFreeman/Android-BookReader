@@ -262,7 +262,7 @@ fun BookReaderNavHost(
 
         composable(BookReaderScreens.Search.route) {
             SearchScreen(
-                searchViewModel = viewModel,
+                searchViewModel = searchViewModel,
                 onNavigateToChapter = { chapterId, searchQuery, searchPosition ->
                     navController.navigate(
                         BookReaderScreens.Reading.createRoute(chapterId, searchQuery, searchPosition)

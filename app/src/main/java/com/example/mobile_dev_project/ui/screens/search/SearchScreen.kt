@@ -20,6 +20,7 @@ import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.data_classes.SearchResult
 import androidx.compose.ui.platform.testTag
 import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
+import com.example.mobile_dev_project.ui.viewmodel.SearchViewModel
 
 /**
  * Search screen
@@ -31,8 +32,9 @@ import com.example.mobile_dev_project.ui.viewmodel.BookReaderViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
-    searchViewModel: BookReaderViewModel = hiltViewModel(),
-    onNavigateToChapter: (Int, String, Int) -> Unit = { _, _, _ -> }
+    searchViewModel: SearchViewModel = hiltViewModel(),
+    onNavigateToChapter: (chapterId: Int, searchQuery: String, searchPosition: Int) -> Unit = { _, _, _ -> }
+
 ) {
     // Triggers focus on the search field
     val focusRequester = remember { FocusRequester() }
