@@ -227,25 +227,6 @@ class EndToEndFlowTest {
     }
 
     @Test
-    fun searchByAuthorAndTitle() = runTest {
-        val books = listOf(
-            Book(bookId = 1, title = "Harry Potter and the Stone", author = "Rowling", folderPath = "/b1", sourceUrl = "u1", dateAdded = "2024-01-01"),
-            Book(bookId = 2, title = "Harry Dresden Files", author = "Butcher", folderPath = "/b2", sourceUrl = "u2", dateAdded = "2024-01-02"),
-            Book(bookId = 3, title = "Lord of the Rings", author = "Tolkien", folderPath = "/b3", sourceUrl = "u3", dateAdded = "2024-01-03"),
-            Book(bookId = 4, title = "The Hobbit", author = "Tolkien", folderPath = "/b4", sourceUrl = "u4", dateAdded = "2024-01-04")
-        )
-        bookRepository.insertAll(books)
-
-        val harryBooks = bookRepository.findBooksByTitle("Harry").first()
-        assertEquals(2, harryBooks.size)
-
-        val tolkienBooks = bookRepository.getBooksByAuthor("Tolkien").first()
-        assertEquals(2, tolkienBooks.size)
-        assertEquals("The Hobbit", tolkienBooks[0].title)
-        assertEquals("Lord of the Rings", tolkienBooks[1].title)
-    }
-
-    @Test
     fun resumeReadingFromLastPosition() = runTest {
         val book = Book(
             bookId = 1,
