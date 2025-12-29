@@ -63,4 +63,62 @@
     <!-- General Strings -->
     <string name="loading"> Loading </string>
     <string name="error"> Error </string>
+
+    <!-- TTS Strings -->
+    <string name="tts_play">Play</string>
+    <string name="tts_pause">Pause</string>
+    <string name="tts_stop">Stop</string>
+    <string name="tts_playing">Playing</string>
+    <string name="tts_paused">Paused</string>
+    <string name="tts_preparing">Preparing</string>
+    <string name="tts_stopped">Stopped</string>
+    <string name="tts_error">Error</string>
+    <string name="tts_idle">Idle</string>
+    <string name="tts_rate">Rate: %1$s</string>
+    <string name="tts_pitch">Pitch: %1$s</string>
+    
+    <!-- TTS Error Messages -->
+    <string name="tts_error_during_playback">TTS error during playback</string>
+    <string name="tts_init_failed">TextToSpeech initialization failed (status: %1$d)</string>
+    <string name="tts_engine_init_failed">TTS engine initialization failed</string>
+    <string name="tts_could_not_load_chapter">Could not load chapter text. File may be missing or empty.</string>
+    <string name="tts_engine_not_ready">TTS engine not ready. Please try again.</string>
+    <string name="tts_no_chapter_prepared">No chapter prepared for TTS. Please wait for chapter to load.</string>
+    
+    <!-- Reading Screen Additional Strings -->
+    <string name="untitled_chapter">Untitled Chapter</string>
+    
+    <!-- Download Screen Additional Strings -->
+    <string name="url_input_label_zip">Enter Book ZIP URL</string>
+    <string name="url_input_placeholder_example">https://example.com/book.zip</string>
+    <string name="downloading">Downloading…</string>
+    <string name="back">Back</string>
+    
+    <!-- Download/Unzip Status Messages -->
+    <string name="download_starting">Starting download…</string>
+    <string name="download_step_1">Step 1/4: Downloading book…</string>
+    <string name="download_error_failed">ERROR: Download failed.\nReason: %1$s\n\nPlease check the URL and try again.</string>
+    <string name="download_step_1_complete">Step 1/4: ✓ Download complete (%1$d KB)</string>
+    <string name="download_step_2">Step 2/4: Unzipping files…</string>
+    <string name="download_error_unzip_failed">ERROR: Unzip failed</string>
+    <string name="download_error_invalid_url">Please enter a valid URL</string>
+    <string name="unzip_searching">Searching for downloaded ZIP files…</string>
+    <string name="unzip_no_files_found">ERROR: No ZIP files found in downloads folder</string>
+    <string name="unzip_found_zipping">Found ZIP: %1$s\nUnzipping…</string>
+    <string name="unzip_success">SUCCESS: Unzipped %1$s</string>
+    <string name="unzip_failed">ERROR: Failed to unzip %1$s</string>
+    <string name="unzip_error">ERROR: %1$s</string>
+    <string name="files_extracted">Files extracted: %1$d</string>
+    <string name="download_step_2_complete">Step 2/4: ✓ Unzip complete</string>
+    <string name="download_step_3">Step 3/4: Parsing book content and saving to database…</string>
+    <string name="download_step_3_complete">Step 3/4: ✓ Parsed and saved book to database (ID: %1$d)</string>
+    <string name="download_step_4_complete">Step 4/4: ✓ Complete!</string>
+    <string name="download_success">✓ SUCCESS! Book added to library</string>
+    <string name="download_error_parsing_failed">ERROR: Parsing and saving failed</string>
+    <string name="download_error_generic">ERROR: %1$s</string>
+    <string name="loading_placeholder">Loading…</string>
+
+    <!-- Book Selection Strings -->
+    <string name="select_book_title">Select a Book</string>
+    <string name="select_book_subtitle">SELECT A BOOK TO VIEW TABLE OF CONTENTS</string>
 </resources>

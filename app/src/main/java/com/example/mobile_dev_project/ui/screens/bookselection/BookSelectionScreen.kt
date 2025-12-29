@@ -48,7 +48,7 @@ fun BookSelectionScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Select a Book",
+                        text = stringResource(id = R.string.select_book_title),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 },
@@ -92,7 +92,7 @@ fun BookSelectionScreen(
                     .padding(dimensionResource(id = R.dimen.padding_medium))
             ) {
                 Text(
-                    text = "SELECT A BOOK TO VIEW TABLE OF CONTENTS",
+                    text = stringResource(id = R.string.select_book_subtitle),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = dimensionResource(id = R.dimen.padding_medium))

@@ -26,13 +26,17 @@ import com.example.mobile_dev_project.data.repository.BookParsingRepository
 import com.example.mobile_dev_project.data.repository.BookRepository
 import com.example.mobile_dev_project.data.repository.ChapterRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.Context
+import com.example.mobile_dev_project.R
 
 @HiltViewModel
 class BookReaderViewModel @Inject constructor(
     private val fileRepository: FileRepository,
     private val bookParsingRepository: BookParsingRepository,
     private val bookRepository: BookRepository,
-    private val chapterRepository: ChapterRepository
+    private val chapterRepository: ChapterRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     // Expose all books as StateFlow from repository
@@ -59,6 +63,7 @@ class BookReaderViewModel @Inject constructor(
     var searchQuery by mutableStateOf("")
     var searchResults by mutableStateOf(emptyList<SearchResult>())
     var isSearching by mutableStateOf(false)
+    var hasSearched by mutableStateOf(false)
 
     // Immersive mode state for TOC screen
     var isTocImmersiveMode by mutableStateOf(false)
@@ -210,7 +215,7 @@ class BookReaderViewModel @Inject constructor(
         return contentFlow.stateIn(
             scope = viewModelScope,
             started = SharingStarted.Lazily,
-            initialValue = "Loading..."
+            initialValue = context.getString(R.string.loading_placeholder)
         )
     }
 
@@ -221,12 +226,12 @@ class BookReaderViewModel @Inject constructor(
     fun downloadBook() {
         if (urlInput.isNotBlank()) {
             isDownloading = true
-            downloadMessage = "Starting download..."
+            downloadMessage = context.getString(R.string.download_starting)
             viewModelScope.launch(Dispatchers.IO) {
                 try {
                     // STEP 1: DOWNLOAD
                     withContext(Dispatchers.Main) {
-                        downloadMessage = "Step 1/4: Downloading book..."
+                        downloadMessage = context.getString(R.string.download_step_1)
                     }
 
                     val bookName = "Downloaded_Book_${System.currentTimeMillis()}"
@@ -240,27 +245,25 @@ class BookReaderViewModel @Inject constructor(
 
                     if (!downloadSuccess) {
                         withContext(Dispatchers.Main) {
-                            downloadMessage =
-                                "ERROR: Download failed.\nReason: $errorMessage\n\nPlease check the URL and try again."
+                            downloadMessage = context.getString(R.string.download_error_failed, errorMessage)
                             isDownloading = false
                         }
                         return@launch
                     }
 
                     withContext(Dispatchers.Main) {
-                        downloadMessage =
-                            "Step 1/4: ✓ Download complete (${destinationFile.length() / 1024} KB)"
+                        downloadMessage = context.getString(R.string.download_step_1_complete, (destinationFile.length() / 1024).toInt())
                     }
 
                     // STEP 2: UNZIP
                     withContext(Dispatchers.Main) {
-                        downloadMessage += "\nStep 2/4: Unzipping files..."
+                        downloadMessage += "\n${context.getString(R.string.download_step_2)}"
                     }
 
                     val unzipSuccess = fileRepository.unzipBook(destinationFile, "extracted")
                     if (!unzipSuccess) {
                         withContext(Dispatchers.Main) {
-                            downloadMessage += "\nERROR: Unzip failed"
+                            downloadMessage += "\n${context.getString(R.string.download_error_unzip_failed)}"
                             isDownloading = false
                         }
                         return@launch
@@ -268,12 +271,12 @@ class BookReaderViewModel @Inject constructor(
 
                     val extractedFolder = File(bookFolder, "extracted")
                     withContext(Dispatchers.Main) {
-                        downloadMessage += "\nStep 2/4: ✓ Unzip complete"
+                        downloadMessage += "\n${context.getString(R.string.download_step_2_complete)}"
                     }
 
                     // STEP 3: PARSE AND SAVE TO DATABASE
                     withContext(Dispatchers.Main) {
-                        downloadMessage += "\nStep 3/4: Parsing book content and saving to database..."
+                        downloadMessage += "\n${context.getString(R.string.download_step_3)}"
                     }
 
                     // Use parseAndSaveBook which handles parsing and saving
@@ -284,26 +287,28 @@ class BookReaderViewModel @Inject constructor(
 
                     if (bookId == null) {
                         withContext(Dispatchers.Main) {
-                            downloadMessage += "\nERROR: Parsing and saving failed"
+                            downloadMessage += "\n${context.getString(R.string.download_error_parsing_failed)}"
                             isDownloading = false
                         }
                         return@launch
                     }
 
                     withContext(Dispatchers.Main) {
-                        downloadMessage += "\nStep 3/4: ✓ Parsed and saved book to database (ID: $bookId)"
+                        downloadMessage += "\n${context.getString(R.string.download_step_3_complete, bookId)}"
                     }
 
                     withContext(Dispatchers.Main) {
-                        downloadMessage += "\nStep 4/4: ✓ Complete!\n\n✓ SUCCESS! Book added to library"
+                        downloadMessage += "\n${context.getString(R.string.download_step_4_complete)}\n\n${context.getString(R.string.download_success)}"
                         isDownloading = false
                         urlInput = "" // Clear the URL input
                     }
 
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        downloadMessage =
-                            "ERROR: ${e.message}\n${e.stackTraceToString().take(200)}"
+                        downloadMessage = context.getString(
+                            R.string.download_error_generic,
+                            e.message ?: "Unknown error"
+                        )
                         isDownloading = false
                     }
 
@@ -311,7 +316,7 @@ class BookReaderViewModel @Inject constructor(
                 }
             }
         } else {
-            downloadMessage = "Please enter a valid URL"
+            downloadMessage = context.getString(R.string.download_error_invalid_url)
         }
     }
 
@@ -393,6 +398,7 @@ class BookReaderViewModel @Inject constructor(
         }
 
         isSearching = true
+        hasSearched = true
         val query = searchQuery.lowercase()
         val results = mutableListOf<SearchResult>()
         viewModelScope.launch {
@@ -419,6 +425,7 @@ class BookReaderViewModel @Inject constructor(
     fun clearSearch() {
         searchQuery = ""
         searchResults = emptyList()
+        hasSearched = false
     }
 
     // Test function for unzipping downloaded books
@@ -427,7 +434,7 @@ class BookReaderViewModel @Inject constructor(
             try {
                 withContext(Dispatchers.Main) {
                     isUnzipping = true
-                    unzipMessage = "Searching for downloaded ZIP files..."
+                    unzipMessage = context.getString(R.string.unzip_searching)
                 }
 
                 // Find the first ZIP file in the downloads folder
@@ -439,7 +446,7 @@ class BookReaderViewModel @Inject constructor(
 
                 if (zipFiles.isEmpty()) {
                     withContext(Dispatchers.Main) {
-                        unzipMessage = "ERROR: No ZIP files found in downloads folder"
+                        unzipMessage = context.getString(R.string.unzip_no_files_found)
                         isUnzipping = false
                     }
                     return@launch
@@ -447,7 +454,7 @@ class BookReaderViewModel @Inject constructor(
 
                 val zipFile = zipFiles.first()
                 withContext(Dispatchers.Main) {
-                    unzipMessage = "Found ZIP: ${zipFile.name}\nUnzipping..."
+                    unzipMessage = context.getString(R.string.unzip_found_zipping, zipFile.name)
                 }
 
                 val success = fileRepository.unzipBook(zipFile, "extracted")
@@ -455,17 +462,16 @@ class BookReaderViewModel @Inject constructor(
                     if (success) {
                         val extractedFolder = File(zipFile.parentFile, "extracted")
                         val fileCount = extractedFolder.walkTopDown().count { it.isFile }
-                        unzipMessage =
-                            "SUCCESS: Unzipped ${zipFile.name}\nFiles extracted: $fileCount"
+                        unzipMessage = context.getString(R.string.unzip_success, zipFile.name) + "\n${context.getString(R.string.files_extracted, fileCount)}"
                     } else {
-                        unzipMessage = "ERROR: Failed to unzip ${zipFile.name}"
+                        unzipMessage = context.getString(R.string.unzip_failed, zipFile.name)
                     }
                     isUnzipping = false
                 }
 
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    unzipMessage = "ERROR: ${e.message}"
+                    unzipMessage = context.getString(R.string.unzip_error, e.message ?: "Unknown error")
                     isUnzipping = false
                 }
 
@@ -474,3 +480,12 @@ class BookReaderViewModel @Inject constructor(
         }
     }
 }
+/*
+Sources:
+- ViewModel architecture: https://developer.android.com/topic/libraries/architecture/viewmodel
+- MutableStateMap for caching: https://kotlinlang.org/docs/reference/mutable-map.html
+- Kotlin coroutines for background operations: https://developer.android.com/kotlin/coroutines
+- Saving and restoring scroll position: https://developer.android.com/guide/topics/ui/look-and-feel/themes/material
+- MutableStateMapOf: https://stackoverflow.com/questions/75604668/initialize-mutablestatemapof-variable-with-a-for-loop-in-kotlin
+*/
+

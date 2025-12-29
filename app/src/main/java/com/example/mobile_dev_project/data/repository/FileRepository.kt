@@ -3,9 +3,11 @@ package com.example.mobile_dev_project.data.repository
 import android.content.Context
 import android.os.Environment
 import android.util.Log
+import com.example.mobile_dev_project.data.util.UnzipUtils
+import com.example.mobile_dev_project.data.util.DownloadsDirectoryProvider
+import com.example.mobile_dev_project.data.util.AndroidDownloadsDirectoryProvider
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import com.example.mobile_dev_project.data.util.UnzipUtils
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -17,9 +19,21 @@ import java.io.InputStream
  *
  * Follows Mr. Carlton's FileRepository pattern from Week-11 example code.
  */
-open class FileRepository(private val context: Context) { // this is how teacher does it, will see if he wants di
+open class FileRepository(
+    private val downloadsDirectoryProvider: DownloadsDirectoryProvider
+) {
+    constructor(context: Context) : this(AndroidDownloadsDirectoryProvider(context))
+
     companion object {
         private const val TAG = "FileRepository"
+    }
+
+    private fun downloadsRoot(): File {
+        val root = downloadsDirectoryProvider.getDownloadsDirectory()
+        if (!root.exists()) {
+            root.mkdirs()
+        }
+        return root
     }
 
     /**
@@ -31,7 +45,7 @@ open class FileRepository(private val context: Context) { // this is how teacher
      * @return File object pointing to the created/existing file
      */
     fun createFile(directoryName: String, fileName: String): File {
-        val folder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName) // this is how the teacher does it, will confirm with him in person
+        val folder = File(downloadsRoot(), directoryName) // this is how the teacher does it, will confirm with him in person
         if (!folder.exists()) folder.mkdirs()
         return File(folder, fileName)
     }
@@ -43,7 +57,7 @@ open class FileRepository(private val context: Context) { // this is how teacher
      * @return List of file names in the directory, or empty list if directory doesn't exist
      */
     fun listDirectoryContents(directoryName: String): List<String> {
-        val folder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
+        val folder = File(downloadsRoot(), directoryName)
         return folder.listFiles()?.map { it.name } ?: emptyList()
     }
 
@@ -175,7 +189,7 @@ open class FileRepository(private val context: Context) { // this is how teacher
      * @param directoryName Name of the directory to clear
      */
     fun deleteDirectoryContents(directoryName: String) {
-        val folder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
+        val folder = File(downloadsRoot(), directoryName)
         folder.listFiles()?.forEach { it.delete() }
     }
 
@@ -193,7 +207,7 @@ open class FileRepository(private val context: Context) { // this is how teacher
             .replace(Regex("_+"), "_")
             .trim('_')
 
-        val bookFolder = File(File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "books"), sanitizedName)
+        val bookFolder = File(File(downloadsRoot(), "books"), sanitizedName)
         if (!bookFolder.exists()) bookFolder.mkdirs()
         return bookFolder
     }
